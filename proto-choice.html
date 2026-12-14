@@ -1,0 +1,199 @@
+﻿<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二択画面の試作｜16タイプ性格診断 第2版</title>
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#f6f3ee,#16161b);--card:light-dark(#fff,#24242c);--ink:light-dark(#22222a,#ecebf2);
+  --sub:light-dark(#6b6b78,#a3a3b2);--line:light-dark(#e4e0d8,#3a3a46);
+  --c0:#e8833a;--c1:#3a9e6f;--c2:#3b7fd1;--c3:#9b59c9;--c4:#c9a227}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Hiragino Maru Gothic ProN","BIZ UDPGothic","Yu Gothic UI",system-ui,sans-serif;background:var(--bg);color:var(--ink);
+  display:flex;flex-direction:column;align-items:center;overflow-x:hidden}
+header{width:100%;max-width:560px;padding:14px 16px 4px}
+.note{font-size:12px;color:var(--sub);text-align:center;margin:0 0 10px}
+.dots{display:flex;gap:8px;justify-content:center}
+.dot{flex:1;max-width:96px;text-align:center;font-size:11px;color:var(--sub)}
+.dot .bar{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin-bottom:4px;position:relative}
+.dot .fill{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);transition:transform .4s cubic-bezier(.3,1.4,.5,1);background:var(--c)}
+.dot .lab{display:inline-block;transition:transform .2s}
+.dot.done .lab{color:var(--c);font-weight:700}
+.dot.pop .lab{animation:pop .5s}
+@keyframes pop{30%{transform:scale(1.6)}60%{transform:scale(.9)}100%{transform:scale(1)}}
+main{width:100%;max-width:560px;flex:1;display:flex;flex-direction:column;padding:8px 16px 20px}
+.count{font-size:12px;color:var(--sub);text-align:right;margin:6px 4px}
+.stage{position:relative;height:430px;perspective:900px}
+.ghost,.card{position:absolute;inset:0;border-radius:24px;background:var(--card);border:1px solid var(--line)}
+.ghost{transition:transform .35s ease}
+.ghost.g1{transform:translateY(12px) scale(.96);opacity:.7}
+.ghost.g2{transform:translateY(24px) scale(.92);opacity:.4}
+.card{box-shadow:0 10px 30px rgb(0 0 0 / .12);padding:26px 20px 20px;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;cursor:grab;
+  border-top:6px solid var(--c);will-change:transform}
+.card.enter{animation:enter .38s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes enter{from{transform:translateY(24px) scale(.92);opacity:.4}to{transform:none;opacity:1}}
+.card.back{animation:back .4s cubic-bezier(.2,.9,.3,1.1)}
+@keyframes back{from{transform:translateY(-60px) rotate(-6deg);opacity:0}to{transform:none;opacity:1}}
+.card.fly{transition:transform .42s cubic-bezier(.5,0,.75,0),opacity .42s}
+.card.drop{transition:transform .38s ease-in,opacity .38s;transform:translateY(90px) scale(.9)!important;opacity:0}
+.kind{font-size:12px;color:var(--c);font-weight:700;letter-spacing:.05em}
+.emoji{font-size:54px;text-align:center;margin:10px 0 4px;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-4deg)}}
+.scene{font-size:19px;line-height:1.6;text-align:center;font-weight:700;margin:4px 0 18px;min-height:3.2em;display:flex;align-items:center;justify-content:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:auto}
+.opt{border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:16px;padding:14px 10px;font:inherit;font-size:15px;line-height:1.5;
+  cursor:pointer;min-height:110px;display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;text-align:center;transition:transform .15s,border-color .15s,background .15s}
+.opt .k{font-size:12px;color:var(--sub)}
+.opt:hover{border-color:var(--c)}
+.opt.hot{border-color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);transform:scale(1.04)}
+.opt.chosen{animation:chosen .3s}
+@keyframes chosen{40%{transform:scale(1.1)}100%{transform:scale(1.02)}}
+.sub{display:flex;justify-content:space-between;margin-top:16px}
+.link{background:none;border:none;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;padding:8px;border-radius:8px}
+.link:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.link:disabled{opacity:.3;cursor:default}
+.hint{text-align:center;font-size:12px;color:var(--sub);margin-top:6px}
+/* 結果 */
+.reveal{text-align:center;padding-top:30px}
+.letters{display:flex;justify-content:center;gap:8px;perspective:600px;margin:20px 0}
+.letter{width:64px;height:84px;border-radius:14px;background:var(--card);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;
+  font-size:44px;font-weight:800;color:var(--c);transform:rotateX(90deg);animation:flip .5s cubic-bezier(.3,1.5,.6,1) forwards}
+.letter.small{width:52px;font-size:30px;color:var(--sub)}
+@keyframes flip{to{transform:none}}
+.rows{text-align:left;max-width:420px;margin:24px auto 0;display:grid;gap:10px;opacity:0;animation:fade .5s forwards;animation-delay:2.2s}
+@keyframes fade{to{opacity:1}}
+.row{font-size:14px}
+.row .rb{height:10px;border-radius:99px;background:var(--line);margin-top:4px;position:relative;overflow:hidden}
+.row .rf{position:absolute;top:0;bottom:0;background:var(--c);border-radius:99px}
+.btn{margin-top:26px;background:var(--ink);color:var(--bg);border:none;border-radius:99px;padding:12px 28px;font:inherit;font-size:15px;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.15s!important}}
+@media (max-width:420px){.stage{height:450px}.scene{font-size:17px}.opt{font-size:14px;min-height:120px}}
+</style>
+</head>
+<body>
+<header>
+  <p class="note">試作：二択画面の動きを試すためのページです（質問は見本の19問・結果の文章は無し）</p>
+  <div class="dots" id="dots"></div>
+</header>
+<main id="main"></main>
+<script>
+const D=[
+ {n:'外向/内向',p:['E','I'],c:'var(--c0)',max:4},
+ {n:'感覚/直観',p:['S','N'],c:'var(--c1)',max:4},
+ {n:'思考/感情',p:['T','F'],c:'var(--c2)',max:4},
+ {n:'計画/柔軟',p:['J','P'],c:'var(--c3)',max:4},
+ {n:'どっしり/こまやか',p:['A','T'],c:'var(--c4)',max:3},
+];
+// ap=1: A が第1極（E/S/T/J/A）
+const Q=[
+ {d:0,e:'🌤',s:'休日の予定が急になくなった',a:'ひとりの時間ができてうれしい',b:'誰か誘えないか連絡してみる',ap:0},
+ {d:0,e:'🎉',s:'知らない人が多い集まりに呼ばれた',a:'きっかけを探して自分から話しかける',b:'知っている人のそばで様子を見る',ap:1},
+ {d:0,e:'💭',s:'考えごとをまとめたいとき',a:'一人で書き出して整理する',b:'誰かに話しながら整理する',ap:0},
+ {d:0,e:'🔋',s:'にぎやかな一日のあと',a:'まだ誰かと話していたい',b:'静かな部屋で充電したい',ap:1},
+ {d:1,e:'🗺',s:'初めての場所へ出かける',a:'地図と乗り換えを細かく確かめる',b:'だいたいの方向がわかれば出発',ap:1},
+ {d:1,e:'📖',s:'新しい家電の説明書を渡された',a:'全体をつかんだら、あとは触ってみる',b:'手順どおり最初から順に読む',ap:0},
+ {d:1,e:'💡',s:'会議で新しい案が出た',a:'本当にやれるか、前例が気になる',b:'そこから広がる別の可能性が気になる',ap:1},
+ {d:1,e:'🎬',s:'映画を見たあと話したいのは',a:'裏にあるテーマや意味',b:'印象に残った場面やせりふ',ap:0},
+ {d:2,e:'🍳',s:'友人の手料理がいまいちだった',a:'気持ちを考えて、良かった点を伝える',b:'次に生きるよう、正直に感想を言う',ap:0},
+ {d:2,e:'⚖️',s:'二つの案で迷っている',a:'数字や筋の通り方で決める',b:'関わる人がどう感じるかで決める',ap:1},
+ {d:2,e:'🗣',s:'同僚がミスで落ち込んでいる',a:'まず気持ちを受け止める',b:'原因と立て直し方を一緒に考える',ap:0},
+ {d:2,e:'🎁',s:'言われてうれしいのは',a:'「仕事が正確だね」',b:'「一緒にいると安心する」',ap:1},
+ {d:3,e:'🧳',s:'旅行の準備をする',a:'行き先と宿だけ決めておく',b:'日ごとの予定まで決めておく',ap:0},
+ {d:3,e:'📅',s:'締め切りは2週間後',a:'早めに手をつけて余裕を作る',b:'気分が乗ったときに一気に進める',ap:1},
+ {d:3,e:'🛒',s:'買い物に行く',a:'買うものを書き出してから行く',b:'お店で見ながら決める',ap:1},
+ {d:3,e:'🔀',s:'予定が急に変わった',a:'むしろ面白くなってきた',b:'立て直すまで落ち着かない',ap:0},
+ {d:4,e:'🌙',s:'寝る前に今日の会話を思い出す',a:'言い方がまずかったかなと気になる',b:'特に気にせず眠れる',ap:0},
+ {d:4,e:'🎯',s:'新しい仕事を任された',a:'なんとかなるだろうと思える',b:'うまくできるか不安が先に立つ',ap:1},
+ {d:4,e:'📝',s:'自分の作ったものに指摘が入った',a:'しばらく引きずってしまう',b:'直せばいいと切り替える',ap:0},
+];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let hist=[]; // {q, v} v: 1=第1極 0=第2極 .5=どちらとも
+let lastDone=new Set();
+
+function stat(d){let a=0,b=0,n=0;for(const h of hist){if(Q[h.q].d!==d)continue;n++;a+=h.v;b+=1-h.v}return{a,b,n}}
+function isDone(d){const s=stat(d);const left=Q.some((q,i)=>q.d===d&&!hist.some(h=>h.q===i));
+  return (s.n>=3&&Math.abs(s.a-s.b)>=2.5)||s.n>=D[d].max||!left}
+function nextQ(){
+  const st=D.map((_,d)=>({d,...stat(d),done:isDone(d)}));
+  let pool=st.filter(x=>x.n<2&&!x.done);
+  if(pool.length){pool.sort((x,y)=>x.n-y.n||x.d-y.d)}
+  else{pool=st.filter(x=>!x.done);if(!pool.length)return -1;pool.sort((x,y)=>Math.abs(x.a-x.b)-Math.abs(y.a-y.b)||x.n-y.n)}
+  const d=pool[0].d;return Q.findIndex((q,i)=>q.d===d&&!hist.some(h=>h.q===i));
+}
+function pct(d){const s=stat(d);return (s.a+1)/(s.a+s.b+2)*100}
+
+function drawDots(){
+  const el=document.getElementById('dots');
+  el.innerHTML=D.map((x,d)=>{const s=stat(d),done=isDone(d)&&s.n>0;
+    const lab=done?x.p[pct(d)>=50?0:1]+(Math.abs(pct(d)-50)<=10?'?':''):x.n;
+    return `<div class="dot ${done?'done':''} ${done&&!lastDone.has(d)?'pop':''}" style="--c:${x.c}">
+      <div class="bar"><div class="fill" style="transform:scaleX(${done?1:Math.min(s.n/x.max,1)*.85})"></div></div><span class="lab">${lab}</span></div>`}).join('');
+  lastDone=new Set(D.map((_,d)=>d).filter(d=>isDone(d)&&stat(d).n>0));
+}
+
+function render(mode='enter'){
+  drawDots();
+  const qi=nextQ(),m=document.getElementById('main');
+  if(qi<0)return reveal();
+  const q=Q[qi],dim=D[q.d];
+  m.innerHTML=`<div class="count">${hist.length+1}問目</div>
+  <div class="stage"><div class="ghost g2"></div><div class="ghost g1"></div>
+   <div class="card ${RM?'':mode}" id="card" style="--c:${dim.c}">
+    <div class="kind">${dim.n}</div><div class="emoji">${q.e}</div><div class="scene">${q.s}</div>
+    <div class="opts"><button class="opt" data-k="a"><span class="k">← A</span>${q.a}</button>
+    <button class="opt" data-k="b"><span class="k">B →</span>${q.b}</button></div></div></div>
+  <div class="sub"><button class="link" id="undo" ${hist.length?'':'disabled'}>↩ ひとつ戻る</button>
+   <button class="link" id="neu">どちらとも言えない</button></div>
+  <div class="hint">タップ・左右にスワイプ・← → キーで選べます</div>`;
+  const card=document.getElementById('card');
+  card.querySelectorAll('.opt').forEach(b=>b.onclick=e=>{e.stopPropagation();choose(qi,b.dataset.k)});
+  document.getElementById('undo').onclick=undo;
+  document.getElementById('neu').onclick=()=>neutral(qi);
+  drag(card,qi);
+  window.onkeydown=e=>{if(e.key==='ArrowLeft')choose(qi,'a');else if(e.key==='ArrowRight')choose(qi,'b');else if(e.key==='Backspace')undo()};
+}
+let busy=false;
+function choose(qi,k,fromDrag){
+  if(busy)return;busy=true;
+  const q=Q[qi],card=document.getElementById('card'),btn=card.querySelector(`.opt[data-k="${k}"]`);
+  btn.classList.add('chosen','hot');
+  hist.push({q:qi,v:(k==='a')===(q.ap===1)?1:0});
+  const dir=k==='a'?-1:1;
+  setTimeout(()=>{card.classList.add('fly');card.style.transform=`translateX(${dir*130}%) rotate(${dir*22}deg)`;card.style.opacity=0;
+    setTimeout(()=>{busy=false;render()},RM?80:380)},fromDrag||RM?0:220);
+}
+function neutral(qi){
+  if(busy)return;busy=true;hist.push({q:qi,v:.5});
+  document.getElementById('card').classList.add('drop');
+  setTimeout(()=>{busy=false;render()},RM?80:360);
+}
+function undo(){if(busy||!hist.length)return;hist.pop();lastDone=new Set();render('back')}
+function drag(card,qi){
+  let x0=null,dx=0;const opts=card.querySelectorAll('.opt');
+  card.addEventListener('pointerdown',e=>{if(e.button)return;x0=e.clientX;dx=0;card.style.transition='none'});
+  card.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;if(Math.abs(dx)>6)card.setPointerCapture?.(e.pointerId);
+    card.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
+    opts[0].classList.toggle('hot',dx<-30);opts[1].classList.toggle('hot',dx>30)});
+  const up=()=>{if(x0===null)return;x0=null;card.style.transition='';
+    if(Math.abs(dx)>card.offsetWidth*.3){choose(qi,dx<0?'a':'b',true)}
+    else{card.style.transition='transform .3s cubic-bezier(.3,1.6,.5,1)';card.style.transform='';opts.forEach(o=>o.classList.remove('hot'))}};
+  card.addEventListener('pointerup',up);card.addEventListener('pointercancel',up);
+}
+function reveal(){
+  window.onkeydown=null;
+  const L=D.map((x,d)=>x.p[pct(d)>=50?0:1]);
+  const m=document.getElementById('main');
+  m.innerHTML=`<div class="reveal"><div style="color:var(--sub)">${hist.length}問で判定しました</div>
+   <div class="letters">${L.slice(0,4).map((l,i)=>`<div class="letter" style="--c:${D[i].c};animation-delay:${.3+i*.35}s">${l}</div>`).join('')}
+   <div class="letter small" style="animation-delay:1.8s">-${L[4]}</div></div>
+   <div class="rows">${D.map((x,d)=>{const p=pct(d),side=p>=50?0:1,v=side?100-p:p;
+     return `<div class="row" style="--c:${x.c}">${x.n}：<b>${x.p[side]}</b> ${Math.round(v)}% ${Math.abs(p-50)<=10?'<span style="color:var(--sub)">（半々 → 本番では見極め画面へ）</span>':''}
+     <div class="rb"><div class="rf" style="${side?'right':'left'}:0;width:${v}%"></div></div></div>`}).join('')}</div>
+   <button class="btn" onclick="hist=[];lastDone=new Set();render()">もう一度試す</button></div>`;
+}
+render();
+</script>
+</body>
+</html>
