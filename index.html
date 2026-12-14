@@ -934,7 +934,7 @@ new MutationObserver(function(){
 
       app.innerHTML = `<section class="band"><div class="narrow">
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
-        <h2>${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
+        <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
         <p class="confirm-now">いまの割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
         <p>どちらの面も持っているのは自然なことです。下の2タイプは、この指標だけが違います。読み比べて、しっくりくるほうを選んでください。迷ったら「疲れているときや、気を張っていない素の自分」に近いほうがおすすめです。ここでの選択は結果に反映されます。</p>
         <div class="confirm-grid">
@@ -970,6 +970,8 @@ new MutationObserver(function(){
           drawStep();
         };
       });
+      // キーボードで操作している人には、次の見極めの見出しへ移って読み上げを始める
+      if (KB_USER) { const h = $('#confirmTitle'); if (h) h.focus(); }
       $('#skipConfirm').onclick = () => {
         idx++;
         scrollTo(0, 0);
