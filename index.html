@@ -60,7 +60,7 @@ button,.btn{
 button.ghost,.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 button.sm,.btn.sm{padding:8px 14px;font-size:14px;min-height:44px}
 button:disabled{opacity:.35;cursor:not-allowed}
-button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.opt:focus-visible,[tabindex]:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
 input[type=text]{
   font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);
   background:var(--bg);color:var(--ink);width:100%;min-height:44px
@@ -76,7 +76,8 @@ input[type=text]{
 .tile:hover{transform:translateY(-2px)}
 .tile b{display:block;font-size:clamp(16px,2.2vw,24px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
 .tile span{font-size:12px;line-height:1.3;display:block;opacity:.95}
-.g-NT{background:var(--nt)}.g-NF{background:var(--nf)}.g-SJ{background:var(--sj)}.g-SP{background:var(--sp)}
+/* 白い文字を載せるので、グループ色を少し濃くして 4.5:1 以上を確保 */
+.g-NT{background:var(--nt)}.g-NF{background:#b8324f}.g-SJ{background:#0d6e78}.g-SP{background:#a85a00}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--sub)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
@@ -118,7 +119,7 @@ body.qz-mode #bg{display:block}
 
 .qz-top{display:flex;justify-content:space-between;align-items:center;margin:8px 4px}
 .qz-count{font-size:13px;color:var(--sub)}
-.qz-count b{font-size:20px;color:var(--c);display:inline-block}
+.qz-count b{font-size:20px;color:color-mix(in srgb,var(--c) 55%,var(--ink));display:inline-block}
 .qz-count b.bump{animation:bump .4s}
 @keyframes bump{40%{transform:scale(1.6) rotate(-8deg)}}
 .toast{
@@ -142,9 +143,10 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 @keyframes qback{from{transform:translateX(-120%) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
 .qcard.fly{transition:transform .5s cubic-bezier(.5,-.3,.7,0),opacity .5s}
 .qcard.drop{transition:transform .45s cubic-bezier(.6,-.4,.8,.2),opacity .45s;transform:translateY(120px) rotate(8deg) scale(.7)!important;opacity:0}
-.qcard .kind{font-size:12px;color:var(--c);font-weight:800;letter-spacing:.08em}
+.qcard .kind{font-size:12px;color:color-mix(in srgb,var(--c) 55%,var(--ink));font-weight:800;letter-spacing:.08em}
 .qcard .emoji{font-size:58px;text-align:center;margin:4px 0 2px;animation:bob 1.8s ease-in-out infinite;line-height:1.1}
 @keyframes bob{25%{transform:translateY(-8px) rotate(-8deg)}75%{transform:translateY(2px) rotate(6deg)}}
+.qcard .scene:focus{outline:none}
 .qcard .scene{font-size:18px;line-height:1.55;text-align:center;font-weight:800;margin:2px 0 12px;min-height:3.1em;display:flex;align-items:center;justify-content:center}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
 .opt{
@@ -161,7 +163,7 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 @keyframes chosen{40%{transform:scale(1.13) rotate(-2deg)}100%{transform:scale(1.04)}}
 .pill{
   font-size:12px;font-weight:800;border:none;border-radius:99px;padding:8px 12px;min-height:44px;min-width:86px;
-  background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);cursor:pointer;font-family:inherit
+  background:color-mix(in srgb,var(--c) 18%,transparent);color:color-mix(in srgb,var(--c) 55%,var(--ink));cursor:pointer;font-family:inherit
 }
 .pill:hover{background:var(--c);color:#fff;transform:scale(1.06)}
 .stamp{
@@ -369,6 +371,9 @@ new MutationObserver(function(){
   const GROUPS = E.GROUPS;
   const ORDER = E.ORDER;
   const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  let KB_USER = false; // 直前の操作がキーボードか（タップしたら false に戻す）
+  document.addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') KB_USER = true; }, true);
+  document.addEventListener('pointerdown', () => { KB_USER = false; }, true);
   const PAL = ['#f07a2e','#27a86b','#2f7fe0','#a052d6','#d4a514','#ff4fa0','#4fd6ff'];
 
   const KEYS = {
@@ -575,6 +580,7 @@ new MutationObserver(function(){
     card.querySelectorAll('.opt').forEach(b => {
       b.onclick = e => { e.stopPropagation(); choose(b.dataset.k, false, false); };
       b.onkeydown = e => {
+        if (e.target !== b) return; // 中の「とても！」ボタンのキー操作はそちらに任せる
         if (e.key === 'Enter' || e.key === ' ') {
           e.preventDefault();
           choose(b.dataset.k, e.shiftKey, false);
@@ -631,7 +637,14 @@ new MutationObserver(function(){
     card.addEventListener('pointerup', up);
     card.addEventListener('pointercancel', up);
 
+    // キーボードで答えている人には、新しい問題の見出しへフォーカスを移す（読み上げにも伝わる）
+    if (KB_USER) {
+      const sc = card.querySelector('.scene');
+      if (sc) sc.focus({ preventScroll: true });
+    }
+
     window.onkeydown = e => {
+      KB_USER = true;
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); choose('a', e.shiftKey, false); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); choose('b', e.shiftKey, false); }
@@ -779,17 +792,17 @@ new MutationObserver(function(){
           <div class="qcard ${RM ? '' : mode}" id="card">
             <div class="kind">Q.${hist.length + 1}</div>
             <div class="emoji">${esc(q.e)}</div>
-            <div class="scene">${esc(q.s)}</div>
+            <div class="scene" role="heading" aria-level="2" tabindex="-1">${esc(q.s)}</div>
             <div class="opts">
-              <div class="opt" data-k="a" role="button" tabindex="0">
-                <span class="k">← A</span>
+              <div class="opt" data-k="a" role="button" tabindex="0" aria-label="A ${esc(q.a)}（ややこちら）">
+                <span class="k" aria-hidden="true">← A</span>
                 <span>${esc(q.a)}</span>
-                <button type="button" class="pill" data-k="a">とても！</button>
+                <button type="button" class="pill" data-k="a" aria-label="A ${esc(q.a)}（とてもこちら）">とても！</button>
               </div>
-              <div class="opt" data-k="b" role="button" tabindex="0">
-                <span class="k">B →</span>
+              <div class="opt" data-k="b" role="button" tabindex="0" aria-label="B ${esc(q.b)}（ややこちら）">
+                <span class="k" aria-hidden="true">B →</span>
                 <span>${esc(q.b)}</span>
-                <button type="button" class="pill" data-k="b">とても！</button>
+                <button type="button" class="pill" data-k="b" aria-label="B ${esc(q.b)}（とてもこちら）">とても！</button>
               </div>
             </div>
             <div class="stamp" id="stamp"></div>
@@ -1688,17 +1701,17 @@ new MutationObserver(function(){
             <div class="qcard ${RM ? '' : 'enter'}" id="fcard">
               <div class="kind">${esc(dim.n)} ・ Q.${qIdx + 1}</div>
               <div class="emoji">${esc(q.e)}</div>
-              <div class="scene">${esc(q.s)}</div>
+              <div class="scene" role="heading" aria-level="2" tabindex="-1">${esc(q.s)}</div>
               <div class="opts">
-                <div class="opt" data-k="a" role="button" tabindex="0">
-                  <span class="k">← A</span>
+                <div class="opt" data-k="a" role="button" tabindex="0" aria-label="A ${esc(q.a)}（ややこちら）">
+                  <span class="k" aria-hidden="true">← A</span>
                   <span>${esc(q.a)}</span>
-                  <button type="button" class="pill" data-k="a">とても！</button>
+                  <button type="button" class="pill" data-k="a" aria-label="A ${esc(q.a)}（とてもこちら）">とても！</button>
                 </div>
-                <div class="opt" data-k="b" role="button" tabindex="0">
-                  <span class="k">B →</span>
+                <div class="opt" data-k="b" role="button" tabindex="0" aria-label="B ${esc(q.b)}（ややこちら）">
+                  <span class="k" aria-hidden="true">B →</span>
                   <span>${esc(q.b)}</span>
-                  <button type="button" class="pill" data-k="b">とても！</button>
+                  <button type="button" class="pill" data-k="b" aria-label="B ${esc(q.b)}（とてもこちら）">とても！</button>
                 </div>
               </div>
               <div class="stamp"></div>
