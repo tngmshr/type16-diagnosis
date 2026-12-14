@@ -1208,7 +1208,7 @@ new MutationObserver(function(){
     ctx.fillText(nameStr ? `${nameStr} さん` : '16タイプ性格診断 第2版', 74, footY);
 
     ctx.textAlign = 'right';
-    // 名前を入れたときも、どの診断のカードか分かるように右下に診断名を添える
+    // 名前を入れたときも、どの診断のカードかわかるように右下に診断名を添える
     const dateStr2 = opts.date || todayStr();
     ctx.fillText(nameStr ? `16タイプ性格診断  ${dateStr2}` : dateStr2, W - 74, footY);
   }
