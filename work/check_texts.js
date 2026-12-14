@@ -47,6 +47,7 @@ if (T) {
     const w = (x) => `${k}.${x}`;
     range(t.name, 4, 16, w('name'));
     range(t.one, 15, 40, w('one'));
+    list(t.keys, 3, 2, 8, w('keys'));
     range(t.overview, 150, 300, w('overview'));
     list(t.scenes, 3, 15, 50, w('scenes'));
     range(t.strengths && t.strengths.body, 100, 250, w('strengths.body'));
