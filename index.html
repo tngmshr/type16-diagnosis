@@ -1625,12 +1625,17 @@ new MutationObserver(function(){
           await navigator.clipboard.writeText(str);
           if (msg) msg.textContent = okLabel;
         } catch (e) {
-          const range = document.createRange();
-          range.selectNodeContents($('#rcText'));
-          const sel = getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
-          if (msg) msg.textContent = '選択しました（Ctrl+C でコピーできます）';
+          // 安全でない接続（http・file://）では clipboard が使えないので、渡された文字そのものを一時欄で写す
+          const ta = document.createElement('textarea');
+          ta.value = str;
+          ta.setAttribute('readonly', '');
+          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+          document.body.appendChild(ta);
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+          ta.remove();
+          if (msg) msg.textContent = ok ? okLabel : `コピーできませんでした。次を長押し（または選択）してコピーしてください：${str}`;
         }
       }
       $('#copyCodeBtn').onclick = () => copyText(codeStr, 'コードをコピーしました');
