@@ -1438,7 +1438,7 @@ new MutationObserver(function(){
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
 
-        ${gapItems.length ? `<div class="narrow" style="margin-top:20px"><div class="note">
+        ${gapItems.length ? `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note">
           <b>「もっと詳しく」で見つかったあなたの個性：</b>
           ${gapItems.map(g => `<div style="margin-top:6px"><span class="badge gap">型どおりでない</span> <b>${esc(g.name)}</b>：${esc(FACETS[g.id][g.gap])}</div>`).join('')}
         </div></div>` : ''}
