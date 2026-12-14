@@ -93,10 +93,13 @@ input[type=text]{
 /* 動く背景（診断・詳しく・結果発表のみ表示） */
 #bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
 body.qz-mode #bg{display:block}
-#bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(60px);opacity:.26;background:var(--c)}
+#bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;opacity:.3;--g:var(--c);background:radial-gradient(closest-side,var(--g),transparent);will-change:transform}
 #bg i:nth-child(1){left:-20vmax;top:-25vmax;animation:drift1 14s ease-in-out infinite}
-#bg i:nth-child(2){right:-25vmax;bottom:-30vmax;animation:drift2 18s ease-in-out infinite;background:color-mix(in srgb,var(--c) 60%,#ff4fa0)}
-#bg i:nth-child(3){left:30vw;top:40vh;width:30vmax;height:30vmax;animation:drift1 11s ease-in-out infinite reverse;background:color-mix(in srgb,var(--c) 50%,#4fd6ff)}
+#bg i:nth-child(2){right:-25vmax;bottom:-30vmax;animation:drift2 18s ease-in-out infinite;--g:color-mix(in srgb,var(--c) 60%,#ff4fa0)}
+#bg i:nth-child(3){left:30vw;top:40vh;width:30vmax;height:30vmax;animation:drift1 11s ease-in-out infinite reverse;--g:color-mix(in srgb,var(--c) 50%,#4fd6ff)}
+/* 性能の低い端末では背景を止める */
+html.lite #bg i{animation:none}
+html.lite nav{backdrop-filter:none;background:var(--bg)}
 @keyframes drift1{50%{transform:translate(10vw,8vh) scale(1.15)}}
 @keyframes drift2{50%{transform:translate(-12vw,-6vh) scale(.9)}}
 
@@ -392,6 +395,9 @@ new MutationObserver(function(){
   const GROUPS = E.GROUPS;
   const ORDER = E.ORDER;
   const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  // 性能の低い端末（コア数・メモリが少ない）では演出を軽くする
+  const LITE = (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 2);
+  if (LITE) document.documentElement.classList.add('lite');
   let KB_USER = false; // 直前の操作がキーボードか（タップしたら false に戻す）
   document.addEventListener('keydown', e => { if (e.key === 'Tab' || e.key.startsWith('Arrow') || e.key === 'Enter' || e.key === ' ') KB_USER = true; }, true);
   document.addEventListener('pointerdown', () => { KB_USER = false; }, true);
@@ -496,6 +502,7 @@ new MutationObserver(function(){
   }
   function confetti(n) {
     if (RM) return;
+    if (LITE) n = Math.min(n, 40);
     for (let i = 0; i < n; i++) {
       const el = document.createElement('div');
       el.className = 'cf';
