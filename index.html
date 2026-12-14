@@ -1414,6 +1414,8 @@ new MutationObserver(function(){
     const sameLast = last && Array.isArray(last.p) && E.hashOf(last.p) === E.hashOf(p);
     const picks = sameLast && last.picks ? last.picks : {};
     const dateStr = (sameLast && last.date) ? last.date : todayStr();
+    // 人から届いた結果URLでは、自分の「もっと詳しく」の回答を混ぜず、選び直しで自分の結果を上書きしない
+    const own = sameLast || !last;
     const nearDims = E.borderlineDims(p);
     const savedName = LS.get(KEYS.name, '');
 
@@ -1423,7 +1425,7 @@ new MutationObserver(function(){
 
     const codeStr = E.formatCode(p);
     const urlStr = location.href.split('#')[0] + '#' + E.hashOf(p);
-    const facetAns = LS.get(KEYS.facets, {});
+    const facetAns = own ? LS.get(KEYS.facets, {}) : {};
     const facetRes = Object.keys(facetAns).length ? E.scoreFacets(facetAns, QDATA.facets, QDATA.facetQ, p) : [];
     const doneFacetDims = [0, 1, 2, 3].filter(d => facetRes.some(f => f.d === d && f.done)).length;
     const gapItems = facetRes.filter(f => f.done && f.gap);
@@ -1512,16 +1514,16 @@ new MutationObserver(function(){
           </div>
 
           <div class="row" style="margin-top:16px">
-            <button type="button" class="ghost sm" id="rechooseToggle">しっくりこない？（指標を選び直す）</button>
+            ${own ? '<button type="button" class="ghost sm" id="rechooseToggle">しっくりこない？（指標を選び直す）</button>' : ''}
             <a class="btn" href="#facets">もっと詳しく${doneFacetDims ? `（${doneFacetDims}/4 済み）` : '（20特徴）'}</a>
             <a class="btn ghost" href="#compare">ふたりで比べる</a>
             <button type="button" class="ghost" id="againBtn">もう一度診断する</button>
           </div>
 
-          <div class="rechoose-panel" id="rechoosePanel">
+          ${own ? '' : '<!--'}<div class="rechoose-panel" id="rechoosePanel">
             <p class="small" style="margin-bottom:8px">違和感がある指標を選ぶと、見極め画面で2タイプを比べて選び直せます。</p>
             <div class="row">${[0, 1, 2, 3].map(d => `<button type="button" class="sm ghost rechoose-dim" data-d="${d}">${DIMS[d].n}</button>`).join('')}</div>
-          </div>
+          </div>${own ? '' : '-->'}
         </div>`;
     }
 
@@ -1634,7 +1636,7 @@ new MutationObserver(function(){
       $('#copyCodeBtn').onclick = () => copyText(codeStr, 'コードをコピーしました');
       $('#copyUrlBtn').onclick = () => copyText(urlStr, '結果URLをコピーしました');
 
-      $('#rechooseToggle').onclick = () => {
+      if ($('#rechooseToggle')) $('#rechooseToggle').onclick = () => {
         $('#rechoosePanel').classList.toggle('open');
       };
       app.querySelectorAll('.rechoose-dim').forEach(btn => {
