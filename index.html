@@ -4,361 +4,1942 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>16タイプ性格診断</title>
-<meta name="claude:search" content="無料で最後まで詳しい結果が読める、16タイプの性格診断ツールです。56問に7段階で答えると、4文字のタイプと各指標の割合、強み・注意点・仕事・接し方・心理機能まで表示します。結果コードで二人の比較もでき、MBTIや16Personalitiesとの違いも解説しています。性格テスト、タイプ診断、自己分析ツール。">
+<meta name="description" content="場面の二択を4段階で答える出し分け式（平均約30問）＋見極め＋14項目の詳しい解説＋20の細かい特徴。完全無料・登録不要・端末内で完結する16タイプ性格診断です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@700&display=swap">
 <style>
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#12141c);--ink:light-dark(#1b1d24,#eceef4);--sub:light-dark(#5b5f6b,#a7acba);
---line:light-dark(#e3e5ea,#2c303c);--soft:light-dark(#f4f5f8,#1b1e28);
---nt:#3346b8;--nf:#d0445f;--sj:#11808c;--sp:#d98a0f;--acc:light-dark(#1b1d24,#ffffff)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+@property --c{syntax:'<color>';inherits:true;initial-value:#f07a2e}
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#12141c);
+  --bg-qz:light-dark(#f6f3ee,#121217);
+  --card:light-dark(#ffffff,#23232b);
+  --ink:light-dark(#1b1d24,#eceef4);
+  --sub:light-dark(#5b5f6b,#a7acba);
+  --line:light-dark(#e3e5ea,#2c303c);
+  --soft:light-dark(#f4f5f8,#1b1e28);
+  --nt:#3346b8;--nf:#d0445f;--sj:#11808c;--sp:#d98a0f;
+  --c0:#f07a2e;--c1:#27a86b;--c2:#2f7fe0;--c3:#a052d6;--c4:#d4a514;
+  --c:#f07a2e;
+  transition:--c .7s;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;line-height:1.2;margin:0 0 .5em}
-h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:19px}
+html,body{margin:0;min-height:100%}
+body{
+  background:var(--bg);color:var(--ink);
+  font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  overflow-x:clip;display:flex;flex-direction:column;min-height:100vh;
+}
+body.qz-mode{background:var(--bg-qz)}
+h1,h2,h3{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;line-height:1.25;margin:0 0 .5em}
+h1{font-size:clamp(30px,5vw,48px)}
+h2{font-size:clamp(22px,3.2vw,30px)}
+h3{font-size:18px}
 a{color:inherit}
 p{margin:0 0 .8em}
-.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.band{padding-block:clamp(22px,4vw,52px);padding-inline:max(4.5vw,14px)}
 .wrap{max-width:1180px;margin:0 auto}
 .narrow{max-width:760px;margin:0 auto}
-nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:6px max(5vw,16px)}
-nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:15px;color:var(--sub)}
+
+/* ナビ */
+nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:6px max(4.5vw,14px)}
+nav a,nav .theme-btn{flex:none;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px;color:var(--sub);min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 nav a.on{color:var(--ink);background:var(--soft)}
-nav .logo{color:var(--ink);margin-right:auto;font-family:"Zen Maru Gothic",sans-serif}
-button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 22px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+nav .logo{color:var(--ink);margin-right:auto;font-family:"Zen Maru Gothic",sans-serif;font-size:16px;padding-inline:8px}
+nav .theme-btn{background:transparent;border:1px solid var(--line);color:var(--ink);cursor:pointer;font-family:inherit;margin-left:4px;padding:6px 10px;font-size:13px}
+
+/* ボタン・入力 */
+button,.btn{
+  font:inherit;font-weight:700;border:0;border-radius:12px;padding:11px 20px;min-height:44px;
+  cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;line-height:1.3
+}
 button.ghost,.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button.sm,.btn.sm{padding:8px 14px;font-size:14px;min-height:44px}
 button:disabled{opacity:.35;cursor:not-allowed}
-button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
-input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
+input[type=text]{
+  font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);
+  background:var(--bg);color:var(--ink);width:100%;min-height:44px
+}
 .muted{color:var(--sub)}.small{font-size:14px}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
-.lead{font-size:18px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* トップ */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(20px,4vw,52px);align-items:center}
+.lead{font-size:17px}
 .mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.tile{display:block;text-decoration:none;color:#fff;padding:12px 10px;border-radius:10px;min-height:86px}
-.tile b{display:block;font-size:clamp(18px,2.4vw,26px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
-.tile span{font-size:13px;line-height:1.35;display:block;opacity:.95}
+.tile{display:block;text-decoration:none;color:#fff;padding:10px 8px;border-radius:10px;min-height:84px;transition:transform .15s}
+.tile:hover{transform:translateY(-2px)}
+.tile b{display:block;font-size:clamp(16px,2.2vw,24px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
+.tile span{font-size:12px;line-height:1.3;display:block;opacity:.95}
 .g-NT{background:var(--nt)}.g-NF{background:var(--nf)}.g-SJ{background:var(--sj)}.g-SP{background:var(--sp)}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--sub)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--sub)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .points div{border-top:3px solid var(--ink);padding-top:10px}
-/* quiz */
-.prog{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:8px 0 4px}
-.prog i{display:block;height:100%;background:var(--ink);transition:width .2s}
-.q{padding:22px 0;border-bottom:1px solid var(--line)}
-.q.done{opacity:.55}
-.q p{font-size:18px;font-weight:700;margin-bottom:12px}
-.scale{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;align-items:center;gap:6px}
-.scale small{font-size:13px;color:var(--sub);white-space:nowrap}
-.scale button{padding:0;min-height:44px;height:44px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px var(--line);justify-self:center;width:44px}
-.scale button.s3{width:44px;height:44px}.scale button.s2{width:38px;height:38px;min-height:38px}.scale button.s1{width:32px;height:32px;min-height:32px}.scale button.s0{width:28px;height:28px;min-height:28px}
-.scale button.neg{box-shadow:inset 0 0 0 2px #8a93a8}.scale button.pos{box-shadow:inset 0 0 0 2px var(--ink)}
-.scale button.sel{background:var(--ink)}
-.scale button.sel.neg{background:#8a93a8}
-@media(max-width:520px){.scale{grid-template-columns:repeat(7,minmax(0,1fr))}.scale small{grid-row:2}.scale small:first-child{grid-column:1/4}.scale small:last-child{grid-column:5/8;text-align:right}}
-.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
-/* result */
+
+/* 動く背景（診断・詳しく・結果発表のみ表示） */
+#bg{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;display:none}
+body.qz-mode #bg{display:block}
+#bg i{position:absolute;width:60vmax;height:60vmax;border-radius:50%;filter:blur(60px);opacity:.26;background:var(--c)}
+#bg i:nth-child(1){left:-20vmax;top:-25vmax;animation:drift1 14s ease-in-out infinite}
+#bg i:nth-child(2){right:-25vmax;bottom:-30vmax;animation:drift2 18s ease-in-out infinite;background:color-mix(in srgb,var(--c) 60%,#ff4fa0)}
+#bg i:nth-child(3){left:30vw;top:40vh;width:30vmax;height:30vmax;animation:drift1 11s ease-in-out infinite reverse;background:color-mix(in srgb,var(--c) 50%,#4fd6ff)}
+@keyframes drift1{50%{transform:translate(10vw,8vh) scale(1.15)}}
+@keyframes drift2{50%{transform:translate(-12vw,-6vh) scale(.9)}}
+
+/* 二択画面（proto-choice.html を移植） */
+.qz-wrap{width:100%;max-width:560px;margin:0 auto;padding:10px 14px 24px;position:relative}
+.qz-head{margin-bottom:8px}
+.slots{display:flex;gap:8px;justify-content:center;align-items:flex-end}
+.slot{text-align:center;font-size:10px;color:var(--sub);width:58px}
+.slot .face{
+  height:52px;border-radius:12px;background:var(--card);border:2px dashed var(--line);
+  display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--sub);
+  margin-bottom:3px;position:relative;overflow:hidden
+}
+.slot .face::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(100deg,transparent 30%,rgb(255 255 255 / .5) 50%,transparent 70%);
+  transform:translateX(-100%);animation:shine 2.6s infinite
+}
+.slot.sm{width:46px}.slot.sm .face{font-size:20px}
+.slot.on .face{border:2px solid var(--sc);color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--card))}
+.slot.on .face::after{display:none}
+.slot.spin .face{animation:spinf .07s linear infinite}
+.slot.land .face{animation:land .6s cubic-bezier(.3,1.8,.5,1)}
+@keyframes shine{60%,100%{transform:translateX(100%)}}
+@keyframes spinf{0%{transform:translateY(-4px)}100%{transform:translateY(4px)}}
+@keyframes land{0%{transform:scale(1.7) rotate(-12deg)}100%{transform:none}}
+
+.qz-top{display:flex;justify-content:space-between;align-items:center;margin:8px 4px}
+.qz-count{font-size:13px;color:var(--sub)}
+.qz-count b{font-size:20px;color:var(--c);display:inline-block}
+.qz-count b.bump{animation:bump .4s}
+@keyframes bump{40%{transform:scale(1.6) rotate(-8deg)}}
+.toast{
+  position:absolute;left:50%;top:52px;transform:translateX(-50%);z-index:15;
+  background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:99px;font-size:14px;font-weight:700;
+  white-space:nowrap;pointer-events:none;animation:toast 1.6s cubic-bezier(.2,1.4,.4,1) forwards
+}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,-20px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.08)}25%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+.stage{position:relative;height:445px;perspective:900px}
+div.ghost,.qcard{position:absolute;inset:0;border-radius:26px;background:var(--card);border:1px solid var(--line)}
+div.ghost.g1{transform:translateY(12px) scale(.96) rotate(1.5deg);opacity:.75}
+div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
+.qcard{
+  box-shadow:0 14px 40px color-mix(in srgb,var(--c) 30%,rgb(0 0 0 / .15));
+  padding:20px 16px 16px;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;cursor:grab;
+  border-top:8px solid var(--c);will-change:transform;overflow:hidden
+}
+.qcard.enter{animation:qenter .6s cubic-bezier(.2,1.5,.4,1)}
+@keyframes qenter{0%{transform:translateY(-120%) rotate(-14deg) scale(.8);opacity:0}60%{opacity:1}100%{transform:none}}
+.qcard.back{animation:qback .5s cubic-bezier(.2,1.3,.4,1)}
+@keyframes qback{from{transform:translateX(-120%) rotate(-25deg);opacity:0}to{transform:none;opacity:1}}
+.qcard.fly{transition:transform .5s cubic-bezier(.5,-.3,.7,0),opacity .5s}
+.qcard.drop{transition:transform .45s cubic-bezier(.6,-.4,.8,.2),opacity .45s;transform:translateY(120px) rotate(8deg) scale(.7)!important;opacity:0}
+.qcard .kind{font-size:12px;color:var(--c);font-weight:800;letter-spacing:.08em}
+.qcard .emoji{font-size:58px;text-align:center;margin:4px 0 2px;animation:bob 1.8s ease-in-out infinite;line-height:1.1}
+@keyframes bob{25%{transform:translateY(-8px) rotate(-8deg)}75%{transform:translateY(2px) rotate(6deg)}}
+.qcard .scene{font-size:18px;line-height:1.55;text-align:center;font-weight:800;margin:2px 0 12px;min-height:3.1em;display:flex;align-items:center;justify-content:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+.opt{
+  border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;
+  padding:10px 8px 8px;font:inherit;font-size:14px;line-height:1.42;cursor:pointer;min-height:146px;
+  display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:space-between;text-align:center;
+  transition:transform .15s,border-color .15s,background .15s,box-shadow .15s
+}
+.opt .k{font-size:12px;color:var(--sub);font-weight:700}
+.opt:hover{border-color:var(--c);transform:translateY(-3px)}
+.opt.hot{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));transform:scale(1.04)}
+.opt.max{background:color-mix(in srgb,var(--c) 32%,var(--card));box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 35%,transparent);transform:scale(1.07)}
+.opt.chosen{animation:chosen .35s}
+@keyframes chosen{40%{transform:scale(1.13) rotate(-2deg)}100%{transform:scale(1.04)}}
+.pill{
+  font-size:12px;font-weight:800;border:none;border-radius:99px;padding:8px 12px;min-height:44px;min-width:86px;
+  background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--c);cursor:pointer;font-family:inherit
+}
+.pill:hover{background:var(--c);color:#fff;transform:scale(1.06)}
+.stamp{
+  position:absolute;top:28%;left:50%;font-size:40px;font-weight:900;color:var(--c);border:5px solid var(--c);
+  border-radius:16px;padding:4px 16px;transform:translate(-50%,-50%) rotate(-14deg) scale(0);opacity:0;
+  pointer-events:none;background:color-mix(in srgb,var(--card) 85%,transparent);transition:transform .15s,opacity .15s;white-space:nowrap
+}
+.stamp.show{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}
+.stamp.big{animation:stampin .3s cubic-bezier(.2,2,.4,1) forwards}
+@keyframes stampin{0%{transform:translate(-50%,-50%) rotate(-14deg) scale(2.4);opacity:0}100%{transform:translate(-50%,-50%) rotate(-14deg) scale(1);opacity:1}}
+.qz-sub{display:flex;justify-content:space-between;gap:8px;margin-top:16px}
+.link-btn{background:none;border:none;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;padding:8px 10px;border-radius:10px;min-height:44px}
+.link-btn:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
+.link-btn:disabled{opacity:.3;cursor:default}
+.hint{text-align:center;font-size:12px;color:var(--sub);margin-top:6px}
+
+/* 粒・紙吹雪 */
+.pt{position:fixed;z-index:60;pointer-events:none;border-radius:50%;left:0;top:0}
+.cf{position:fixed;z-index:60;pointer-events:none;top:-20px;width:9px;height:14px;border-radius:2px}
+
+/* 判定中〜reveal */
+.reveal{text-align:center;padding:18px 0 8px}
+.drum{font-size:16px;font-weight:700;color:var(--sub);animation:pulse .5s infinite alternate}
+@keyframes pulse{to{opacity:.4;transform:scale(.96)}}
+.letters{display:flex;justify-content:center;gap:8px;margin:18px 0 8px;flex-wrap:wrap}
+.letter{
+  width:60px;height:80px;border-radius:16px;background:var(--card);border:3px solid var(--lc);
+  display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:var(--lc);
+  transform:scale(0);box-shadow:0 8px 24px color-mix(in srgb,var(--lc) 40%,transparent)
+}
+.letter.go{animation:zoom .55s cubic-bezier(.2,1.9,.4,1) forwards}
+.letter.small{width:54px;font-size:26px}
+@keyframes zoom{0%{transform:scale(3) rotate(25deg);opacity:0}100%{transform:none;opacity:1}}
+.tagline{font-size:19px;font-weight:900;opacity:0;margin:8px 0 18px}
+.tagline.go{animation:fadeup .6s forwards}
+@keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* 見極め画面 */
+.confirm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.confirm-card{
+  background:var(--soft);border:2px solid var(--line);border-radius:18px;padding:18px;
+  display:flex;flex-direction:column;gap:10px
+}
+.confirm-card .tag{display:inline-block;font-size:12px;font-weight:700;padding:4px 10px;border-radius:99px;background:var(--bg);border:1px solid var(--line);align-self:flex-start}
+.confirm-card h3{margin:0;font-size:21px}
+.confirm-card .one{font-weight:700;margin:0}
+.confirm-card ul{margin:0;padding-left:1.2em;font-size:14px}
+.confirm-card li{margin:.35em 0}
+.confirm-card .pick-btn{margin-top:auto;width:100%}
+@media(max-width:680px){.confirm-grid{grid-template-columns:minmax(0,1fr)}}
+
+/* 診断カード */
+.card-stage{perspective:1200px;max-width:440px;margin:0 auto}
+.card-flip{transform-style:preserve-3d;position:relative}
+.card-flip.hidden-start{opacity:0;transform:rotateY(180deg) scale(.92)}
+.card-flip.flipping{animation:cardflip .95s cubic-bezier(.2,.85,.3,1) forwards}
+@keyframes cardflip{
+  0%{opacity:0;transform:rotateY(180deg) scale(.88)}
+  45%{opacity:1}
+  100%{opacity:1;transform:rotateY(0deg) scale(1)}
+}
+.card-canvas{width:100%;height:auto;display:block;border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.18);aspect-ratio:4/5;background:var(--soft)}
+.card-actions{max-width:440px;margin:14px auto 0;display:grid;gap:10px}
+.card-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+
+/* 結果バー・詳しく見る */
+.res-bars{max-width:640px;margin:24px auto 0;display:grid;gap:14px;background:var(--soft);padding:18px;border-radius:16px}
+.rbar-row .lab{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;gap:8px;flex-wrap:wrap}
+.rbar-track{position:relative;height:12px;border-radius:99px;background:var(--line);margin:6px 0 4px;overflow:hidden}
+.rbar-fill{position:absolute;top:0;bottom:0;border-radius:99px;transition:width .8s cubic-bezier(.2,1.2,.4,1)}
+.rbar-track::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--ink) 25%,transparent)}
+.badge{display:inline-block;font-size:12px;font-weight:700;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--sub)}
+.badge.picked{border-color:var(--c2);color:var(--c2)}
+.badge.gap{background:color-mix(in srgb,var(--nf) 14%,var(--bg));border-color:var(--nf);color:var(--nf)}
+
+details.deep-wrap{max-width:840px;margin:26px auto 0;border:2px solid var(--line);border-radius:16px;padding:4px 16px 14px;background:var(--bg)}
+details.deep-wrap > summary{cursor:pointer;font-family:"Zen Maru Gothic",sans-serif;font-weight:700;font-size:18px;padding:14px 4px;min-height:44px;display:flex;align-items:center;justify-content:space-between;list-style:none}
+details.deep-wrap > summary::-webkit-details-marker{display:none}
+details.deep-wrap > summary::after{content:"＋ 開く";font-size:13px;color:var(--sub);font-weight:700}
+details.deep-wrap[open] > summary::after{content:"− 閉じる"}
+
+.acc-list{display:grid;gap:10px;margin-top:8px}
+details.item{border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:2px 14px}
+details.item > summary{cursor:pointer;font-weight:700;font-size:16px;padding:12px 0;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;list-style:none}
+details.item > summary::-webkit-details-marker{display:none}
+details.item > summary::after{content:"▼";font-size:11px;color:var(--sub);transition:transform .2s}
+details.item[open] > summary::after{transform:rotate(180deg)}
+details.item .body{padding:0 0 14px;font-size:15px}
+details.item ul{margin:.4em 0 .6em;padding-left:1.3em}
+details.item li{margin:.25em 0}
+
+.note{border-left:4px solid var(--ink);padding:10px 14px;background:var(--soft);border-radius:0 10px 10px 0;margin:12px 0}
+.neighbor{border-left:4px solid var(--c2);padding:8px 12px;background:var(--bg);border-radius:0 8px 8px 0;margin:10px 0;font-size:14px}
+.at-note{border-left:4px solid var(--c4);padding:8px 12px;background:var(--bg);border-radius:0 8px 8px 0;margin:10px 0 0;font-size:14px}
+
+.fn4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:8px 0 12px}
+.fn4 div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fn4 b{display:block;font-size:16px;margin:2px 0}
+.tips4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:8px}
+.tips4 div{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:14px}
+.jobs-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.jobs-tags span{background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:4px 10px;font-size:13px}
+
+/* 共有・選び直し */
+.share-box{max-width:840px;margin:24px auto 0;background:var(--soft);border-radius:16px;padding:18px}
+.share-code{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.share-code code{font-size:16px;font-weight:700;background:var(--bg);border:1px solid var(--line);padding:10px 12px;border-radius:10px;user-select:all;word-break:break-all}
+.rechoose-panel{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);border:1px solid var(--line);display:none}
+.rechoose-panel.open{display:block}
+
+/* もっと詳しく */
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.tab-btn{background:var(--soft);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:8px 14px;min-height:44px;font-size:14px}
+.tab-btn.on{border-color:var(--tc,var(--ink));background:color-mix(in srgb,var(--tc,var(--ink)) 14%,var(--bg))}
+.facet-list{display:grid;gap:12px;margin-top:14px}
+.facet-card{background:var(--soft);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.facet-card.gap{border:2px solid var(--nf);background:color-mix(in srgb,var(--nf) 8%,var(--soft))}
+
+/* タイプ詳細・一覧・比較・この診断について */
 .rhead{color:#fff}
-.rhead .code{font-size:clamp(52px,10vw,104px);font-family:"Zen Maru Gothic",sans-serif;line-height:1;letter-spacing:.04em}
-.rhead .code small{font-size:.42em;opacity:.85}
-.rhead .nick{font-size:clamp(22px,3vw,30px);font-weight:700;margin:.3em 0}
-.rhead p{font-size:17px;max-width:62ch}
-.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
-.axes{background:rgba(255,255,255,.12);border-radius:14px;padding:16px 18px}
-.ax{margin:10px 0 14px}
-.ax .lab{display:flex;justify-content:space-between;font-size:14px;gap:8px}
-.ax .lab b{font-size:16px}
-.bar{position:relative;height:12px;border-radius:12px;background:rgba(255,255,255,.25);margin:4px 0;overflow:hidden}
-.bar i{position:absolute;top:0;bottom:0;background:#fff;border-radius:12px}
-.bar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(0,0,0,.25)}
-.ax .str{font-size:13px;opacity:.9}
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
-.card{background:var(--soft);border-radius:14px;padding:18px 20px}
-.card h3{margin-bottom:.4em}
-.card ul{margin:0;padding-left:1.2em}.card li{margin:.25em 0}
-.card.wide{grid-column:1/-1}
-.note{border-left:4px solid var(--ink);padding:10px 14px;background:var(--soft);border-radius:0 10px 10px 0;margin:14px 0}
-.fn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
-.fn div{background:var(--bg);border-radius:10px;padding:12px}
-.fn b{display:block;font-size:20px}
-.share{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-.share code{font-size:18px;font-weight:700;background:var(--soft);padding:10px 14px;border-radius:10px;user-select:all}
+.rhead .code{font-size:clamp(44px,8vw,82px);font-family:"Zen Maru Gothic",sans-serif;line-height:1;letter-spacing:.04em}
+.rhead .nick{font-size:clamp(20px,3vw,28px);font-weight:700;margin:.3em 0}
 .axdesc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .axdesc div{background:var(--soft);border-radius:12px;padding:14px}
-/* compare */
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
 .cmprow{padding:16px 0;border-bottom:1px solid var(--line)}
 .cbar{position:relative;height:28px;background:var(--soft);border-radius:8px;margin:6px 0}
-.cbar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
+.cbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
 .dot{position:absolute;top:2px;width:24px;height:24px;margin-left:-12px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
 .dA{background:var(--nt)}.dB{background:var(--nf)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
 thead th{background:var(--soft)}
 .scroll{overflow-x:auto}
-footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
-@media(max-width:860px){.hero,.rgrid{grid-template-columns:minmax(0,1fr)}.axdesc{grid-template-columns:repeat(2,minmax(0,1fr))}.points{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.cards,.fn,.axdesc{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr)}.tile{padding:8px 6px;min-height:72px}.tile span{font-size:13px}
-table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-size:13px}
+
+@media(max-width:860px){
+  .hero{grid-template-columns:minmax(0,1fr)}
+  .axdesc{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .points{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:600px){
+  .fn4,.tips4,.axdesc,.cmp{grid-template-columns:minmax(0,1fr)}
+  .tile{padding:8px 6px;min-height:72px}
+  .stage{height:465px}
+  .qcard .scene{font-size:17px}
+  .opt{font-size:13.5px;min-height:152px}
+  .slot{width:52px}.slot.sm{width:42px}
+  table{font-size:14px}
+  .stack thead{display:none}
+  .stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}
+  .stack td,.stack tbody th{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}
+  .stack td::before,.stack tbody th::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}
+  .stack tbody th{padding-inline-start:0;font-size:15px}.stack tbody th::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.15s!important;scroll-behavior:auto!important}
+  #bg{display:none!important}
+  .card-flip.hidden-start{transform:none;opacity:0}
+  .card-flip.flipping{animation:fadeonly .25s forwards}
+  @keyframes fadeonly{from{opacity:0}to{opacity:1}}
+}
 </style>
-<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+new MutationObserver(function(){
+  for(const c of document.querySelectorAll('.stack td:not([data-l])')){
+    let i=0,p=c;while((p=p.previousElementSibling))i+=p.colSpan||1;
+    const tbl=c.closest('table');
+    if(tbl&&tbl.rows[0]&&tbl.rows[0].cells[i])c.dataset.l=tbl.rows[0].cells[i].textContent||'';
+  }
+}).observe(document,{childList:true,subtree:true});
+</script>
 </head>
 <body>
+<div id="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 <nav><div class="wrap">
-<a class="logo" href="#top">16タイプ性格診断</a>
-<a href="#quiz" data-r="quiz">診断する</a>
-<a href="#types" data-r="types">全タイプ</a>
-<a href="#compare" data-r="compare">ふたりで比べる</a>
-<a href="#about" data-r="about">MBTIとの違い</a>
+  <a class="logo" href="#top">16タイプ性格診断</a>
+  <a href="#quiz" data-r="quiz">診断する</a>
+  <a href="#types" data-r="types">全タイプ</a>
+  <a href="#compare" data-r="compare">ふたりで比べる</a>
+  <a href="#about" data-r="about">この診断について</a>
+  <button type="button" class="theme-btn" id="themeBtn" aria-label="テーマ切替">テーマ: 自動</button>
 </div></nav>
 <main id="app"><div class="band"><div class="wrap"><h1>16タイプ性格診断</h1><p>読み込み中…</p></div></div></main>
 <footer class="band"><div class="wrap">
-<p>無料・登録不要。回答と結果はこの端末のブラウザの中だけで計算し、どこにも送りません。</p>
-<p>この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもない、独自に作った質問による簡易診断です。MBTI および Myers-Briggs Type Indicator は The Myers-Briggs Company の商標です。</p>
+  <p>完全無料・登録不要。回答と結果はこの端末のブラウザの中だけで計算し、外へ送りません。</p>
+  <p class="muted">この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもない、独自に作った質問と解説による性格診断です。MBTI および Myers-Briggs Type Indicator は The Myers-Briggs Company の商標です。</p>
 </div></footer>
 
+<script src="data/questions.js"></script>
+<script src="data/types.js"></script>
+<script src="data/facets.js"></script>
+<script src="js/engine.js"></script>
 <script>
-{
-/* ---------- データ ---------- */
-const AX=[
- {a:'E',b:'I',an:'外向',bn:'内向',t:'エネルギーの向き',ad:'人や外の出来事から元気をもらい、話しながら考えを整理する。',bd:'一人の時間で元気を取り戻し、考えてから話す。',not:'「社交的かどうか」「人付き合いの上手下手」とは別の話です。'},
- {a:'S',b:'N',an:'感覚',bn:'直観',t:'ものの見方',ad:'具体的な事実・経験・目の前の現実を重視する。',bd:'全体像・意味・これからの可能性を重視する。',not:'「頭の良さ」や「想像力の有無」とは関係ありません。'},
- {a:'T',b:'F',an:'思考',bn:'感情',t:'決め方',ad:'筋が通っているか、公平か、原因は何かで決める。',bd:'関わる人の気持ちや、自分の大切にする価値で決める。',not:'「冷たい／優しい」ではありません。どちらも理性的な判断の仕方です。'},
- {a:'J',b:'P',an:'判断',bn:'知覚',t:'外の世界への接し方',ad:'計画を立て、早めに決めて安心する。',bd:'選択肢を残し、状況に合わせて柔軟に動く。',not:'「几帳面／だらしない」ではありません。'},
- {a:'A',b:'T',an:'どっしり',bn:'こまやか',t:'気持ちの揺れやすさ（参考）',ad:'失敗しても切り替えが早く、自分の判断に自信を持ちやすい。',bd:'振り返りや反省が多く、人の評価が気になるぶん向上心が強い。',not:'MBTIには無い指標です。16Personalities の -A／-T にあたるものを参考に入れています。'}
-];
-const Q=[
-[0,1,'初対面の人が多い集まりでも、自分から話しかけるほうだ'],[0,1,'考えをまとめるときは、人に話しながら整理することが多い'],[0,1,'休日に予定がないと、誰かを誘いたくなる'],[0,1,'会議では、思いついたことをその場で口に出すほうだ'],[0,1,'にぎやかな場所にいると元気が出てくる'],[0,1,'知り合いを増やすこと自体が楽しい'],
-[0,-1,'大勢と過ごしたあとは、一人の時間で回復したい'],[0,-1,'話す前に、頭の中で考えを固めておきたい'],[0,-1,'電話より、メールやチャットで連絡するほうが気楽だ'],[0,-1,'広く浅い付き合いより、少数の人と深く付き合いたい'],[0,-1,'自分の考えは、聞かれるまであまり口にしない'],[0,-1,'一人で集中できる作業が続くと、むしろ調子が上がる'],
-[1,1,'説明を受けるときは、抽象的な話より具体例がほしい'],[1,1,'実際に試して確かめたことを信じるほうだ'],[1,1,'手順書や決まったやり方があると安心する'],[1,1,'細かい数字や事実の違いによく気づく'],[1,1,'将来の構想より、いま目の前の課題に集中したい'],[1,1,'新しい方法より、実績のある方法を選びがちだ'],
-[1,-1,'話の細部より、全体の意味や背景が気になる'],[1,-1,'「もし〜だったら」と想像を広げるのが好きだ'],[1,-1,'物事の裏にあるパターンや法則を見つけると楽しい'],[1,-1,'同じやり方を続けるより、新しいやり方を試したくなる'],[1,-1,'たとえ話で説明するのが得意だ'],[1,-1,'アイデアを出すのは得意だが、細部を詰めるのは苦手だ'],
-[2,1,'決めるときは、気持ちより筋が通っているかを重視する'],[2,1,'相手のためなら、言いにくい指摘もはっきり伝える'],[2,1,'議論で反論されても、個人的に責められたとは感じにくい'],[2,1,'公平とは、誰にでも同じルールを当てはめることだと思う'],[2,1,'相談されると、まず解決策を考えてしまう'],[2,1,'効率の悪いやり方を見ると、改善したくなる'],
-[2,-1,'決めるときは、関わる人がどう感じるかを大事にする'],[2,-1,'その場の雰囲気が悪くなるなら、意見を控えることがある'],[2,-1,'人に感謝されることが、何よりのやる気になる'],[2,-1,'相談されたら、まず気持ちを受け止めたい'],[2,-1,'ルールより、目の前の人の事情を優先したくなる'],[2,-1,'人の気持ちの変化に、すぐ気づくほうだ'],
-[3,1,'予定は前もって決めておきたい'],[3,1,'締め切りよりかなり前に仕上げないと落ち着かない'],[3,1,'やることリストを作り、消していくのが好きだ'],[3,1,'旅行は行き先や時間をきっちり決めてから出かけたい'],[3,1,'物事は早めに結論を出してすっきりさせたい'],[3,1,'机や持ち物は決まった場所に整理しておきたい'],
-[3,-1,'予定は決めすぎず、その場の流れで動きたい'],[3,-1,'締め切り直前のほうが集中力が出る'],[3,-1,'急な予定変更も、わりと楽しめる'],[3,-1,'結論を出す前に、もう少し選択肢を探したくなる'],[3,-1,'いくつかのことを、気の向くままに同時に進めがちだ'],[3,-1,'細かい計画は、立てても途中で変えてしまう'],
-[4,1,'失敗しても、わりとすぐ気持ちを切り替えられる'],[4,1,'自分の判断には、おおむね自信がある'],[4,1,'人からどう見られているかは、あまり気にならない'],[4,1,'プレッシャーのかかる場面でも落ち着いていられる'],
-[4,-1,'終わったことを、何度も思い返して反省してしまう'],[4,-1,'もっと上手くやれたはずだ、と感じることが多い'],[4,-1,'人の評価や反応が気になりやすい'],[4,-1,'心配ごとがあると、なかなか頭から離れない']
-];
-const GR={NT:{n:'分析・探究グループ',d:'理屈と可能性で考える'},NF:{n:'理想・共感グループ',d:'意味と人の気持ちを大切にする'},SJ:{n:'堅実・秩序グループ',d:'経験と約束を大切にする'},SP:{n:'臨機応変グループ',d:'いまの現実に強い'}};
-const T={
-INTJ:{n:'長期戦略家',s:'先を読み、筋の通った計画を一人で組み上げるタイプ。物事を「どうすればもっと良くなるか」という目で見ていて、納得できない慣習には従いにくい。口数は多くなくても、頭の中では常に全体像と次の一手を考えている。',st:['長期の見通しを立てる力','複雑な問題を整理して本質をつかむ','一度決めたらやり抜く集中力','感情に流されにくい判断'],wk:['説明を省いて結論だけ伝え、冷たく見られる','自分の基準が高く、他人の手際にいら立つ','計画外の出来事や長い雑談が負担','弱みを見せず一人で抱え込む'],work:'裁量を任され、成果で評価される仕事で力を出す。企画・分析・仕組みづくりが得意で、根拠の薄い指示や細かな管理は苦手。',talk:['結論と根拠をセットで伝える','反論は人格否定と受け取らないので、遠慮なく議論してよい','予定変更は早めに、理由つきで'],stress:'予想外のことが続くと、ふだんと違って細かいことにこだわったり、食べ過ぎや買い物など感覚的な発散に走ったりしやすい。',grow:['結論に至った「途中の考え」を言葉にして共有する','相手の気持ちへの一言を意識して添える'],rel:'好意は言葉より行動で示す。相手の成長を本気で応援するが、気持ちの表現は不器用なので、口に出して確かめ合うと誤解が減る。'},
-INTP:{n:'仕組みの探究者',s:'「なぜそうなるのか」を突き詰めるのが好きな、静かな理論家。正しさや筋の一貫性へのこだわりが強く、納得するまで考え続ける。興味のある分野では驚くほど深い知識を持つ。',st:['論理の矛盾にすぐ気づく','前例にとらわれない発想','複雑な仕組みを理解する力','落ち着いた客観的な見方'],wk:['考えるだけで実行が後回しになる','興味のない作業や事務手続きが続かない','正確さを求めて話が細かく長くなる','気持ちへの配慮が後回しになる'],work:'自由に調べ、試し、考えられる仕事に向く。分析・設計・トラブルの原因究明で頼りになる。決まりきった反復作業や、根拠のない慣習には意欲が落ちる。',talk:['「なぜ」に答えられる説明を用意する','考える時間を与え、即答を迫らない','締め切りと優先順位は具体的に伝える'],stress:'追い詰められると、ふだんの冷静さが崩れ、急に感情的になったり「誰にも認められていない」と感じたりしやすい。',grow:['7割の完成度で一度外に出してみる','気持ちの話を「解く問題」ではなく「聞く話」として受け止める'],rel:'相手の考えに本気で興味を持つ。愛情表現は控えめだが、相手の困りごとを一緒に考えることそのものが愛情表現になっている。'},
-ENTJ:{n:'目標を動かす推進役',s:'目標を決め、人と段取りを動かして達成まで持っていくリーダー型。決断が速く、非効率を見ると黙っていられない。難しい課題ほどやる気が出る。',st:['決断力と実行力','全体を見て人と資源を割り振る力','筋の通った率直な物言い','長期目標へのぶれない姿勢'],wk:['結論を急ぎ、人の気持ちや慎重な意見を置き去りにする','強い言い方が威圧的に受け取られる','自分のペースを人にも求める','休むことを後回しにする'],work:'責任と権限がはっきりした立場で力を出す。改革、組織づくり、計画の推進に強い。曖昧な指示系統や、決まらない会議が苦手。',talk:['要点から話し、選択肢と自分の意見を示す','反対意見は根拠つきで堂々と','「急がないほうがいい理由」は具体的に伝える'],stress:'疲れがたまると、急に「誰にも分かってもらえない」という気持ちにとらわれ、感情的に爆発しやすい。',grow:['決める前に、関係者の気持ちを聞く時間をとる','成果だけでなく途中の努力も言葉で認める'],rel:'身内を守る意識が強く、頼れる存在。相手の悩みにすぐ解決策を出しがちなので、まず聞くことを意識すると関係が深まる。'},
-ENTP:{n:'アイデアの挑戦者',s:'新しい発想と議論が大好きな、頭の回転が速いタイプ。「それ、本当にそうかな？」と前提を疑い、別の可能性を次々に出す。変化や難題を面白がれる。',st:['発想の幅と速さ','議論で物事を深める力','変化への強さ','人を巻き込む話術'],wk:['飽きっぽく、最後の詰めが甘くなる','議論好きが「揚げ足取り」と受け取られる','約束やルーティンを軽く見がち','思いつきで方針を変える'],work:'企画・新規事業・問題解決など、正解のない課題で光る。同じ作業の繰り返しや細かい手続き中心の仕事では、集中が続きにくい。',talk:['議論は楽しんでいるだけで、敵意ではないと知っておく','アイデアは否定せず「どう実現する？」と返す','締め切りと最低限の約束ははっきり決める'],stress:'追い詰められると、細かい事実や体調の不調にこだわり、過去の失敗を思い返して落ち込みやすい。',grow:['始めたことを1つ、最後まで仕上げる経験を積む','反論する前に、相手の気持ちを一言受け止める'],rel:'一緒にいて退屈しない相手。新しい体験を共有すると関係が深まる。相手の真剣な話を冗談でかわさないよう注意。'},
-INFJ:{n:'静かな理想の案内人',s:'人の気持ちや物事の行く先を深く読み取り、理想に向けて静かに力を尽くすタイプ。表には出さなくても、強い信念と洞察を持っている。',st:['人の本音を見抜く洞察力','長い目で見た意味づけ','一対一での深い支え','信念に沿った粘り強さ'],wk:['期待に応えようとして疲れ切る','理想が高く、現実との差に苦しむ','本音を言えず、限界で急に距離をとる','批判を深く受け止めすぎる'],work:'人の成長や社会の役に立つと感じられる仕事で力を出す。相談・企画・文章・教育などが得意。価値観に合わない仕事や騒がしい環境では消耗する。',talk:['一対一で、落ち着いて話す時間をつくる','意見の背景にある考えや価値観を尋ねる','感謝や評価は具体的に伝える'],stress:'限界が近づくと、ふだんと違って細部や感覚的なことに過剰にこだわったり、衝動的に行動したりしやすい。',grow:['「助けて」「今は無理」を早めに言う','理想の100点でなく、いまできる60点を認める'],rel:'少数の人と深く誠実な関係を築く。相手のことはよく分かっているのに自分のことは話さない傾向があるので、聞いてもらう時間も大切に。'},
-INFP:{n:'内なる価値の守り手',s:'自分の大切にしている価値観に忠実で、穏やかな外見の内側に強い想いを持つタイプ。人の痛みに敏感で、自分らしさや意味のあることを求める。',st:['共感力と思いやり','独自の感性と表現力','価値観に沿った誠実さ','人の可能性を信じる力'],wk:['現実的な段取りや事務が後回しになる','批判を自分そのものへの否定と受け取りやすい','嫌でも「いや」と言えずにため込む','理想と現実の差に落ち込む'],work:'自分にとって意味のある仕事、表現や支援に関わる仕事で輝く。数字だけで評価される環境や、価値観に反することを求められると急に意欲を失う。',talk:['意見を否定するときは、まず考えへの敬意を示す','「なぜそう感じた？」と気持ちを丁寧に聞く','期限や段取りは一緒に確認する'],stress:'追い詰められると、ふだんと違って人や物事を厳しく批判したり、細かい事実で論破しようとしたりしやすい。',grow:['小さな計画を立てて、やり切る達成感を積む','気持ちをため込まず、小さいうちに言葉にする'],rel:'深く誠実な愛情を注ぐ。相手を理想化しすぎることがあるので、違いも受け入れながら少しずつ本音を話すと長続きする。'},
-ENFJ:{n:'人を育てるまとめ役',s:'人の可能性を引き出し、チームを一つにまとめるのが得意なタイプ。周りの気持ちを感じ取り、皆が前向きになれる方向へ導く。',st:['人を励まし、やる気を引き出す力','場の空気を読んで調整する力','分かりやすく伝える力','責任感と面倒見のよさ'],wk:['人の期待を背負いすぎて疲れる','断れずに予定を詰め込む','対立や不和を必要以上に恐れる','「あなたのため」が押しつけになる'],work:'人を育てる・まとめる・つなぐ役割で力を出す。研修、調整、広報、相談対応などが得意。ぎすぎすした職場や、人の顔が見えない仕事では消耗する。',talk:['頑張りに気づいたら言葉で伝える','断っても関係は崩れないと伝えておく','一人で抱えていないか、ときどき聞く'],stress:'疲れがたまると、急に冷たく批判的になったり、理屈で人を追い詰めたりしやすい。',grow:['自分の予定と気持ちを、他人の用事より先に確保する','相手が自分で答えを出すのを待つ'],rel:'相手を大切にし、関係を育てる努力を惜しまない。尽くしすぎて疲れないよう、自分の望みも口に出すとよい。'},
-ENFP:{n:'ひらめきの火付け役',s:'好奇心と情熱にあふれ、人とアイデアをつなげて場を盛り上げるタイプ。可能性を見つけるのが得意で、周りの人をわくわくさせる。',st:['発想力と好奇心','人を惹きつける明るさ','人の良いところを見つける力','変化への柔軟さ'],wk:['始めることは多いが、続かないことも多い','細かい事務や期限の管理が苦手','気分の波が大きい','人の評価に一喜一憂しやすい'],work:'新しい企画、人と関わる仕事、創造的な仕事で輝く。単調な作業や細かい管理の多い仕事では、やる気が急に落ちやすい。',talk:['アイデアはまず面白がって受け止める','やることを小さく分け、期限を一緒に決める','気持ちの話にも付き合う'],stress:'追い詰められると、細かい事実や体の不調ばかり気になり、引きこもりがちになる。',grow:['熱が冷めても続けられる仕組み（記録・相棒）を用意する','「いまはやらないこと」を決める'],rel:'温かく、相手の個性を心から楽しむ。新鮮さを大事にするので、一緒に新しいことに挑戦すると関係が生き生きする。'},
-ISTJ:{n:'信頼の実務家',s:'約束と事実を大切にし、任されたことを確実にやり遂げるタイプ。経験に裏打ちされた手堅いやり方で、組織の土台を支える。',st:['責任感と誠実さ','正確で丁寧な仕事','事実と経験に基づく判断','ルールや手順を守る安定感'],wk:['前例のない変化に抵抗を感じる','気持ちを言葉にするのが苦手','他人のいい加減さを許しにくい','一人で抱え込んで無理をする'],work:'役割と手順が明確で、正確さが求められる仕事で信頼を集める。管理・点検・経理・品質管理などで力を発揮。根拠のない方針転換には強い不満を感じる。',talk:['変更は早めに、理由と具体的な手順をつけて伝える','曖昧な指示を避け、期限と基準を示す','地道な成果を具体的に認める'],stress:'追い詰められると、ふだんと違って最悪の未来ばかり想像し、悲観的な考えにとらわれやすい。',grow:['新しいやり方を「小さく試す」経験を積む','感謝や気持ちを意識して言葉にする'],rel:'誠実で一途。記念日や約束をきちんと守ることで愛情を示す。言葉が少ないぶん、行動の意味を伝えると誤解が減る。'},
-ISFJ:{n:'陰で支える世話役',s:'周りの人の必要に気づき、目立たないところで丁寧に支えるタイプ。人との約束や思い出を大切にし、安心できる場をつくる。',st:['細やかな気配り','責任感と根気','人の好みや出来事をよく覚えている','安定した温かい人柄'],wk:['頼まれると断れず、抱え込む','自分の功績をアピールしない','変化に不安を感じやすい','不満をため込み、限界で落ち込む'],work:'人の役に立っていると実感できる仕事、丁寧さが必要な仕事に向く。事務、医療・福祉、サポート業務などで頼りにされる。評価されない状態が続くと消耗する。',talk:['「いつも助かっている」と具体的に伝える','本音を言いやすいよう、こちらから尋ねる','変化は前もって、段階的に伝える'],stress:'追い詰められると、最悪の可能性ばかり想像して不安が膨らみやすい。',grow:['自分の手柄や希望を、遠慮せず口にする','頼まれごとに「少し考えさせて」と言う練習をする'],rel:'家族や身近な人を大切にし、日々の世話で愛情を示す。尽くすことに慣れすぎず、感謝を求めてよいと知っておくこと。'},
-ESTJ:{n:'段取りの現場監督',s:'物事を整理し、ルールと段取りで確実に前へ進めるタイプ。責任感が強く、チームをまとめて結果を出す。',st:['段取りと組織運営の力','決めたことを守らせる実行力','率直で分かりやすい物言い','責任から逃げない姿勢'],wk:['自分のやり方を押しつけがち','気持ちの話を軽く扱ってしまう','新しいやり方に慎重すぎる','言い方がきつく聞こえる'],work:'管理職、プロジェクト運営、現場の取りまとめなど、秩序と成果が求められる場で強い。曖昧な役割分担や、決まらない状態にストレスを感じる。',talk:['結論・期限・担当を明確にする','改善提案は事実とデータで','気持ちを聞いてほしいときは「解決策より、聞いてほしい」と先に言う'],stress:'疲れがたまると、急に「自分は認められていない」と感じ、感情的に傷つきやすくなる。',grow:['違うやり方にも一度は耳を傾ける','指摘の前に、相手の努力を一言認める'],rel:'家族のために頼れる柱になろうとする。役割を果たすことが愛情表現なので、感謝を言葉で返すと喜ぶ。'},
-ESFJ:{n:'みんなの調整役',s:'人と人とのつながりを大切にし、皆が気持ちよく過ごせるよう気を配るタイプ。社交的で面倒見がよく、チームの和をつくる。',st:['気配りと親しみやすさ','人をつなぐ調整力','実務的な世話や段取り','協力的で責任感が強い'],wk:['人の評価や反応を気にしすぎる','対立を避けて本音を言えない','自分のやり方を「普通」と考えがち','批判にとても傷つく'],work:'人と協力する仕事、接客・調整・総務・教育などで力を出す。人間関係が冷たい職場や、感謝のない環境では急速に消耗する。',talk:['感謝をこまめに言葉で伝える','指摘は人前を避け、改善点を具体的に','チームの状況や気持ちも話題にする'],stress:'疲れがたまると、急に理屈っぽく批判的になり、自分にも他人にも厳しくなりやすい。',grow:['「全員を満足させられない」決断を受け入れる','自分の好みや考えを先に言ってみる'],rel:'記念日や行事を大切にし、温かい関係をつくる。気持ちのすれ違いは早めに話し合うと安心する。'},
-ISTP:{n:'手を動かす職人',s:'物の仕組みを理解し、手を動かして実際に解決するのが得意なタイプ。ふだんは冷静で口数が少ないが、いざというときの対応力が高い。',st:['実践的な問題解決力','緊急時の冷静さ','道具や機械への理解','無駄のない効率的なやり方'],wk:['気持ちや予定を伝えずに動く','長期の計画や約束が苦手','興味のないことには無関心','束縛を嫌い、急に距離を置く'],work:'修理・技術・現場の対応など、実物を扱って結果がすぐ見える仕事で強い。細かい報告書や、理論だけの会議は苦手。',talk:['要点だけ短く伝える','やり方は任せて、結果で評価する','一人になりたい時間を尊重する'],stress:'追い詰められると、ふだんと違って感情があふれ出し、「人に嫌われている」と過敏になりやすい。',grow:['考えていることを、短くても言葉で共有する','先の予定を一つだけ決めておく'],rel:'自由と信頼を大事にする。言葉より一緒に何かをする時間で愛情を示すので、共通の趣味が関係を支える。'},
-ISFP:{n:'感性の自由人',s:'いまこの瞬間の美しさや心地よさを大切にする、穏やかで優しいタイプ。自分らしさを大事にし、押しつけを嫌う。',st:['美的センスと表現力','押しつけない優しさ','目の前の人への細やかな気づかい','柔軟で順応的'],wk:['計画や長期の見通しが苦手','対立を避けて意見を言わない','批判に深く傷つく','自分を過小評価する'],work:'手仕事・デザイン・ケアなど、感性や丁寧さが生きる仕事に向く。競争や数値目標ばかりの職場、細かい管理には息苦しさを感じる。',talk:['圧をかけず、選択肢を示して選んでもらう','作品や工夫を具体的に褒める','意見をゆっくり言える間をつくる'],stress:'追い詰められると、ふだんと違って人に厳しく批判的になり、杓子定規に物事を決めつけやすい。',grow:['自分の希望を一つ、口に出して伝える','先の予定を少しだけ見える形にする'],rel:'言葉より行動や気遣いで愛情を示す。急かされるのが苦手なので、ペースを尊重されると心を開く。'},
-ESTP:{n:'その場の勝負師',s:'行動が早く、現場の状況を読んで即座に動けるタイプ。リスクや変化を楽しみ、エネルギッシュに場を動かす。',st:['状況判断と瞬発力','交渉や説得のうまさ','現実的で実利的な発想','ピンチでの度胸'],wk:['先を考えずに動いて失敗する','長期の計画や地道な作業が苦手','退屈すると刺激を求めがち','人の繊細な気持ちを見落とす'],work:'営業・現場の指揮・トラブル対応など、動きながら判断する仕事で光る。机上の長い議論や、変化のない反復作業では集中力が落ちる。',talk:['話は手短に、具体的に','やってみたことを認め、振り返りを一緒にする','長期のリスクは数字や実例で示す'],stress:'追い詰められると、急に悲観的な未来を想像したり、人の言葉の裏を深読みしたりしやすい。',grow:['大きな決断は「一晩おく」決まりを持つ','相手の気持ちを一度確かめてから決める'],rel:'一緒にいると楽しく、行動で愛情を示す。将来や気持ちの話を避けがちなので、意識して時間をとると安定する。'},
-ESFP:{n:'場を明るくするムードメーカー',s:'明るく人なつっこく、その場を楽しくするのが得意なタイプ。いまを楽しむ力と人への温かさで、周りを元気にする。',st:['場を盛り上げる明るさ','人の気持ちに寄り添う温かさ','実践的で臨機応変','美的感覚・センス'],wk:['先の準備や計画が後回し','嫌なことを先延ばしにする','批判に落ち込みやすい','楽しいことを優先しすぎる'],work:'接客・イベント・教育・ケアなど、人と直接関わり反応が見える仕事で輝く。一人で黙々とする事務や、長期計画中心の仕事では元気を失いやすい。',talk:['明るく、具体的に話す','先の準備は「一緒にやろう」と誘う','指摘は良いところとセットで'],stress:'追い詰められると、急に悲観的になり、物事の暗い意味ばかり考えやすい。',grow:['楽しいことの前に、やることを一つ片付ける','先の見通しを書き出してみる'],rel:'愛情表現が豊かで、相手を楽しませようとする。深刻な話も避けずに向き合うと、関係がより強くなる。'}
-};
-const ORDER=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
-const FN={Se:['外向感覚','いまここの現実を五感でとらえ、すばやく反応する'],Si:['内向感覚','過去の経験や記憶と照らし合わせ、確かなものを大切にする'],Ne:['外向直観','外の世界に可能性やつながりを次々と見つける'],Ni:['内向直観','内側でひらめきをまとめ、先の見通しを描く'],Te:['外向思考','外の世界を論理と効率で整理し、物事を動かす'],Ti:['内向思考','自分の中の論理で、正確に理解しようとする'],Fe:['外向感情','周りの人の気持ちや場の調和を大切に判断する'],Fi:['内向感情','自分の内なる価値観に照らして判断する']};
-const TIP=[
- {d:'外向側は話しながら考え、内向側は考えてから話します。相談や会議では内向側に考える時間（事前の資料、後からのチャット）を。内向側は「いま考え中」と一言伝えると安心されます。',a:'二人とも話が弾む反面、聞き役がいなくなりがち。交代で「最後まで聞く」番をつくると◎。',b:'静かで心地よい反面、大事な話が先送りになりがち。話す日を決めておくと◎。'},
- {d:'感覚側は具体例と手順、直観側は目的と全体像から話したがります。「目的→具体例→手順」の順で話すと両方に届きます。',a:'現実的で話が早い反面、新しいやり方を試す機会を逃しがち。',b:'構想が広がる反面、細部や期限が抜けがち。確認役を決めておくと◎。'},
- {d:'思考側は筋や解決策、感情側は気持ちや関係を先に気にします。相談には「まず聞く→次に解決策」の順で。指摘は人ではなく事柄に向けると、どちらにも伝わります。',a:'率直で効率的な反面、言葉がきつくなっても気づきにくい。',b:'穏やかで温かい反面、言いにくいことを二人とも言わずにためがち。'},
- {d:'判断側は早く決めると安心し、知覚側は選択肢を残すと安心します。「いつまでに決めるか」だけ先に決めると、両方が楽になります。',a:'段取りが合う反面、予定外のことに二人とも弱い。',b:'身軽で楽しい反面、締め切りや手続きが後手になりがち。'},
- {d:'どっしり型はすぐ切り替え、こまやか型は振り返ります。こまやか型の反省を「気にしすぎ」で片付けず、どっしり型の楽観を「無責任」と決めつけないこと。',a:'前向きで切り替えが早い反面、反省点を見落としがち。',b:'丁寧に振り返る反面、二人で不安を増幅させがち。'}
-];
+(function(){
+  'use strict';
 
-/* ---------- 共通 ---------- */
-const $=s=>document.querySelector(s);
-const app=$('#app');
-const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
-const grp=c=>c[1]==='N'?'N'+c[2]:'S'+c[3];
-/* 出題順：決まった順で軸を混ぜる */
-const ORD=(()=>{const idx=Q.map((_,i)=>i);let s=20261214;const r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx})();
-const PER=8,PAGES=Math.ceil(Q.length/PER);
-let ans=LS.get('t16-ans',[]);if(!Array.isArray(ans)||ans.length!==Q.length)ans=Array(Q.length).fill(null);
-let page=LS.get('t16-page',0);if(!(page>=0&&page<PAGES))page=0;
+  const QDATA = window.T16_Q;
+  const TYPES = window.T16_TYPES;
+  const AT_TEXT = window.T16_AT;
+  const FACETS = window.T16_FACETS;
+  const E = window.T16E;
 
-function score(){const p=AX.map((_,a)=>{let s=0,n=0;Q.forEach((q,i)=>{if(q[0]===a&&ans[i]!==null){s+=q[1]*ans[i];n++}});return n?Math.max(1,Math.min(99,Math.round(50+50*s/(3*n)))):50});return p}
-const codeOf=p=>p.slice(0,4).map((v,i)=>v>=50?AX[i].a:AX[i].b).join('');
-const idOf=p=>'r-'+p.map(v=>String(v).padStart(2,'0')).join('-');
-const strength=v=>{const d=Math.abs(v-50);return d<=5?'ほぼ半々':d<=15?'やや':d<=30?'はっきり':'とても強く'};
-function parseCode(t){t=String(t||'').trim();let m=t.match(/r-(\d\d)-(\d\d)-(\d\d)-(\d\d)(?:-(\d\d))?/);if(m)return{p:m.slice(1).filter(Boolean).map(Number),only:false};
- m=t.toUpperCase().match(/([EI])([SN])([TF])([JP])(?:-([AT]))?/);if(m){const p=[0,1,2,3].map(i=>m[i+1]===AX[i].a?70:30);if(m[5])p.push(m[5]==='A'?70:30);return{p,only:true}}return null}
-function stack(c){const d=c[0]==='E',n=c[1]==='N',t=c[2]==='T',j=c[3]==='J';
- const per=n?'N':'S',jud=t?'T':'F';
- const ePer=!j; // P型は知覚機能が外向
- const pf=per+(ePer?'e':'i'),jf=jud+(ePer?'i':'e');
- const ext=ePer?pf:jf,int=ePer?jf:pf;
- const dom=d?ext:int,aux=d?int:ext;
- const opp={S:'N',N:'S',T:'F',F:'T'};const inf=opp[dom[0]]+(dom[1]==='e'?'i':'e');
- return[dom,aux,inf]}
+  const DIMS = E.DIMS;
+  const GROUPS = E.GROUPS;
+  const ORDER = E.ORDER;
+  const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const PAL = ['#f07a2e','#27a86b','#2f7fe0','#a052d6','#d4a514','#ff4fa0','#4fd6ff'];
 
-/* ---------- 画面 ---------- */
-function mosaic(){return`<div class="mosaic">${ORDER.map(c=>`<a class="tile g-${grp(c)}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${T[c].n}</span></a>`).join('')}</div>
-<div class="legend">${Object.entries(GR).map(([k,g])=>`<span><i class="g-${k}"></i>${g.n}</span>`).join('')}</div>`}
+  const KEYS = {
+    run: 't16v2-run',
+    last: 't16v2-last',
+    facets: 't16v2-facets',
+    name: 't16v2-name',
+    cmp: 't16v2-cmp',
+    theme: 't16v2-theme'
+  };
 
-function vHome(){const done=ans.filter(v=>v!==null).length;const last=LS.get('t16-last',null);
- app.innerHTML=`<section class="band"><div class="wrap hero"><div>
-<h1>16タイプ性格診断</h1>
-<p class="lead">56の質問に答えると、4文字のタイプと各指標の割合、強み・注意点・仕事での姿・接し方のコツまで、すべて無料で表示します。</p>
-<p class="muted">所要時間は約7分。登録不要で、回答はどこにも送られません。MBTI や 16Personalities とは別物の独自の診断です（<a href="#about">違いの説明</a>）。</p>
-<div class="row">
-<a class="btn" href="#quiz">${done&&done<Q.length?`続きから（${done}/${Q.length}問）`:'診断をはじめる'}</a>
-${last?`<a class="btn ghost" href="#${last}">前回の結果を見る</a>`:''}
-</div></div>${mosaic()}</div></section>
-<section class="band" style="background:var(--soft)"><div class="wrap points">
-<div><h3>結果は最後まで無料</h3><p>課金しないと読めない部分はありません。16タイプすべての解説も自由に読めます。</p></div>
-<div><h3>割合と「近いタイプ」も表示</h3><p>半々に近い指標は、隣のタイプの説明も当てはまる可能性があることを案内します。</p></div>
-<div><h3>ふたりで比べられる</h3><p>結果コードを送り合えば、どこが似ていてどこが違うか、接し方のコツを表示します。</p></div>
-</div></section>`}
+  const LS = {
+    get(k, fallback) {
+      try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
+      catch (e) { return fallback; }
+    },
+    set(k, val) {
+      try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) {}
+    },
+    del(k) {
+      try { localStorage.removeItem(k); } catch (e) {}
+    }
+  };
 
-function vQuiz(){const st=page*PER,ids=ORD.slice(st,st+PER);const done=ans.filter(v=>v!==null).length;
- const vals=[-3,-2,-1,0,1,2,3];
- app.innerHTML=`<section class="band"><div class="narrow">
-<div class="row" style="justify-content:space-between"><h2 style="margin:0">質問 ${page+1} / ${PAGES}</h2><span class="muted small">${done} / ${Q.length} 問回答</span></div>
-<div class="prog"><i style="width:${done/Q.length*100}%"></i></div>
-<p class="muted small">深く考えず、ふだんの自分に近いほうを選んでください。「こうありたい」ではなく「実際にこうしている」で。</p>
-${ids.map((qi,k)=>`<div class="q${ans[qi]!==null?' done':''}" id="q${qi}"><p>${st+k+1}. ${Q[qi][2]}</p>
-<div class="scale" role="radiogroup" aria-label="${Q[qi][2]}"><small>そう思わない</small>${vals.map(v=>`<button type="button" class="s${Math.abs(v)} ${v<0?'neg':v>0?'pos':''}${ans[qi]===v?' sel':''}" data-q="${qi}" data-v="${v}" role="radio" aria-checked="${ans[qi]===v}" aria-label="${['とてもそう思わない','そう思わない','ややそう思わない','どちらでもない','ややそう思う','そう思う','とてもそう思う'][v+3]}"></button>`).join('')}<small>そう思う</small></div></div>`).join('')}
-<div class="qnav"><button class="ghost" id="prev" ${page?'':'disabled'}>戻る</button>
-<button id="next" ${ids.every(i=>ans[i]!==null)?'':'disabled'}>${page===PAGES-1?'結果を見る':'次へ'}</button></div>
-${done?`<p style="margin-top:20px"><button class="ghost small" id="reset">回答をすべて消してやり直す</button></p>`:''}
-</div></section>`;
- app.querySelectorAll('.scale button').forEach(b=>b.onclick=()=>{const qi=+b.dataset.q;ans[qi]=+b.dataset.v;LS.set('t16-ans',ans);
-  const box=b.parentNode;box.querySelectorAll('button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-checked',x===b)});box.parentNode.classList.add('done');
-  $('#next').disabled=!ids.every(i=>ans[i]!==null);$('.prog i').style.width=ans.filter(v=>v!==null).length/Q.length*100+'%';
-  const nx=ids[ids.indexOf(qi)+1];if(nx!==undefined&&ans[nx]===null){const el=document.getElementById('q'+nx);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
- $('#prev').onclick=()=>{page--;LS.set('t16-page',page);vQuiz();scrollTo(0,0)};
- $('#next').onclick=()=>{if(page<PAGES-1){page++;LS.set('t16-page',page);vQuiz();scrollTo(0,0)}else{const id=idOf(score());LS.set('t16-last',id);page=0;LS.set('t16-page',0);location.hash=id}};
- const rs=$('#reset');if(rs)rs.onclick=()=>{if(rs.dataset.ok){ans=Array(Q.length).fill(null);page=0;LS.set('t16-ans',ans);LS.set('t16-page',0);vQuiz()}else{rs.dataset.ok=1;rs.textContent='もう一度押すと消えます'}}}
+  const app = document.getElementById('app');
+  const $ = (s, root) => (root || document).querySelector(s);
 
-function detail(c,at){const t=T[c],fs=stack(c);
- return`<div class="cards">
-<div class="card"><h3>強み</h3><ul>${t.st.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-<div class="card"><h3>気をつけたいところ</h3><ul>${t.wk.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-<div class="card"><h3>仕事での姿</h3><p>${t.work}</p></div>
-<div class="card"><h3>このタイプの人と話すコツ</h3><ul>${t.talk.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-<div class="card"><h3>ストレスのサイン</h3><p>${t.stress}</p></div>
-<div class="card"><h3>伸ばすヒント</h3><ul>${t.grow.map(x=>`<li>${x}</li>`).join('')}</ul></div>
-<div class="card wide"><h3>身近な人との関係</h3><p>${t.rel}</p></div>
-${at?`<div class="card wide"><h3>${at==='A'?'どっしり型（-A）':'こまやか型（-T）'}として</h3><p>${at==='A'?'このタイプの特徴が、落ち着いた自信を伴って出やすい傾向です。失敗から立ち直るのが早い一方、反省点や周りの不安を見落とさないよう意識すると、さらに強みが生きます。':'このタイプの特徴に、振り返りと向上心が加わる傾向です。丁寧で改善が得意な一方、自分を責めすぎて疲れやすいので、できたことを数える習慣が助けになります。'}</p><p class="muted small">この -A／-T は 16Personalities 独自の考え方を参考にした指標で、MBTI にはありません。</p></div>`:''}
-<div class="card wide"><h3>心理機能で見ると（MBTI の元になったユングの理論・参考）</h3>
-<p class="small muted">MBTI では、4文字は「どの心の働きを主に使うか」の組み合わせを表すと考えます。16Personalities はこの考え方を使っていません。</p>
-<div class="fn">${[['主機能','いちばん得意で自然に使う'],['補助機能','主機能を支えてバランスをとる'],['劣等機能','苦手で、強いストレスのときに顔を出しやすい']].map((h,i)=>`<div><span class="small muted">${h[0]}（${h[1]}）</span><b>${FN[fs[i]][0]}（${fs[i]}）</b><span class="small">${FN[fs[i]][1]}</span></div>`).join('')}</div></div>
-</div>`}
+  function esc(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
 
-function axisBars(p,light){return p.map((v,i)=>{const A=AX[i],hi=v>=50,w=Math.abs(v-50);
- return`<div class="ax"><div class="lab"><span>${hi?'<b>':''}${A.a} ${A.an} ${v}%${hi?'</b>':''}</span><span class="small">${A.t}</span><span>${hi?'':'<b>'}${100-v}% ${A.bn} ${A.b}${hi?'':'</b>'}</span></div>
-<div class="bar"><i style="${hi?`right:50%;width:${w}%`:`left:50%;width:${w}%`}"></i></div><div class="str">${strength(v)==='ほぼ半々'?`ほぼ半々（わずかに${hi?A.an:A.bn}寄り）`:`${hi?A.an:A.bn}の傾向が${strength(v)}出ています`}</div></div>`}).join('')}
+  /* ---------- テーマ切替 ---------- */
+  const THEMES = ['auto', 'light', 'dark'];
+  const THEME_LAB = { auto: 'テーマ: 自動', light: 'テーマ: 明', dark: 'テーマ: 暗' };
+  function applyTheme(t) {
+    const mode = THEMES.includes(t) ? t : 'auto';
+    if (mode === 'auto') document.documentElement.removeAttribute('data-theme');
+    else document.documentElement.setAttribute('data-theme', mode);
+    const btn = document.getElementById('themeBtn');
+    if (btn) btn.textContent = THEME_LAB[mode];
+    LS.set(KEYS.theme, mode);
+  }
+  applyTheme(LS.get(KEYS.theme, 'auto'));
+  document.getElementById('themeBtn').onclick = function () {
+    const cur = LS.get(KEYS.theme, 'auto');
+    const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
+    applyTheme(next);
+  };
 
-function vResult(p){const c=codeOf(p),t=T[c],g=grp(c),at=p[4]!==undefined?(p[4]>=50?'A':'T'):'';
- const near=p.slice(0,4).map((v,i)=>Math.abs(v-50)<=5?i:-1).filter(i=>i>=0);
- const flip=i=>c.split('').map((x,k)=>k===i?(x===AX[i].a?AX[i].b:AX[i].a):x).join('');
- const id=idOf(p);
- app.innerHTML=`<section class="band rhead g-${g}"><div class="wrap rgrid"><div>
-<div class="small" style="opacity:.9">あなたのタイプ ・ ${GR[g].n}</div>
-<div class="code">${c}${at?`<small>-${at}</small>`:''}</div>
-<div class="nick">${t.n}</div><p>${t.s}</p></div>
-<div class="axes">${axisBars(p)}</div></div></section>
-<section class="band"><div class="wrap">
-${near.length?`<div class="note"><b>半々に近い指標があります。</b> ${near.map(i=>`${AX[i].an}と${AX[i].bn}`).join('、')}がほぼ同じくらいです。隣のタイプ ${near.map(i=>`<a href="#t-${flip(i).toLowerCase()}">${flip(i)}（${T[flip(i)].n}）</a>`).join('、')} の説明も読んで、しっくりくるほうを自分のタイプと考えてください。</div>`:''}
-${detail(c,at)}
-<h2 style="margin-top:40px">結果を共有する</h2>
-<p>下の結果コードを送れば、相手は「ふたりで比べる」であなたと比べられます。結果を見せるかどうかは自分で決めてください。</p>
-<div class="share"><code id="rc">${c}${at?'-'+at:''} ${id}</code><button id="cp">コピー</button><span id="cpm" class="muted small" aria-live="polite"></span></div>
-<div class="row" style="margin-top:24px"><a class="btn" href="#compare">ふたりで比べる</a><a class="btn ghost" href="#types">16タイプすべて見る</a><button class="ghost" id="again">もう一度診断する</button></div>
-<p class="muted small" style="margin-top:20px">結果は気分や状況で変わることがあります。「当たっている／いない」も含めて、自分を知るきっかけとして使ってください。</p>
-</div></section>`;
- $('#cp').onclick=async()=>{const s=$('#rc').textContent;try{await navigator.clipboard.writeText(s);$('#cpm').textContent='コピーしました'}catch(e){const r=document.createRange();r.selectNodeContents($('#rc'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#cpm').textContent='選択しました。長押しかCtrl+Cでコピーしてください'}};
- $('#again').onclick=()=>{ans=Array(Q.length).fill(null);page=0;LS.set('t16-ans',ans);LS.set('t16-page',0);location.hash='quiz'}}
+  /* ---------- 心理機能・比較用テキスト ---------- */
+  const FN_DESC = {
+    Se: ['外向感覚', 'いまここの現実を五感でとらえ、すばやく反応する'],
+    Si: ['内向感覚', '過去の経験や記憶と照らし合わせ、確かなものを大切にする'],
+    Ne: ['外向直観', '外の世界に可能性やつながりを次々と見つける'],
+    Ni: ['内向直観', '内側でひらめきをまとめ、先の見通しを描く'],
+    Te: ['外向思考', '外の世界を論理と効率で整理し、物事を動かす'],
+    Ti: ['内向思考', '自分の中の論理で、正確に理解しようとする'],
+    Fe: ['外向感情', '周りの人の気持ちや場の調和を大切に判断する'],
+    Fi: ['内向感情', '自分の内なる価値観に照らして判断する']
+  };
+  const FN_ROLES = [
+    ['主機能', 'いちばん得意で自然に使う'],
+    ['補助機能', '主機能を支えてバランスをとる'],
+    ['第3機能', '年齢や経験とともに育ちやすい'],
+    ['劣等機能', '苦手で、疲れたときに顔を出やすい']
+  ];
+  const CMP_TIP = [
+    { d: '外向側は話しながら考え、内向側は考えてから話します。相談では内向側に考える時間を、内向側は「いま考え中」の一言を添えると安心です。', a: '二人とも話が弾む反面、聞き役がいなくなりがち。交代で最後まで聞く番をつくると◎。', b: '静かで心地よい反面、大事な話が先送りになりがち。話す日を決めておくと◎。' },
+    { d: '感覚側は具体例と手順、直観側は目的と全体像から話したがります。「目的→具体例→手順」の順で話すと両方に届きます。', a: '現実的で話が早い反面、新しいやり方を試す機会を逃しがち。', b: '構想が広がる反面、細部や期限が抜けがち。確認役を決めておくと◎。' },
+    { d: '思考側は筋や解決策、感情側は気持ちや関係を先に気にします。相談には「まず聞く→次に解決策」の順で。', a: '率直で効率的な反面、言葉がきつくなっても気づきにくい。', b: '穏やかで温かい反面、言いにくいことを二人とも言わずにためがち。' },
+    { d: '計画側は早く決めると安心し、柔軟側は選択肢を残すと安心します。「いつまでに決めるか」だけ先に決めると両方が楽になります。', a: '段取りが合う反面、予定外のことに二人とも弱い。', b: '身軽で楽しい反面、締め切りや手続きが後手になりがち。' },
+    { d: 'どっしり型はすぐ切り替え、こまやか型は振り返ります。こまやか型の反省を「気にしすぎ」、どっしり型の楽観を「無責任」と決めつけないこと。', a: '前向きで切り替えが早い反面、反省点を見落としがち。', b: '丁寧に振り返る反面、二人で不安を増幅させがち。' }
+  ];
 
-function vType(c){const t=T[c],g=grp(c);
- app.innerHTML=`<section class="band rhead g-${g}"><div class="wrap">
-<div class="small" style="opacity:.9">${GR[g].n}（${GR[g].d}）</div>
-<div class="code">${c}</div><div class="nick">${t.n}</div><p>${t.s}</p></div></section>
-<section class="band"><div class="wrap">${detail(c,'')}
-<div class="row" style="margin-top:24px"><a class="btn ghost" href="#types">一覧に戻る</a><a class="btn" href="#quiz">自分も診断する</a></div></div></section>`}
+  /* ---------- 演出部品（proto-choice.html より移植） ---------- */
+  function centerOf(el) {
+    const r = el.getBoundingClientRect();
+    return [r.left + r.width / 2, r.top + r.height / 2];
+  }
+  function burst(x, y, count, spread, colors) {
+    if (RM) return;
+    for (let i = 0; i < count; i++) {
+      const el = document.createElement('div');
+      el.className = 'pt';
+      const s = 6 + Math.random() * 10;
+      el.style.width = el.style.height = s + 'px';
+      el.style.background = colors[i % colors.length];
+      if (Math.random() < 0.35) el.style.borderRadius = '2px';
+      document.body.appendChild(el);
+      const a = Math.random() * Math.PI * 2;
+      const r = spread * (0.4 + Math.random() * 0.8);
+      el.animate([
+        { transform: `translate(${x}px,${y}px) scale(1)`, opacity: 1 },
+        { transform: `translate(${x + Math.cos(a) * r}px,${y + Math.sin(a) * r + 40}px) scale(0) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+      ], { duration: 600 + Math.random() * 500, easing: 'cubic-bezier(.15,.8,.3,1)' }).onfinish = () => el.remove();
+    }
+  }
+  function confetti(n) {
+    if (RM) return;
+    for (let i = 0; i < n; i++) {
+      const el = document.createElement('div');
+      el.className = 'cf';
+      el.style.left = Math.random() * 100 + 'vw';
+      el.style.background = PAL[i % PAL.length];
+      document.body.appendChild(el);
+      const sway = (Math.random() - 0.5) * 200;
+      el.animate([
+        { transform: 'translate(0,0) rotate(0)' },
+        { transform: `translate(${sway}px,${innerHeight + 60}px) rotate(${720 * Math.random() + 360}deg)` }
+      ], { duration: 2000 + Math.random() * 1800, delay: Math.random() * 700, easing: 'cubic-bezier(.3,.1,.6,1)' }).onfinish = () => el.remove();
+    }
+  }
+  function shake(el, amt) {
+    if (RM || !el) return;
+    el.animate([
+      { transform: 'none' },
+      { transform: `translate(${-amt}px,${amt / 2}px)` },
+      { transform: `translate(${amt}px,${-amt / 2}px)` },
+      { transform: `translate(${-amt / 2}px,0)` },
+      { transform: 'none' }
+    ], { duration: 320 });
+  }
+  function showToast(host, t) {
+    if (!host) return;
+    const e = document.createElement('div');
+    e.className = 'toast';
+    e.textContent = t;
+    host.appendChild(e);
+    setTimeout(() => e.remove(), 1700);
+  }
 
-function vTypes(){app.innerHTML=`<section class="band"><div class="wrap">
-<h2>16タイプすべて</h2><p>どのタイプの解説も無料で読めます。気になるタイプを選んでください。</p>${mosaic()}
-<h2 style="margin-top:44px">4つの指標（＋参考の1つ）</h2>
-<div class="axdesc">${AX.map(A=>`<div><h3>${A.t}</h3><p><b>${A.a} ${A.an}：</b>${A.ad}</p><p><b>${A.b} ${A.bn}：</b>${A.bd}</p><p class="small muted">${A.not}</p></div>`).join('')}</div>
-</div></section>`}
+  /* ---------- 共通部品 ---------- */
+  function mosaicHTML() {
+    return `<div class="mosaic">${ORDER.map(c => {
+      const g = E.groupOf(c);
+      return `<a class="tile g-${g}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${esc(TYPES[c].name)}</span></a>`;
+    }).join('')}</div>
+    <div class="legend">${Object.values(GROUPS).map(g => `<span><i class="g-${g.id}"></i>${esc(g.n)}</span>`).join('')}</div>`;
+  }
 
-function vCompare(){const last=LS.get('t16-last',null);const saved=LS.get('t16-cmp',['','']);
- app.innerHTML=`<section class="band"><div class="narrow">
-<h2>ふたりで比べる</h2>
-<p>二人の結果コード（例：<code>ENTJ-A r-62-55-70-40-60</code>）を入れてください。タイプ名だけ（例：<code>ISFJ</code>）でも比べられますが、割合は目安になります。</p>
-<div class="cmp"><label>Aさん<input type="text" id="ca" value="${(saved[0]||last||'').replace(/"/g,'')}" autocomplete="off"></label>
-<label>Bさん<input type="text" id="cb" value="${(saved[1]||'').replace(/"/g,'')}" autocomplete="off"></label>
-<button id="go">比べる</button></div>
-<div id="out" style="margin-top:24px"></div></div></section>`;
- const run=()=>{const a=parseCode($('#ca').value),b=parseCode($('#cb').value),o=$('#out');LS.set('t16-cmp',[$('#ca').value,$('#cb').value]);
-  if(!a||!b){o.innerHTML='<p class="note">二人ぶんのコードを入れてください。読み取れない場合は、タイプ名（4文字）だけでも大丈夫です。</p>';return}
-  const n=Math.min(a.p.length,b.p.length),ca=codeOf(a.p),cb=codeOf(b.p);const same=[...Array(n)].filter((_,i)=>(a.p[i]>=50)===(b.p[i]>=50)).length;
-  o.innerHTML=`<p style="font-size:20px"><b><span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}（${T[ca].n}）</b> と <b><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px">B</span>${cb}（${T[cb].n}）</b></p>
-<p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n-same}つが違う側です。${a.only||b.only?'<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>':''}</p>
-${[...Array(n)].map((_,i)=>{const A=AX[i],sa=a.p[i]>=50,sb=b.p[i]>=50;
- return`<div class="cmprow"><div class="row" style="justify-content:space-between"><b>${A.t}</b><span class="small muted">${A.a} ${A.an} ← → ${A.bn} ${A.b}</span></div>
-<div class="cbar"><span class="dot dA" style="left:${100-a.p[i]}%">A</span><span class="dot dB" style="left:${100-b.p[i]}%">B</span></div>
-<p class="small">${sa!==sb?A.an+'と'+A.bn+'で違います。'+TIP[i].d:(sa?A.an:A.bn)+'で同じです。'+(sa?TIP[i].a:TIP[i].b)}</p></div>`}).join('')}
-<div class="row" style="margin-top:20px"><a class="btn ghost" href="#t-${ca.toLowerCase()}">${ca}の解説</a><a class="btn ghost" href="#t-${cb.toLowerCase()}">${cb}の解説</a></div>`};
- $('#go').onclick=run;['#ca','#cb'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')run()}));
- if($('#ca').value&&$('#cb').value)run()}
+  function todayStr() {
+    const d = new Date();
+    return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
+  }
 
-function vAbout(){const R=[
- ['作った人・権利','キャサリン・ブリッグズとイザベル・マイヤーズ（米国）が開発。現在は The Myers-Briggs Company が権利を持つ','NERIS Analytics（英国）','個人の手作り。質問はすべて独自に作成'],
- ['理論の土台','ユングのタイプ論（心理機能）','ビッグファイブ（性格研究の主流の5因子モデル）を作り直したものと説明。ユングの心理機能は使わない','MBTIと同じ4つの指標の考え方。心理機能は参考として表示'],
- ['表記','4文字（例：INTJ）','4文字＋A/T（例：INTJ-A）','4文字＋A/T（A/T は参考）'],
- ['受け方・費用','日本では日本MBTI協会の認定を受けた人の講習やフィードバックとセットで受ける。質問は非公開で有料','Webで無料。詳しいレポートは有料','無料・登録不要。回答はこの端末の外に送られない'],
- ['結果の決め方','点数だけで決めず、説明を聞いた本人が「いちばんしっくりくるタイプ」を確かめる','回答の点数で決まる','点数で出し、半々に近い指標は隣のタイプも読むよう案内']];
- app.innerHTML=`<section class="band"><div class="narrow">
-<h2>MBTI・16Personalities・この診断の違い</h2>
-<p class="lead"><b>結論：ネットで無料で受けられる「MBTI診断」の多くは、正式な MBTI ではありません。</b>有名な 16Personalities も、4文字の表記は同じですが、理論も作った会社も別物です。この診断もMBTIではなく、MBTIの4つの指標の考え方に、16Personalities の5つ目の指標（A/T）を参考として足した独自の簡易版です。</p>
-</div><div class="wrap" style="margin-top:20px"><div class="scroll"><table class="stack"><thead><tr><th></th><th>MBTI（正式）</th><th>16Personalities</th><th>この診断</th></tr></thead>
-<tbody>${R.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div></div>
-<div class="narrow" style="margin-top:36px">
-<h2>どれくらい当たるの？</h2>
-<p>性格の心理学研究で主に使われているのは、ビッグファイブ（外向性・協調性・誠実性・神経症傾向・開放性）です。性格は「どちらか一方の型」ではなく「どのくらい強いかの度合い」で連続している、という見方が主流です。</p>
-<p>正式な MBTI についても、受け直すとタイプが変わる人が少なくない、型に分けるのは無理がある、といった批判が研究者から出ています。この診断も同じで、気分や状況で結果は変わります。だからこの診断では、4文字だけでなく割合と強さを表示し、半々に近い指標を目立たせています。</p>
-<h2>共有するときのお願い</h2>
-<ul>
-<li>タイプで人を決めつけない。「〇〇タイプだからこうでしょ」は、日本MBTI協会も「MBTIハラスメント」として注意を呼びかけています。</li>
-<li>採用・配属・評価など、人を選んだり順位をつけたりすることには使わない。</li>
-<li>受けたくない人に無理に勧めない。結果を見せるかどうかは本人が決める。</li>
-<li>違いを知って「接し方を工夫する」ために使う。それが一番役に立つ使い方です。</li>
-</ul>
-<h2>参考にした情報</h2>
-<ul class="small">
-<li><a href="https://www.16personalities.com/articles/mbti-vs-16personalities-whats-the-difference">16Personalities「MBTI vs. 16Personalities」</a>（16Personalities 自身による MBTI との違いの説明）</li>
-<li><a href="https://www.16personalities.com/articles/our-theory">16Personalities「Our Framework」</a>（5つの指標と A/T の説明）</li>
-<li><a href="https://www.j-cast.com/2023/07/03464452.html?p=all">J-CAST ニュース（2023年7月）</a>：日本MBTI協会が「16Personalities とは別物」と注意喚起</li>
-<li><a href="https://www.j-cast.com/2024/08/26491634.html?p=2">J-CAST ニュース（2024年8月）</a>：「MBTIハラスメント」への協会の呼びかけ</li>
-<li><a href="https://bunshun.jp/articles/-/83917">文春オンライン</a>：小塩真司教授（早稲田大学）による無料診断と本来の MBTI の違いの解説</li>
-</ul>
-<p class="small muted">この診断の質問・タイプ名・解説文はすべて独自に作成したもので、MBTI や 16Personalities の質問・文章は使っていません。</p>
-</div></section>`}
+  function saveLastResult(pArr, picks, qCount) {
+    const data = {
+      p: pArr.slice(0, 5),
+      picks: picks || {},
+      date: todayStr(),
+      qCount: qCount || null
+    };
+    LS.set(KEYS.last, data);
+    return data;
+  }
 
-/* ---------- ルーティング ---------- */
-function route(){const h=location.hash.slice(1);let r=h;
- if(h==='quiz')vQuiz();
- else if(h==='types')vTypes();
- else if(h==='compare')vCompare();
- else if(h==='about')vAbout();
- else if(/^t-[a-z]{4}$/.test(h)&&T[h.slice(2).toUpperCase()]){vType(h.slice(2).toUpperCase());r='types'}
- else if(h.startsWith('r-')&&parseCode(h)){vResult(parseCode(h).p);r=''}
- else{vHome();r=''}
- document.querySelectorAll('nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
- if(h!=='quiz')scrollTo(0,0)}
-addEventListener('hashchange',route);
-route();
-}
+  function clearKeyHandler() {
+    window.onkeydown = null;
+  }
+
+  function setQuizMode(on) {
+    document.body.classList.toggle('qz-mode', !!on);
+  }
+
+  /* ---------- 二択カードの操作バインド（本診断・もっと詳しく共通） ---------- */
+  function bindCardInteraction(opts) {
+    const card = opts.card;
+    let busy = false;
+    const choose = (k, strong, fromDrag) => {
+      if (busy) return;
+      busy = true;
+      const optEl = card.querySelector(`.opt[data-k="${k}"]`);
+      const st = card.querySelector('.stamp');
+      if (optEl) {
+        optEl.classList.add('chosen', 'hot');
+        if (strong) optEl.classList.add('max');
+        const [x, y] = centerOf(optEl);
+        const curColor = getComputedStyle(document.documentElement).getPropertyValue('--c').trim() || '#888';
+        burst(x, y, strong ? 40 : 16, strong ? 220 : 120, strong ? PAL : [curColor, '#fff']);
+      }
+      if (strong && st) {
+        st.textContent = 'とても！';
+        st.classList.add('big');
+        shake(opts.host, 9);
+      }
+      const dir = k === 'a' ? -1 : 1;
+      setTimeout(() => {
+        card.classList.add('fly');
+        card.style.transform = `translateX(${dir * 160}%) translateY(-40px) rotate(${dir * (strong ? 55 : 30)}deg) scale(.85)`;
+        card.style.opacity = '0';
+        setTimeout(() => opts.onChoose(k, strong), RM ? 80 : 420);
+      }, RM ? 0 : (strong ? 380 : fromDrag ? 60 : 200));
+    };
+
+    const neutral = () => {
+      if (busy) return;
+      busy = true;
+      card.classList.add('drop');
+      setTimeout(() => opts.onNeutral(), RM ? 80 : 420);
+    };
+
+    card.querySelectorAll('.opt').forEach(b => {
+      b.onclick = e => { e.stopPropagation(); choose(b.dataset.k, false, false); };
+      b.onkeydown = e => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          choose(b.dataset.k, e.shiftKey, false);
+        }
+      };
+    });
+    card.querySelectorAll('.pill').forEach(b => {
+      b.onclick = e => { e.stopPropagation(); choose(b.dataset.k, true, false); };
+    });
+    if (opts.undoBtn) opts.undoBtn.onclick = () => { if (!busy) opts.onUndo(); };
+    if (opts.neuBtn) opts.neuBtn.onclick = neutral;
+
+    // ドラッグ・スワイプ
+    let x0 = null, dx = 0;
+    const optEls = card.querySelectorAll('.opt');
+    const st = card.querySelector('.stamp');
+    card.addEventListener('pointerdown', e => {
+      if (busy || e.button || e.target.closest('.pill')) return;
+      x0 = e.clientX;
+      dx = 0;
+      card.style.transition = 'none';
+    });
+    card.addEventListener('pointermove', e => {
+      if (x0 === null || busy) return;
+      dx = e.clientX - x0;
+      if (Math.abs(dx) > 6 && card.setPointerCapture) {
+        try { card.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+      const r = Math.abs(dx) / (card.offsetWidth || 320);
+      card.style.transform = `translateX(${dx}px) rotate(${dx / 14}deg)`;
+      optEls[0].classList.toggle('hot', dx < -30);
+      optEls[1].classList.toggle('hot', dx > 30);
+      optEls[0].classList.toggle('max', dx < 0 && r > 0.6);
+      optEls[1].classList.toggle('max', dx > 0 && r > 0.6);
+      if (st) {
+        st.textContent = r > 0.6 ? 'とても！' : 'やや';
+        st.classList.toggle('show', r > 0.3);
+      }
+    });
+    const up = () => {
+      if (x0 === null) return;
+      x0 = null;
+      card.style.transition = '';
+      const r = Math.abs(dx) / (card.offsetWidth || 320);
+      if (st) st.classList.remove('show');
+      if (r > 0.3) {
+        choose(dx < 0 ? 'a' : 'b', r > 0.6, true);
+      } else {
+        card.style.transition = 'transform .4s cubic-bezier(.3,1.8,.5,1)';
+        card.style.transform = '';
+        optEls.forEach(o => o.classList.remove('hot', 'max'));
+      }
+    };
+    card.addEventListener('pointerup', up);
+    card.addEventListener('pointercancel', up);
+
+    window.onkeydown = e => {
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      if (e.key === 'ArrowLeft') { e.preventDefault(); choose('a', e.shiftKey, false); }
+      else if (e.key === 'ArrowRight') { e.preventDefault(); choose('b', e.shiftKey, false); }
+      else if (e.key === 'Backspace') { e.preventDefault(); if (!busy) opts.onUndo(); }
+    };
+  }
+
+  /* ---------- トップ ---------- */
+  function vHome() {
+    setQuizMode(false);
+    clearKeyHandler();
+    const run = LS.get(KEYS.run, null);
+    const hasRun = run && Array.isArray(run.hist) && run.hist.length > 0;
+    const last = LS.get(KEYS.last, null);
+    const lastHash = last && Array.isArray(last.p) ? E.hashOf(last.p) : '';
+    const lastType = last && Array.isArray(last.p) ? E.typeOf(last.p) + (E.atOf(last.p) ? '-' + E.atOf(last.p) : '') : '';
+
+    app.innerHTML = `<section class="band"><div class="wrap hero"><div>
+      <h1>16タイプ性格診断</h1>
+      <p class="lead">日常の「二択」を4段階で答える出し分け式（平均約30問・約4分）。迷った指標は「見極め画面」で確かめられ、あなた専用の診断カードと14項目の詳しい解説まで完全無料で読めます。</p>
+      <p class="muted">登録不要・回答はこの端末の外に出しません。さらに深掘りしたい人向けに「20の細かい特徴」も用意しています。</p>
+      <div class="row" style="margin-top:14px">
+        ${hasRun
+          ? `<a class="btn" href="#quiz">続きから（${run.hist.length}問回答済み）</a><button type="button" class="ghost" id="startFresh">最初から診断する</button>`
+          : `<a class="btn" href="#quiz">診断をはじめる</a>`
+        }
+        ${lastHash ? `<a class="btn ghost" href="#${lastHash}">前回の結果を見る（${lastType}）</a>` : ''}
+      </div>
+    </div>${mosaicHTML()}</div></section>
+    <section class="band" style="background:var(--soft)"><div class="wrap points">
+      <div><h3>二択×4段階の出し分け</h3><p>迷わない人は短く、迷う指標だけじっくり質問を出します。タップで「やや」、強く押すか大きくスワイプで「とても」を答えられます。</p></div>
+      <div><h3>半々は「見極め画面」で</h3><p>割合が50%前後に並んだ指標は、近い2タイプの説明を比べながら自分でしっくりくる側を選べます。</p></div>
+      <div><h3>診断カードと20特徴</h3><p>結果の最初はあなた専用のカード1枚。下に14項目の解説と、型どおりでない個性を見つける「もっと詳しく」が続きます。</p></div>
+    </div></section>`;
+
+    const fresh = $('#startFresh');
+    if (fresh) {
+      fresh.onclick = () => {
+        LS.del(KEYS.run);
+        location.hash = 'quiz';
+        if (location.hash === '#quiz') route();
+      };
+    }
+  }
+
+  /* ---------- 診断画面 ---------- */
+  let pendingReveal = null;
+
+  function vQuiz(forceReset) {
+    setQuizMode(true);
+    clearKeyHandler();
+    let run = !forceReset ? LS.get(KEYS.run, null) : null;
+    if (!run || !run.seed || !Array.isArray(run.hist)) {
+      run = { seed: E.makeSeed(), hist: [] };
+      LS.set(KEYS.run, run);
+    }
+    let hist = run.hist;
+    const seed = run.seed;
+    let shown = new Set();
+    for (let d = 0; d < DIMS.length; d++) {
+      if (E.isDone(hist, QDATA.main, d)) shown.add(d);
+    }
+
+    app.innerHTML = `<div class="qz-wrap" id="qzWrap">
+      <div class="qz-head"><div class="slots" id="slots"></div></div>
+      <div id="qzBody"></div>
+    </div>`;
+
+    const qzWrap = $('#qzWrap');
+    const qzBody = $('#qzBody');
+
+    function drawSlots() {
+      const pArr = E.pcts(hist, QDATA.main);
+      $('#slots').innerHTML = DIMS.map((x, d) => {
+        const on = shown.has(d);
+        const ch = E.letter(d, pArr[d]);
+        return `<div class="slot ${d === 4 ? 'sm' : ''} ${on ? 'on' : ''}" id="sl${d}" style="--sc:${x.c}">
+          <div class="face">${on ? (d === 4 ? '-' : '') + ch : '?'}</div>${x.n.split('/')[0]}
+        </div>`;
+      }).join('');
+    }
+
+    function spinSlot(d) {
+      const el = document.getElementById('sl' + d);
+      if (!el) return;
+      const f = el.querySelector('.face');
+      const pVal = E.pct(hist, QDATA.main, d);
+      const ch = E.letter(d, pVal);
+      if (RM) {
+        shown.add(d);
+        drawSlots();
+        return;
+      }
+      el.classList.add('spin');
+      let i = 0;
+      const t = setInterval(() => { f.textContent = DIMS[d].p[i++ % 2]; }, 70);
+      setTimeout(() => {
+        clearInterval(t);
+        shown.add(d);
+        el.classList.remove('spin');
+        el.classList.add('on', 'land');
+        f.textContent = (d === 4 ? '-' : '') + ch;
+        const [x, y] = centerOf(f);
+        burst(x, y, 22, 90, [DIMS[d].c, '#fff', DIMS[d].c]);
+        const poleIdx = ch === DIMS[d].p[0] ? 0 : 1;
+        showToast(qzWrap, `「${DIMS[d].pn[poleIdx]}」に決まり！`);
+      }, 650);
+    }
+
+    function finishQuiz() {
+      clearKeyHandler();
+      LS.del(KEYS.run);
+      const rawP = E.pcts(hist, QDATA.main);
+      const border = E.borderlineDims(rawP);
+      if (border.length) {
+        vConfirm({
+          rawP,
+          dims: border,
+          picks: {},
+          qCount: hist.length,
+          fromQuiz: true
+        });
+      } else {
+        const saved = saveLastResult(rawP, {}, hist.length);
+        pendingReveal = { p: saved.p, qCount: hist.length };
+        const target = '#' + E.hashOf(saved.p);
+        if (location.hash === target) route();
+        else location.hash = target;
+      }
+    }
+
+    function renderQ(mode) {
+      const q = E.nextQ(hist, QDATA.main, seed);
+      if (!q) return finishQuiz();
+      if (!hist.length) scrollTo(0, 0);
+      const dim = DIMS[q.d];
+      document.documentElement.style.setProperty('--c', dim.c);
+
+      qzBody.innerHTML = `<div class="qz-top">
+          <span class="qz-count"><b id="cnt">${hist.length + 1}</b> 問目</span>
+          <span class="qz-count">${esc(dim.n)}</span>
+        </div>
+        <div class="stage">
+          <div class="ghost g2"></div><div class="ghost g1"></div>
+          <div class="qcard ${RM ? '' : mode}" id="card">
+            <div class="kind">Q.${hist.length + 1}</div>
+            <div class="emoji">${esc(q.e)}</div>
+            <div class="scene">${esc(q.s)}</div>
+            <div class="opts">
+              <div class="opt" data-k="a" role="button" tabindex="0">
+                <span class="k">← A</span>
+                <span>${esc(q.a)}</span>
+                <button type="button" class="pill" data-k="a">とても！</button>
+              </div>
+              <div class="opt" data-k="b" role="button" tabindex="0">
+                <span class="k">B →</span>
+                <span>${esc(q.b)}</span>
+                <button type="button" class="pill" data-k="b">とても！</button>
+              </div>
+            </div>
+            <div class="stamp" id="stamp"></div>
+          </div>
+        </div>
+        <div class="qz-sub">
+          <button type="button" class="link-btn" id="undo" ${hist.length ? '' : 'disabled'}>↩ ひとつ戻る</button>
+          <button type="button" class="link-btn" id="neu">どちらとも言えない</button>
+        </div>
+        <div class="hint">タップ＝ややそっち ／「とても！」か大きくスワイプ＝強くそっち（← → キー、Shift で「とても」）</div>`;
+
+      if (mode === 'enter' && !RM) {
+        setTimeout(() => { const c = $('#cnt'); if (c) c.classList.add('bump'); }, 50);
+      }
+
+      function afterAnswer() {
+        LS.set(KEYS.run, { seed, hist });
+        const newly = [];
+        for (let d = 0; d < DIMS.length; d++) {
+          if (E.isDone(hist, QDATA.main, d) && !shown.has(d)) newly.push(d);
+        }
+        newly.forEach((d, idx) => setTimeout(() => spinSlot(d), idx * 300));
+        const n = hist.length;
+        if (!newly.length) {
+          if (n === 5) showToast(qzWrap, 'いい調子！');
+          else if (n === 15) showToast(qzWrap, '折り返しあたりです');
+        }
+        renderQ('enter');
+      }
+
+      bindCardInteraction({
+        card: $('#card'),
+        host: qzWrap,
+        undoBtn: $('#undo'),
+        neuBtn: $('#neu'),
+        onChoose(k, strong) {
+          hist.push({ id: q.id, v: E.answerValue(q, k, strong) });
+          afterAnswer();
+        },
+        onNeutral() {
+          hist.push({ id: q.id, v: 0 });
+          afterAnswer();
+        },
+        onUndo() {
+          if (!hist.length) return;
+          hist.pop();
+          LS.set(KEYS.run, { seed, hist });
+          shown = new Set([...shown].filter(d => E.isDone(hist, QDATA.main, d)));
+          drawSlots();
+          renderQ('back');
+        }
+      });
+    }
+
+    drawSlots();
+    renderQ('enter');
+  }
+
+  /* ---------- 見極め画面 ---------- */
+  function vConfirm(state) {
+    setQuizMode(false);
+    clearKeyHandler();
+    let idx = 0;
+    const dims = state.dims;
+    const picks = Object.assign({}, state.picks || {});
+    let workingP = state.rawP.slice();
+
+    function drawStep() {
+      if (idx >= dims.length) {
+        const finalP = E.applyConfirm(workingP, picks);
+        const saved = saveLastResult(finalP, picks, state.qCount);
+        if (state.fromQuiz) {
+          pendingReveal = { p: saved.p, qCount: state.qCount };
+        }
+        const target = '#' + E.hashOf(saved.p);
+        if (location.hash === target) route();
+        else location.hash = target;
+        return;
+      }
+
+      const d = dims[idx];
+      const dim = DIMS[d];
+      const baseType = E.typeOf(workingP);
+      const pair = E.pairForDim(baseType, d);
+      const t0 = TYPES[pair[0]];
+      const t1 = TYPES[pair[1]];
+
+      app.innerHTML = `<section class="band"><div class="narrow">
+        <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
+        <h2>「${esc(dim.n)}」が半々に近いようです</h2>
+        <p>迷う指標は、近い2タイプの説明を読み比べてしっくりくるほうを選べます。ここでの選択は結果に反映されます。</p>
+        <div class="confirm-grid">
+          <div class="confirm-card">
+            <span class="tag">${esc(dim.p[0])}：${esc(dim.pn[0])}寄り</span>
+            <h3>${pair[0]}（${esc(t0.name)}）</h3>
+            <p class="one">${esc(t0.one)}</p>
+            <ul>${t0.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+            <button type="button" class="pick-btn" data-side="0">こっちが近い（${esc(dim.pn[0])}）</button>
+          </div>
+          <div class="confirm-card">
+            <span class="tag">${esc(dim.p[1])}：${esc(dim.pn[1])}寄り</span>
+            <h3>${pair[1]}（${esc(t1.name)}）</h3>
+            <p class="one">${esc(t1.one)}</p>
+            <ul>${t1.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+            <button type="button" class="pick-btn" data-side="1">こっちが近い（${esc(dim.pn[1])}）</button>
+          </div>
+        </div>
+        <div class="row" style="justify-content:center;margin-top:18px">
+          <button type="button" class="ghost" id="skipConfirm">決められない（そのまま進む）</button>
+        </div>
+      </div></section>`;
+
+      app.querySelectorAll('.pick-btn').forEach(btn => {
+        btn.onclick = () => {
+          const side = Number(btn.dataset.side);
+          picks[d] = side;
+          workingP = E.applyConfirm(workingP, { [d]: side });
+          idx++;
+          scrollTo(0, 0);
+          drawStep();
+        };
+      });
+      $('#skipConfirm').onclick = () => {
+        idx++;
+        scrollTo(0, 0);
+        drawStep();
+      };
+    }
+
+    drawStep();
+  }
+
+  /* ---------- 診断カード Canvas 描画 ---------- */
+  function roundRectPath(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  function wrapTextLines(ctx, text, maxW, maxLines) {
+    const chars = Array.from(String(text || ''));
+    const lines = [];
+    let cur = '';
+    for (let i = 0; i < chars.length; i++) {
+      const test = cur + chars[i];
+      if (ctx.measureText(test).width > maxW && cur) {
+        lines.push(cur);
+        cur = chars[i];
+        if (maxLines && lines.length >= maxLines) break;
+      } else {
+        cur = test;
+      }
+    }
+    if (cur && (!maxLines || lines.length < maxLines)) lines.push(cur);
+    if (maxLines && lines.length === maxLines && chars.join('') !== lines.join('')) {
+      lines[maxLines - 1] = lines[maxLines - 1].slice(0, -1) + '…';
+    }
+    return lines;
+  }
+
+  function loadOptionalImage(src) {
+    return new Promise(resolve => {
+      const img = new Image();
+      img.onload = () => resolve(img);
+      img.onerror = () => resolve(null);
+      img.src = src;
+    });
+  }
+
+  function paintDiagnosisCard(canvas, opts) {
+    const W = 1080, H = 1350;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const p = opts.p;
+    const type = E.typeOf(p);
+    const at = E.atOf(p);
+    const fullCode = type + (at ? '-' + at : '');
+    const td = TYPES[type];
+    const g = GROUPS[E.groupOf(type)];
+    const rarity = E.cardRarity(p);
+    const cardNo = E.cardNumber(p);
+    const facetAns = LS.get(KEYS.facets, {});
+    const facetRes = Object.keys(facetAns).length ? E.scoreFacets(facetAns, QDATA.facets, QDATA.facetQ, p) : [];
+    const pLine = E.personalLine(p, facetRes);
+
+    // 1. 外枠グラデーション
+    const bgGrad = ctx.createLinearGradient(0, 0, W, H);
+    const stops = rarity.border;
+    for (let i = 0; i < stops.length; i++) {
+      bgGrad.addColorStop(i / Math.max(1, stops.length - 1), stops[i]);
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, W, H);
+
+    // 2. 内側カード面
+    const pad = 28;
+    ctx.fillStyle = '#fcfbf8';
+    roundRectPath(ctx, pad, pad, W - pad * 2, H - pad * 2, 38);
+    ctx.fill();
+
+    // 細い飾り枠
+    ctx.strokeStyle = 'rgba(27,29,36,0.12)';
+    ctx.lineWidth = 3;
+    roundRectPath(ctx, pad + 18, pad + 18, W - (pad + 18) * 2, H - (pad + 18) * 2, 26);
+    ctx.stroke();
+
+    // 3. ヘッダー帯（グループ・レア度・カード番号）
+    ctx.fillStyle = g.c;
+    ctx.font = '700 28px "Zen Kaku Gothic New", sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(g.n, 74, 96);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#5b5f6b';
+    ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
+    ctx.fillText(`${rarity.label}  |  ${cardNo}`, W - 74, 96);
+
+    // 4. 正方形イラスト枠（幅の約2/3 = 520px）
+    const boxSize = 480;
+    const boxX = (W - boxSize) / 2;
+    const boxY = 126;
+
+    ctx.save();
+    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 36);
+    ctx.clip();
+    const illuGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxSize, boxY + boxSize);
+    illuGrad.addColorStop(0, g.c);
+    illuGrad.addColorStop(1, '#1b1d24');
+    ctx.fillStyle = illuGrad;
+    ctx.fillRect(boxX, boxY, boxSize, boxSize);
+
+    if (opts.img) {
+      const iw = opts.img.naturalWidth || boxSize;
+      const ih = opts.img.naturalHeight || boxSize;
+      const side = Math.min(iw, ih);
+      const sx = (iw - side) / 2;
+      const sy = (ih - side) / 2;
+      ctx.drawImage(opts.img, sx, sy, side, side, boxX, boxY, boxSize, boxSize);
+    } else {
+      // 淡い装飾円＋絵文字
+      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      ctx.beginPath();
+      ctx.arc(W / 2, boxY + boxSize / 2, 168, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(E.TYPE_EMOJI[type] || '✨', W / 2, boxY + boxSize / 2 + 10);
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.restore();
+
+    ctx.strokeStyle = g.c;
+    ctx.lineWidth = 6;
+    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 36);
+    ctx.stroke();
+
+    // 5. タイプコード・呼び名・ひとこと
+    ctx.textAlign = 'center';
+    ctx.fillStyle = g.c;
+    ctx.font = '700 72px "Zen Maru Gothic", sans-serif';
+    ctx.fillText(fullCode, W / 2, 686);
+
+    ctx.fillStyle = '#1b1d24';
+    ctx.font = '700 44px "Zen Maru Gothic", sans-serif';
+    ctx.fillText(td.name, W / 2, 744);
+
+    ctx.fillStyle = '#4a4e5a';
+    ctx.font = '400 28px "Zen Kaku Gothic New", sans-serif';
+    const oneLines = wrapTextLines(ctx, td.one, 900, 2);
+    oneLines.forEach((ln, i) => {
+      ctx.fillText(ln, W / 2, 792 + i * 36);
+    });
+
+    // 6. キーワード3つ
+    const keysY = oneLines.length > 1 ? 848 : 832;
+    const kwGap = 18;
+    ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
+    const kwWidths = td.keys.map(k => ctx.measureText(k).width + 44);
+    const totalKwW = kwWidths.reduce((a, b) => a + b, 0) + kwGap * (td.keys.length - 1);
+    let kx = (W - totalKwW) / 2;
+    td.keys.forEach((k, idx) => {
+      const kw = kwWidths[idx];
+      ctx.fillStyle = 'rgba(27,29,36,0.06)';
+      roundRectPath(ctx, kx, keysY, kw, 48, 24);
+      ctx.fill();
+      ctx.strokeStyle = g.c;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = '#1b1d24';
+      ctx.textAlign = 'center';
+      ctx.fillText(k, kx + kw / 2, keysY + 33);
+      kx += kw + kwGap;
+    });
+
+    // 7. 5指標の割合バー
+    let by = keysY + 84;
+    const barX = 240;
+    const barW = 540;
+    for (let d = 0; d < p.length; d++) {
+      const dim = DIMS[d];
+      const val = p[d];
+      const side = val >= 50 ? 0 : 1;
+      const pctSide = Math.round(side === 0 ? val : 100 - val);
+
+      ctx.textAlign = 'right';
+      ctx.fillStyle = '#1b1d24';
+      ctx.font = '700 23px "Zen Kaku Gothic New", sans-serif';
+      ctx.fillText(`${dim.p[side]} ${dim.pn[side]}`, barX - 18, by + 16);
+
+      ctx.fillStyle = '#e5e7ec';
+      roundRectPath(ctx, barX, by, barW, 18, 9);
+      ctx.fill();
+
+      ctx.fillStyle = dim.c;
+      const fillW = Math.max(18, (barW * pctSide) / 100);
+      roundRectPath(ctx, side === 0 ? barX : barX + barW - fillW, by, fillW, 18, 9);
+      ctx.fill();
+
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1b1d24';
+      ctx.fillText(`${pctSide}%`, barX + barW + 16, by + 16);
+      by += 40;
+    }
+
+    // 8. あなたらしさ 1行
+    const plBoxY = 1112;
+    ctx.fillStyle = '#f2f3f7';
+    roundRectPath(ctx, 74, plBoxY, W - 148, 98, 18);
+    ctx.fill();
+    ctx.fillStyle = g.c;
+    ctx.textAlign = 'left';
+    ctx.font = '700 22px "Zen Kaku Gothic New", sans-serif';
+    ctx.fillText('あなたらしさ', 98, plBoxY + 34);
+    ctx.fillStyle = '#1b1d24';
+    ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
+    const plLines = wrapTextLines(ctx, pLine, W - 196, 2);
+    plLines.forEach((ln, i) => {
+      ctx.fillText(ln, 98, plBoxY + 70 + i * 30);
+    });
+
+    // 9. 名前・診断日
+    const footY = 1272;
+    ctx.fillStyle = '#5b5f6b';
+    ctx.font = '700 24px "Zen Kaku Gothic New", sans-serif';
+    ctx.textAlign = 'left';
+    const nameStr = (opts.name || '').trim();
+    ctx.fillText(nameStr ? `${nameStr} さん` : '16タイプ性格診断 第2版', 74, footY);
+
+    ctx.textAlign = 'right';
+    ctx.fillText(opts.date || todayStr(), W - 74, footY);
+  }
+
+  function exportCardPngBlob(canvas, opts) {
+    return new Promise((resolve, reject) => {
+      const tryExport = (c) => {
+        try {
+          if (c.toBlob) {
+            c.toBlob(blob => {
+              if (blob) resolve(blob);
+              else reject(new Error('toBlob returned null'));
+            }, 'image/png');
+          } else {
+            const url = c.toDataURL('image/png');
+            const bin = atob(url.split(',')[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: 'image/png' }));
+          }
+        } catch (err) {
+          reject(err);
+        }
+      };
+
+      tryExport(canvas);
+    }).catch(() => {
+      // file:// 等で外部画像により canvas が汚染された場合は、イラスト無しで再描画して書き出す
+      const fallback = document.createElement('canvas');
+      paintDiagnosisCard(fallback, Object.assign({}, opts, { img: null }));
+      return new Promise((resolve, reject) => {
+        try {
+          if (fallback.toBlob) {
+            fallback.toBlob(b => b ? resolve(b) : reject(new Error('fallback failed')), 'image/png');
+          } else {
+            const url = fallback.toDataURL('image/png');
+            const bin = atob(url.split(',')[1]);
+            const arr = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+            resolve(new Blob([arr], { type: 'image/png' }));
+          }
+        } catch (err) {
+          reject(err);
+        }
+      });
+    });
+  }
+
+  /* ---------- 14項目の描画（結果画面・タイプ詳細共通） ---------- */
+  function render14Items(type, opt) {
+    const t = TYPES[type];
+    const at = opt && opt.at ? opt.at : '';
+    const nearDims = (opt && opt.nearDims) || [];
+    const openSet = opt && opt.defaultOpen ? new Set(opt.defaultOpen) : new Set([1, 2, 3, 7]);
+    const atObj = at && AT_TEXT[at] ? AT_TEXT[at] : null;
+
+    const neighborNotes = nearDims.map(d => {
+      const alt = E.flipType(type, d);
+      const altT = TYPES[alt];
+      return `<div class="neighbor"><b>隣のタイプ（<a href="#t-${alt.toLowerCase()}">${alt}・${esc(altT.name)}</a>）の場合：</b>${esc(altT.one)}</div>`;
+    }).join('');
+
+    const items = [
+      {
+        n: 1,
+        title: '1. ひとことで言うと・概要',
+        html: `<p><b>${esc(t.one)}</b></p><p>${esc(t.overview)}</p>
+          <p class="small muted" style="margin-bottom:4px">よくある場面</p>
+          <ul>${t.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>${neighborNotes}`
+      },
+      {
+        n: 2,
+        title: '2. 強み／つまずきやすい点',
+        html: `<p><b>強み</b></p><p>${esc(t.strengths.body)}</p>
+          <ul>${t.strengths.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          <p><b>つまずきやすい点</b></p><p>${esc(t.weaknesses.body)}</p>
+          <ul>${t.weaknesses.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          ${atObj ? `<div class="at-note">${esc(atObj.strengths)}</div>` : ''}`
+      },
+      {
+        n: 3,
+        title: '3. 仕事のスタイル・向く環境・向く仕事',
+        html: `<p>${esc(t.work.body)}</p>
+          <p class="small muted" style="margin-bottom:4px">力を発揮しやすい環境</p>
+          <ul>${t.work.env.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          <p class="small muted" style="margin-bottom:4px">向く仕事の例</p>
+          <div class="jobs-tags">${t.work.jobs.map(j => `<span>${esc(j)}</span>`).join('')}</div>`
+      },
+      {
+        n: 4,
+        title: '4. 上司として／部下として／チームでの役割',
+        html: `<p><b>上司として：</b>${esc(t.roles.boss)}</p>
+          <p><b>部下として：</b>${esc(t.roles.member)}</p>
+          <p><b>チームでの役割：</b>${esc(t.roles.team)}</p>`
+      },
+      {
+        n: 5,
+        title: '5. 話し方・伝わりやすい伝え方',
+        html: `<p>${esc(t.talk.body)}</p>
+          <p class="small muted" style="margin-bottom:4px">伝わりやすい工夫</p>
+          <ul>${t.talk.tips.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`
+      },
+      {
+        n: 6,
+        title: '6. 決め方の癖・見落としやすい点',
+        html: `<p>${esc(t.decide.body)}</p>
+          <p class="small muted" style="margin-bottom:4px">見落としやすい点</p>
+          <ul>${t.decide.blind.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`
+      },
+      {
+        n: 7,
+        title: '7. ストレスのサイン・回復のしかた',
+        html: `<p class="small muted" style="margin-bottom:4px">疲れがたまったサイン</p>
+          <ul>${t.stress.signs.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          <p><b>回復のしかた：</b>${esc(t.stress.recover)}</p>
+          ${atObj ? `<div class="at-note">${esc(atObj.stress)}</div>` : ''}`
+      },
+      {
+        n: 8,
+        title: '8. 対立したときの出方・おさめ方',
+        html: `<p>${esc(t.conflict.body)}</p>
+          <p class="small muted" style="margin-bottom:4px">おさめ方のヒント</p>
+          <ul>${t.conflict.calm.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`
+      },
+      { n: 9, title: '9. 恋愛・パートナーとして', html: `<p>${esc(t.love)}</p>` },
+      { n: 10, title: '10. 友人として', html: `<p>${esc(t.friend)}</p>` },
+      { n: 11, title: '11. 親として', html: `<p>${esc(t.parent)}</p>` },
+      {
+        n: 12,
+        title: '12. 伸ばすヒント（具体的な行動3つ）',
+        html: `<ul>${t.grow.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          ${atObj ? `<div class="at-note">${esc(atObj.grow)}</div>` : ''}`
+      },
+      {
+        n: 13,
+        title: '13. 心理機能の並び（主・補助・第3・劣等）',
+        html: `<div class="fn4">${t.funcs.order.map((fn, i) => `<div>
+            <span class="small muted">${FN_ROLES[i][0]}（${FN_ROLES[i][1]}）</span>
+            <b>${FN_DESC[fn][0]}（${fn}）</b>
+            <span class="small">${FN_DESC[fn][1]}</span>
+          </div>`).join('')}</div>
+          <p>${esc(t.funcs.body)}</p>`
+      },
+      {
+        n: 14,
+        title: '14. 相性の目安（合わせ方のコツ）',
+        html: `<p>${esc(t.match.body)}</p>
+          <div class="tips4">${['NT', 'NF', 'SJ', 'SP'].map(g => `<div>
+            <b>${GROUPS[g].n}（${g}）と</b><br>${esc(t.match.tips[g])}
+          </div>`).join('')}</div>`
+      }
+    ];
+
+    return `<div class="acc-list">${items.map(it =>
+      `<details class="item"${openSet.has(it.n) ? ' open' : ''}><summary>${it.title}</summary><div class="body">${it.html}</div></details>`
+    ).join('')}</div>`;
+  }
+
+  /* ---------- 結果画面 ---------- */
+  function vResult(parsed) {
+    clearKeyHandler();
+    const p = parsed.p.slice();
+    const type = E.typeOf(p);
+    const at = E.atOf(p);
+    const fullCode = type + (at ? '-' + at : '');
+    const td = TYPES[type];
+    const last = LS.get(KEYS.last, null);
+    const sameLast = last && Array.isArray(last.p) && E.hashOf(last.p) === E.hashOf(p);
+    const picks = sameLast && last.picks ? last.picks : {};
+    const dateStr = (sameLast && last.date) ? last.date : todayStr();
+    const nearDims = E.borderlineDims(p);
+    const savedName = LS.get(KEYS.name, '');
+
+    const rev = pendingReveal && E.hashOf(pendingReveal.p) === E.hashOf(p) ? pendingReveal : null;
+    pendingReveal = null;
+    setQuizMode(!!rev);
+
+    const codeStr = E.formatCode(p);
+    const urlStr = location.href.split('#')[0] + '#' + E.hashOf(p);
+    const facetAns = LS.get(KEYS.facets, {});
+    const facetRes = Object.keys(facetAns).length ? E.scoreFacets(facetAns, QDATA.facets, QDATA.facetQ, p) : [];
+    const doneFacetDims = [0, 1, 2, 3].filter(d => facetRes.some(f => f.d === d && f.done)).length;
+    const gapItems = facetRes.filter(f => f.done && f.gap);
+
+    function barsHTML() {
+      return p.map((v, d) => {
+        const dim = DIMS[d];
+        const side = v >= 50 ? 0 : 1;
+        const pctSide = Math.round(side === 0 ? v : 100 - v);
+        const cert = E.certainty(v);
+        const picked = picks && (picks[d] === 0 || picks[d] === 1);
+        return `<div class="rbar-row">
+          <div class="lab">
+            <span><b>${dim.p[side]} ${dim.pn[side]} ${pctSide}%</b> <span class="small muted">（${dim.n}）</span></span>
+            <span>
+              <span class="badge">${cert}</span>
+              ${picked ? '<span class="badge picked">自分で選んだ</span>' : ''}
+            </span>
+          </div>
+          <div class="rbar-track"><div class="rbar-fill" style="background:${dim.c};${side ? 'right' : 'left'}:0;width:${pctSide}%"></div></div>
+        </div>`;
+      }).join('');
+    }
+
+    function resultBodyHTML(withFlip) {
+      return `<div class="card-stage">
+          <div class="card-flip ${withFlip ? 'hidden-start' : ''}" id="cardFlip">
+            <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" aria-label="${fullCode} ${esc(td.name)} の診断カード"></canvas>
+          </div>
+        </div>
+        <div class="card-actions">
+          <div class="card-btns">
+            <a class="btn" id="saveCardBtn" download="type16-${type.toLowerCase()}.png" href="#save">画像を保存（PNG）</a>
+            <button type="button" class="ghost" id="shareCardBtn" style="display:none">共有する</button>
+          </div>
+          <label class="small muted">カードに入れる名前（任意・端末の中だけに保存）
+            <input type="text" id="cardNameInput" value="${esc(savedName)}" maxlength="20" placeholder="例：たろう">
+          </label>
+        </div>
+
+        <div class="res-bars">
+          ${barsHTML()}
+          <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
+        </div>
+
+        ${gapItems.length ? `<div class="narrow" style="margin-top:20px"><div class="note">
+          <b>「もっと詳しく」で見つかったあなたの個性：</b>
+          ${gapItems.map(g => `<div style="margin-top:6px"><span class="badge gap">型どおりでない</span> <b>${esc(g.name)}</b>：${esc(FACETS[g.id][g.gap])}</div>`).join('')}
+        </div></div>` : ''}
+
+        ${doneFacetDims ? `<details class="deep-wrap" style="margin-top:18px">
+          <summary>もっと詳しくの結果（${doneFacetDims}/4指標済み）</summary>
+          <div class="facet-list" style="margin-top:8px">${facetRes.filter(r => r.done).map(r => {
+            const fc = FACETS[r.id];
+            const desc = r.side === 'p0' ? fc.p0 : r.side === 'p1' ? fc.p1 : fc.mid;
+            const sideLabel = r.side === 'p0' ? r.p[0] : r.side === 'p1' ? r.p[1] : 'どちらも（中間）';
+            return `<div class="facet-card ${r.gap ? 'gap' : ''}">
+              <div class="row" style="justify-content:space-between">
+                <b>${esc(r.name)}</b>
+                <span><span class="badge">${esc(sideLabel)}</span>${r.gap ? ' <span class="badge gap">ここが型どおりでない</span>' : ''}</span>
+              </div>
+              <p class="small" style="margin:6px 0 0">${esc(desc)}</p>
+              ${r.gap ? `<div class="note" style="margin:8px 0 0;border-color:var(--nf)">${esc(fc[r.gap])}</div>` : ''}
+            </div>`;
+          }).join('')}</div>
+          <div class="row" style="margin-top:12px"><a class="btn sm ghost" href="#facets">もっと詳しくの画面を開く</a></div>
+        </details>` : ''}
+
+        <details class="deep-wrap" id="deepWrap">
+          <summary>詳しく見る（14項目の解説）</summary>
+          ${render14Items(type, { at, nearDims, defaultOpen: [1, 2, 3, 7] })}
+        </details>
+
+        <div class="share-box">
+          <h3 style="margin-bottom:6px">結果コード・見直し・次のステップ</h3>
+          <p class="small muted">このコードを送ると「ふたりで比べる」で比較できます。</p>
+          <div class="share-code">
+            <code id="rcText">${esc(codeStr)}</code>
+            <button type="button" class="sm" id="copyCodeBtn">コードをコピー</button>
+            <button type="button" class="sm ghost" id="copyUrlBtn">結果URLをコピー</button>
+            <span id="copyMsg" class="small muted" aria-live="polite"></span>
+          </div>
+
+          <div class="row" style="margin-top:16px">
+            <button type="button" class="ghost sm" id="rechooseToggle">しっくりこない？（指標を選び直す）</button>
+            <a class="btn" href="#facets">もっと詳しく${doneFacetDims ? `（${doneFacetDims}/4指標済み）` : '（20特徴）'}</a>
+            <a class="btn ghost" href="#compare">ふたりで比べる</a>
+            <button type="button" class="ghost" id="againBtn">もう一度診断する</button>
+          </div>
+
+          <div class="rechoose-panel" id="rechoosePanel">
+            <p class="small" style="margin-bottom:8px">違和感がある指標を選ぶと、見極め画面で2タイプを比べて選び直せます。</p>
+            <div class="row">${[0, 1, 2, 3].map(d => `<button type="button" class="sm ghost rechoose-dim" data-d="${d}">${DIMS[d].n}</button>`).join('')}</div>
+          </div>
+        </div>`;
+    }
+
+    function wireResultEvents() {
+      const canvas = $('#cardCanvas');
+      let loadedImg = null;
+      const imgPath = `img/types/${type.toLowerCase()}.webp`;
+
+      function redrawCard() {
+        const nameVal = $('#cardNameInput') ? $('#cardNameInput').value : savedName;
+        paintDiagnosisCard(canvas, { p, img: loadedImg, name: nameVal, date: dateStr });
+      }
+
+      redrawCard();
+      loadOptionalImage(imgPath).then(img => {
+        if (img && document.body.contains(canvas)) {
+          loadedImg = img;
+          redrawCard();
+        }
+      });
+
+      const nameInput = $('#cardNameInput');
+      if (nameInput) {
+        nameInput.oninput = () => {
+          LS.set(KEYS.name, nameInput.value);
+          redrawCard();
+        };
+      }
+
+      const saveBtn = $('#saveCardBtn');
+      if (saveBtn) {
+        saveBtn.onclick = async e => {
+          e.preventDefault();
+          const nameVal = nameInput ? nameInput.value : '';
+          const opts = { p, img: loadedImg, name: nameVal, date: dateStr };
+          try {
+            const blob = await exportCardPngBlob(canvas, opts);
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `type16-${type.toLowerCase()}.png`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 4000);
+          } catch (e) {}
+          return false;
+        };
+      }
+
+      const shareBtn = $('#shareCardBtn');
+      if (shareBtn && typeof File !== 'undefined' && navigator.canShare) {
+        try {
+          const probe = new File([new Uint8Array(1)], 'card.png', { type: 'image/png' });
+          if (navigator.canShare({ files: [probe] })) {
+            shareBtn.style.display = 'inline-flex';
+            shareBtn.onclick = async () => {
+              const nameVal = nameInput ? nameInput.value : '';
+              try {
+                const blob = await exportCardPngBlob(canvas, { p, img: loadedImg, name: nameVal, date: dateStr });
+                const file = new File([blob], `type16-${type.toLowerCase()}.png`, { type: 'image/png' });
+                if (navigator.canShare({ files: [file] })) {
+                  await navigator.share({ files: [file], title: `16タイプ性格診断：${fullCode}（${td.name}）` });
+                }
+              } catch (e) {}
+            };
+          }
+        } catch (e) {}
+      }
+
+      async function copyText(str, okLabel) {
+        const msg = $('#copyMsg');
+        try {
+          await navigator.clipboard.writeText(str);
+          if (msg) msg.textContent = okLabel;
+        } catch (e) {
+          const range = document.createRange();
+          range.selectNodeContents($('#rcText'));
+          const sel = getSelection();
+          sel.removeAllRanges();
+          sel.addRange(range);
+          if (msg) msg.textContent = '選択しました（Ctrl+C でコピーできます）';
+        }
+      }
+      $('#copyCodeBtn').onclick = () => copyText(codeStr, 'コードをコピーしました');
+      $('#copyUrlBtn').onclick = () => copyText(urlStr, '結果URLをコピーしました');
+
+      $('#rechooseToggle').onclick = () => {
+        $('#rechoosePanel').classList.toggle('open');
+      };
+      app.querySelectorAll('.rechoose-dim').forEach(btn => {
+        btn.onclick = () => {
+          const d = Number(btn.dataset.d);
+          vConfirm({
+            rawP: p,
+            dims: [d],
+            picks,
+            qCount: sameLast ? last.qCount : null,
+            fromQuiz: false
+          });
+        };
+      });
+
+      $('#againBtn').onclick = () => {
+        LS.del(KEYS.run);
+        location.hash = 'quiz';
+        if (location.hash === '#quiz') route();
+      };
+    }
+
+    if (rev) {
+      document.documentElement.style.setProperty('--c', '#ff4fa0');
+      const letters = [p[0], p[1], p[2], p[3]].map((v, d) => E.letter(d, v));
+      app.innerHTML = `<section class="band"><div class="wrap">
+        <div class="reveal" id="revealBox">
+          <div class="drum" id="drum">🥁 判定中…</div>
+          <div class="letters">
+            ${letters.map((l, i) => `<div class="letter" style="--lc:${DIMS[i].c}">${l}</div>`).join('')}
+            <div class="letter small" style="--lc:${DIMS[4].c}">-${at}</div>
+          </div>
+          <div class="tagline" id="revTag">あなたは <span style="color:${GROUPS[E.groupOf(type)].c}">${fullCode}（${esc(td.name)}）</span>（${rev.qCount}問で判定）</div>
+        </div>
+        <div id="resultMount"></div>
+      </div></section>`;
+
+      const els = [...app.querySelectorAll('.letter')];
+      const t0 = RM ? 0 : 950;
+      const gap = RM ? 0 : 340;
+      els.forEach((el, i) => {
+        setTimeout(() => {
+          el.classList.add('go');
+          if (!RM) {
+            setTimeout(() => {
+              const [x, y] = centerOf(el);
+              burst(x, y, 24, 120, [DIMS[i].c, '#fff']);
+            }, 220);
+          }
+        }, t0 + i * gap);
+      });
+
+      setTimeout(() => {
+        const drum = $('#drum');
+        if (drum) { drum.textContent = '🎉 あなたの診断カードができました！'; drum.style.animation = 'none'; }
+        const tag = $('#revTag');
+        if (tag) tag.classList.add('go');
+        confetti(120);
+        shake(document.body, 5);
+        $('#resultMount').innerHTML = resultBodyHTML(true);
+        wireResultEvents();
+        setTimeout(() => {
+          const cf = $('#cardFlip');
+          if (cf) {
+            cf.classList.remove('hidden-start');
+            cf.classList.add('flipping');
+          }
+          setTimeout(() => setQuizMode(false), 900);
+        }, RM ? 40 : 250);
+      }, t0 + els.length * gap + 220);
+    } else {
+      app.innerHTML = `<section class="band"><div class="wrap">${resultBodyHTML(false)}</div></section>`;
+      wireResultEvents();
+    }
+  }
+
+  /* ---------- もっと詳しく（20特徴） ---------- */
+  function vFacets(initDim) {
+    clearKeyHandler();
+    let curDim = initDim != null ? initDim : 0;
+    const last = LS.get(KEYS.last, null);
+    const overallP = last && Array.isArray(last.p) ? last.p : null;
+    const overallType = overallP ? E.typeOf(overallP) : '';
+
+    function renderDimView() {
+      const answers = LS.get(KEYS.facets, {});
+      const dim = DIMS[curDim];
+      const dimFacets = QDATA.facets.filter(f => f.d === curDim);
+      const dimQs = QDATA.facetQ.filter(q => dimFacets.some(f => f.id === q.f));
+      const allRes = E.scoreFacets(answers, QDATA.facets, QDATA.facetQ, overallP);
+      const dimRes = allRes.filter(r => r.d === curDim);
+      const nextUnansweredIdx = dimQs.findIndex(q => answers[q.id] == null);
+      const isComplete = nextUnansweredIdx === -1;
+
+      setQuizMode(!isComplete);
+      if (!isComplete) document.documentElement.style.setProperty('--c', dim.c);
+
+      const tabsHTML = `<div class="tabs">${[0, 1, 2, 3].map(d => {
+        const done = allRes.filter(r => r.d === d).every(r => r.done);
+        return `<button type="button" class="tab-btn ${d === curDim ? 'on' : ''}" style="--tc:${DIMS[d].c}" data-d="${d}">
+          ${DIMS[d].n}${done ? ' ✓' : ''}
+        </button>`;
+      }).join('')}</div>`;
+
+      if (isComplete) {
+        clearKeyHandler();
+        app.innerHTML = `<section class="band"><div class="narrow">
+          <div class="row" style="justify-content:space-between">
+            <h2 style="margin:0">もっと詳しく：20の細かい特徴</h2>
+            ${overallP ? `<a class="btn sm ghost" href="#${E.hashOf(overallP)}">診断結果に戻る</a>` : ''}
+          </div>
+          <p class="small muted">4つの指標をそれぞれ5つの細かい特徴に分けて調べます（各10問・どれからでもOK）。${overallType ? `現在の結果 <b>${overallType}</b> と逆の傾向が出た特徴を目立たせます。` : ''}</p>
+          ${tabsHTML}
+          <h3>${esc(dim.n)} の5つの特徴</h3>
+          <div class="facet-list">${dimRes.map(r => {
+            const fc = FACETS[r.id];
+            const desc = r.side === 'p0' ? fc.p0 : r.side === 'p1' ? fc.p1 : fc.mid;
+            const sideLabel = r.side === 'p0' ? r.p[0] : r.side === 'p1' ? r.p[1] : 'どちらも（中間）';
+            const fillSide = r.pct >= 50 ? 0 : 1;
+            const wPct = Math.round(fillSide === 0 ? r.pct : 100 - r.pct);
+            return `<div class="facet-card ${r.gap ? 'gap' : ''}">
+              <div class="row" style="justify-content:space-between">
+                <b>${esc(r.name)} <span class="small muted">（${esc(r.note)}）</span></b>
+                <span>
+                  <span class="badge">${esc(sideLabel)}</span>
+                  ${r.gap ? '<span class="badge gap">ここが型どおりでない</span>' : ''}
+                </span>
+              </div>
+              <div class="rbar-track" style="margin:8px 0"><div class="rbar-fill" style="background:${dim.c};${fillSide ? 'right' : 'left'}:0;width:${wPct}%"></div></div>
+              <div class="row small muted" style="justify-content:space-between;margin-bottom:6px">
+                <span>${esc(r.p[0])}</span><span>${esc(r.p[1])}</span>
+              </div>
+              <p style="margin:0;font-size:15px">${esc(desc)}</p>
+              ${r.gap ? `<div class="note" style="margin:10px 0 0;border-color:var(--nf)">${esc(fc[r.gap])}</div>` : ''}
+            </div>`;
+          }).join('')}</div>
+          <div class="row" style="margin-top:18px">
+            <button type="button" class="ghost" id="redoFacetDim">この指標の10問をやり直す</button>
+            ${overallP ? `<a class="btn" href="#${E.hashOf(overallP)}">診断カードに反映して戻る</a>` : ''}
+          </div>
+        </div></section>`;
+
+        $('#redoFacetDim').onclick = () => {
+          const cur = LS.get(KEYS.facets, {});
+          dimQs.forEach(q => delete cur[q.id]);
+          LS.set(KEYS.facets, cur);
+          renderDimView();
+        };
+      } else {
+        const qIdx = nextUnansweredIdx;
+        const q = dimQs[qIdx];
+        const answeredInDim = dimQs.slice(0, qIdx).filter(x => answers[x.id] != null);
+
+        app.innerHTML = `<div class="qz-wrap" id="fqWrap">
+          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+            <h2 style="margin:0;font-size:20px">もっと詳しく</h2>
+            ${overallP ? `<a class="btn sm ghost" href="#${E.hashOf(overallP)}">結果に戻る</a>` : ''}
+          </div>
+          ${tabsHTML}
+          <div class="qz-top">
+            <span class="qz-count"><b>${qIdx + 1}</b> / ${dimQs.length} 問目</span>
+            <span class="qz-count">${esc(dim.n)}</span>
+          </div>
+          <div class="stage">
+            <div class="ghost g2"></div><div class="ghost g1"></div>
+            <div class="qcard ${RM ? '' : 'enter'}" id="fcard">
+              <div class="kind">${esc(dim.n)} ・ Q.${qIdx + 1}</div>
+              <div class="emoji">${esc(q.e)}</div>
+              <div class="scene">${esc(q.s)}</div>
+              <div class="opts">
+                <div class="opt" data-k="a" role="button" tabindex="0">
+                  <span class="k">← A</span>
+                  <span>${esc(q.a)}</span>
+                  <button type="button" class="pill" data-k="a">とても！</button>
+                </div>
+                <div class="opt" data-k="b" role="button" tabindex="0">
+                  <span class="k">B →</span>
+                  <span>${esc(q.b)}</span>
+                  <button type="button" class="pill" data-k="b">とても！</button>
+                </div>
+              </div>
+              <div class="stamp"></div>
+            </div>
+          </div>
+          <div class="qz-sub">
+            <button type="button" class="link-btn" id="fundo" ${answeredInDim.length ? '' : 'disabled'}>↩ ひとつ戻る</button>
+            <button type="button" class="link-btn" id="fneu">どちらとも言えない</button>
+          </div>
+          <div class="hint">タップ＝ややそっち ／「とても！」か大きくスワイプ＝強くそっち</div>
+        </div>`;
+
+        bindCardInteraction({
+          card: $('#fcard'),
+          host: $('#fqWrap'),
+          undoBtn: $('#fundo'),
+          neuBtn: $('#fneu'),
+          onChoose(k, strong) {
+            const cur = LS.get(KEYS.facets, {});
+            cur[q.id] = E.answerValue(q, k, strong);
+            LS.set(KEYS.facets, cur);
+            renderDimView();
+          },
+          onNeutral() {
+            const cur = LS.get(KEYS.facets, {});
+            cur[q.id] = 0;
+            LS.set(KEYS.facets, cur);
+            renderDimView();
+          },
+          onUndo() {
+            if (qIdx === 0) return;
+            const cur = LS.get(KEYS.facets, {});
+            delete cur[dimQs[qIdx - 1].id];
+            LS.set(KEYS.facets, cur);
+            renderDimView();
+          }
+        });
+      }
+
+      app.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.onclick = () => {
+          curDim = Number(btn.dataset.d);
+          renderDimView();
+        };
+      });
+    }
+
+    renderDimView();
+  }
+
+  /* ---------- タイプ一覧・詳細 ---------- */
+  function vTypes() {
+    setQuizMode(false);
+    clearKeyHandler();
+    app.innerHTML = `<section class="band"><div class="wrap">
+      <h2>16タイプすべて</h2>
+      <p>どのタイプの解説も無料で読めます。気になるタイプを選んでください。</p>
+      ${mosaicHTML()}
+      <h2 style="margin-top:40px">4つの指標（＋参考の1つ）</h2>
+      <div class="axdesc">${DIMS.map(dim => `<div>
+        <h3>${esc(dim.t)}</h3>
+        <p><b>${dim.p[0]} ${esc(dim.pn[0])}</b> と <b>${dim.p[1]} ${esc(dim.pn[1])}</b></p>
+        <p class="small muted">${dim.d === 4 ? '気持ちの揺れやすさ・振り返りやすさの目安として添えている指標です。' : 'どちらが優れているというものではなく、自然な傾向の違いです。'}</p>
+      </div>`).join('')}</div>
+    </div></section>`;
+  }
+
+  function vType(code) {
+    setQuizMode(false);
+    clearKeyHandler();
+    const t = TYPES[code];
+    const g = GROUPS[E.groupOf(code)];
+    app.innerHTML = `<section class="band rhead g-${g.id}"><div class="wrap">
+      <div class="small" style="opacity:.9">${esc(g.n)}（${esc(g.d)}）</div>
+      <div class="code">${code}</div>
+      <div class="nick">${esc(t.name)}</div>
+      <p>${esc(t.one)}</p>
+    </div></section>
+    <section class="band"><div class="wrap">
+      ${render14Items(code, { defaultOpen: [1, 2, 3, 7] })}
+      <div class="row" style="margin-top:24px">
+        <a class="btn ghost" href="#types">一覧に戻る</a>
+        <a class="btn" href="#quiz">自分も診断する</a>
+      </div>
+    </div></section>`;
+  }
+
+  /* ---------- ふたりで比べる ---------- */
+  function vCompare() {
+    setQuizMode(false);
+    clearKeyHandler();
+    const lastV2 = LS.get(KEYS.last, null);
+    const lastV2Code = lastV2 && Array.isArray(lastV2.p) ? E.formatCode(lastV2.p) : '';
+    const lastV1 = LS.get('t16-last', null);
+    const saved = LS.get(KEYS.cmp, ['', '']);
+
+    app.innerHTML = `<section class="band"><div class="narrow">
+      <h2>ふたりで比べる</h2>
+      <p>二人の結果コード（例：<code>INTJ-A v2-62-30-71-55-48</code>）を入れてください。第1版の <code>r-</code> コードや、タイプ名4文字（例：<code>ISFJ</code>）だけでも比べられます。</p>
+      <div class="cmp">
+        <label>Aさん<input type="text" id="ca" value="${esc(saved[0] || lastV2Code)}" autocomplete="off" placeholder="例：INTJ-A v2-62-30-71-55-48"></label>
+        <label>Bさん<input type="text" id="cb" value="${esc(saved[1] || '')}" autocomplete="off" placeholder="例：ENFP-T v2-35-25-30-40-60"></label>
+        <button type="button" id="cmpGo">比べる</button>
+      </div>
+      ${lastV1 ? `<div class="row" style="margin-top:10px"><button type="button" class="sm ghost" id="useV1Btn">第1版の自分の結果（${esc(lastV1)}）をA欄に入れる</button></div>` : ''}
+      <div id="cmpOut" style="margin-top:24px"></div>
+    </div></section>`;
+
+    if (lastV1 && $('#useV1Btn')) {
+      $('#useV1Btn').onclick = () => { $('#ca').value = lastV1; run(); };
+    }
+
+    function run() {
+      const va = $('#ca').value;
+      const vb = $('#cb').value;
+      LS.set(KEYS.cmp, [va, vb]);
+      const a = E.parseCode(va);
+      const b = E.parseCode(vb);
+      const out = $('#cmpOut');
+      if (!a || !b) {
+        out.innerHTML = '<p class="note">二人ぶんのコードを入れてください。読み取れない場合は、タイプ名（4文字）だけでも大丈夫です。</p>';
+        return;
+      }
+      const n = Math.min(a.p.length, b.p.length);
+      const ca = E.typeOf(a.p);
+      const cb = E.typeOf(b.p);
+      let same = 0;
+      for (let i = 0; i < n; i++) {
+        if ((a.p[i] >= 50) === (b.p[i] >= 50)) same++;
+      }
+
+      out.innerHTML = `<p style="font-size:19px">
+        <b><span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}（${esc(TYPES[ca].name)}）</b> と
+        <b><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px">B</span>${cb}（${esc(TYPES[cb].name)}）</b>
+      </p>
+      <p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n - same}つが違う側です。${a.only || b.only ? '<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>' : ''}</p>
+      ${Array.from({ length: n }, (_, i) => {
+        const dim = DIMS[i];
+        const sa = a.p[i] >= 50;
+        const sb = b.p[i] >= 50;
+        return `<div class="cmprow">
+          <div class="row" style="justify-content:space-between"><b>${esc(dim.t)}</b><span class="small muted">${dim.p[0]} ${esc(dim.pn[0])} ← → ${esc(dim.pn[1])} ${dim.p[1]}</span></div>
+          <div class="cbar"><span class="dot dA" style="left:${100 - a.p[i]}%">A</span><span class="dot dB" style="left:${100 - b.p[i]}%">B</span></div>
+          <p class="small">${sa !== sb ? `${dim.pn[0]}と${dim.pn[1]}で違います。${CMP_TIP[i].d}` : `${sa ? dim.pn[0] : dim.pn[1]}で同じです。${sa ? CMP_TIP[i].a : CMP_TIP[i].b}`}</p>
+        </div>`;
+      }).join('')}
+      <div class="row" style="margin-top:20px">
+        <a class="btn ghost" href="#t-${ca.toLowerCase()}">${ca}の解説</a>
+        <a class="btn ghost" href="#t-${cb.toLowerCase()}">${cb}の解説</a>
+      </div>`;
+    }
+
+    $('#cmpGo').onclick = run;
+    ['#ca', '#cb'].forEach(sel => $(sel).addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
+    if ($('#ca').value && $('#cb').value) run();
+  }
+
+  /* ---------- この診断について ---------- */
+  function vAbout() {
+    setQuizMode(false);
+    clearKeyHandler();
+    const diffRows = [
+      ['作った人・権利', 'キャサリン・ブリッグズとイザベル・マイヤーズ（米国）が開発。現在は The Myers-Briggs Company が権利を持つ', 'NERIS Analytics（英国）', '個人の手作り。質問・タイプ名・解説文はすべて独自に作成'],
+      ['理論の土台', 'ユングのタイプ論（心理機能）', 'ビッグファイブ（性格研究の5因子モデル）をベースに独自再構成', '4つの指標の考え方に、参考として5つ目の指標（A/T）を足した構成'],
+      ['受け方・費用', '日本では認定者の講習やフィードバックとセットで受ける。質問は非公開で有料', 'Webで無料。詳しいレポートは有料', '完全無料・登録不要。回答はこの端末の外に送られない'],
+      ['質問の形式', '固定数の質問', '固定数の質問（5段階〜7段階）', '場面の二択×4段階の出し分け式（平均約30問）＋見極め画面＋もっと詳しく20特徴']
+    ];
+    const accRows = [
+      ['第1版（7段階×56問）', '56問', '88.5%', '約61%'],
+      ['旧案（二択の出し分け 3〜5問）', '約18問', '82.1%', '約45%'],
+      ['4段階の出し分け 3〜5問', '約19問', '83.8%', '約49%'],
+      ['第2版（4段階の出し分け 3〜10問）', '約30問', '88.1%', '約60%']
+    ];
+
+    app.innerHTML = `<section class="band"><div class="narrow">
+      <h2>第2版の仕組みと特徴</h2>
+      <p class="lead">この診断は、日常の「場面の二択」に4段階（とても／やや／どちらとも）で答えていく出し分け式です。はっきりしている指標は早めに切り上げ、迷っている指標に質問を集めることで、平均約30問・約4分で結果を出せます。</p>
+      <ul>
+        <li><b>出し分け式：</b>1周目は5つの指標から2問ずつ出題し、以後はまだ定まっていない指標から優先して出題します。</li>
+        <li><b>見極め画面：</b>割合が50%前後（半々）になった指標は、近い2タイプの説明を読み比べて自分の感覚で選べます。</li>
+        <li><b>もっと詳しく（20特徴）：</b>4指標をさらに5つずつ（計20特徴）に分けて調べ、型どおりでない個性を拾います。</li>
+      </ul>
+
+      <h2 style="margin-top:32px">精度についての考え方</h2>
+      <p>性格は「どちらか一方の型」ではなく連続したグラデーションです。そのため、割合が50%に近い人ほど結果が揺れやすくなります。この診断では「4文字は目安で、割合のほうが本体」として割合と確かさを必ず表示し、見極め画面で補っています。</p>
+      <p class="small muted">※ 下の表は20万人の仮想回答者を用いた項目反応理論（1問の識別力1.5を仮定）による<b>仮定に基づく試算であり、実測ではありません</b>。</p>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th>方式</th><th>問題数（全体）</th><th>1文字の一致</th><th>4文字全部</th></tr></thead>
+        <tbody>${accRows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody>
+      </table></div>
+
+      <h2 style="margin-top:32px">ほかの性格診断との違い</h2>
+      <div class="scroll"><table class="stack">
+        <thead><tr><th></th><th>公式の類型検査</th><th>海外の無料診断サイト</th><th>この診断（第2版）</th></tr></thead>
+        <tbody>${diffRows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody>
+      </table></div>
+
+      <h2 style="margin-top:32px">共有するときのお願い</h2>
+      <ul>
+        <li>タイプで人を決めつけない。「〇〇タイプだからこうでしょ」とラベルを押しつけない。</li>
+        <li>採用・配属・評価など、人を選んだり順位をつけたりする用途には使わない。</li>
+        <li>受けたくない人に無理に勧めない。結果を見せるかどうかは本人が決める。</li>
+        <li>違いを知って「伝え方や接し方を工夫する」ために使う。</li>
+      </ul>
+
+      <h2 style="margin-top:32px">参考にした情報</h2>
+      <ul class="small">
+        <li><a href="https://www.16personalities.com/articles/mbti-vs-16personalities-whats-the-difference">16Personalities「MBTI vs. 16Personalities」</a>（16Personalities 自身による MBTI との違いの説明）</li>
+        <li><a href="https://www.16personalities.com/articles/our-theory">16Personalities「Our Framework」</a>（5つの指標と A/T の説明）</li>
+        <li><a href="https://www.j-cast.com/2023/07/03464452.html?p=all">J-CAST ニュース（2023年7月）</a>：日本MBTI協会が「16Personalities とは別物」と注意喚起</li>
+        <li><a href="https://www.j-cast.com/2024/08/26491634.html?p=2">J-CAST ニュース（2024年8月）</a>：「MBTIハラスメント」への協会の呼びかけ</li>
+        <li><a href="https://bunshun.jp/articles/-/83917">文春オンライン</a>：小塩真司教授（早稲田大学）による無料診断と本来の MBTI の違いの解説</li>
+      </ul>
+      <p class="small muted">この診断の質問・タイプ名・解説文はすべて独自に作成したものです。</p>
+    </div></section>`;
+  }
+
+  /* ---------- ルーティング ---------- */
+  function route() {
+    const h = location.hash.slice(1);
+    let navKey = h;
+    const parsed = (h.startsWith('v2-') || h.startsWith('r-')) ? E.parseCode(h) : null;
+
+    if (h === 'quiz') {
+      vQuiz(false);
+    } else if (h === 'facets') {
+      vFacets(0);
+    } else if (/^facets-(\d)$/.test(h)) {
+      vFacets(Number(h.slice(7)));
+    } else if (h === 'types') {
+      vTypes();
+    } else if (h === 'compare') {
+      vCompare();
+    } else if (h === 'about') {
+      vAbout();
+    } else if (/^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()]) {
+      vType(h.slice(2).toUpperCase());
+      navKey = 'types';
+    } else if (parsed) {
+      vResult(parsed);
+      navKey = '';
+    } else {
+      vHome();
+      navKey = '';
+    }
+
+    document.querySelectorAll('nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === navKey));
+    if (h !== 'quiz' && !h.startsWith('facets')) scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', route);
+  route();
+})();
 </script>
 </body>
 </html>
