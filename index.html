@@ -224,6 +224,8 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 
 /* 診断カード */
 .card-stage{perspective:1200px;max-width:440px;margin:0 auto}
+.confirm-now{font-size:1.05rem;margin:.2em 0 .6em}
+.pole-hint{margin:.5em 0 .3em;padding:8px 10px;border-left:4px solid var(--line);background:var(--soft);border-radius:6px;font-size:.92rem;line-height:1.6}
 .v1-note{max-width:440px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:.9rem;line-height:1.7}
 .v1-note a{font-weight:700;margin-left:.3em}
 .card-flip{transform-style:preserve-3d;position:relative}
@@ -877,6 +879,14 @@ new MutationObserver(function(){
   }
 
   /* ---------- 見極め画面 ---------- */
+  // 見極め画面で示す、各指標の両側の目安（短く・良し悪しを付けない）
+  const POLE_HINT = [
+    ['人と話すと元気がたまる。考えは話しながらまとまる', 'ひとりの時間で元気が戻る。考えてから話す'],
+    ['目の前の事実や、やってみた経験を頼りにする', 'つながりや、この先の可能性に目が向く'],
+    ['筋が通るか・公平かを先に考えて決める', '人の気持ちや、大切にしたいことを先に考えて決める'],
+    ['先に決めて、段取りどおりに進めると落ち着く', '様子を見ながら、その場で決めるほうが動きやすい']
+  ];
+
   function vConfirm(state) {
     setQuizMode(false);
     clearKeyHandler();
@@ -907,11 +917,13 @@ new MutationObserver(function(){
 
       app.innerHTML = `<section class="band"><div class="narrow">
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
-        <h2>「${esc(dim.n)}」が半々に近いようです</h2>
-        <p>迷う指標は、近い2タイプの説明を読み比べてしっくりくるほうを選べます。ここでの選択は結果に反映されます。</p>
+        <h2>${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
+        <p class="confirm-now">いまの割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
+        <p>どちらの面も持っているのは自然なことです。下の2タイプは、この指標だけが違います。読み比べて、しっくりくるほうを選んでください。迷ったら「疲れているときや、気を張っていない素の自分」に近いほうがおすすめです。ここでの選択は結果に反映されます。</p>
         <div class="confirm-grid">
           <div class="confirm-card">
             <span class="tag">${esc(dim.p[0])}：${esc(dim.pn[0])}寄り</span>
+            <p class="pole-hint">${esc(POLE_HINT[d][0])}</p>
             <h3>${pair[0]}（${esc(t0.name)}）</h3>
             <p class="one">${esc(t0.one)}</p>
             <ul>${t0.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
@@ -919,6 +931,7 @@ new MutationObserver(function(){
           </div>
           <div class="confirm-card">
             <span class="tag">${esc(dim.p[1])}：${esc(dim.pn[1])}寄り</span>
+            <p class="pole-hint">${esc(POLE_HINT[d][1])}</p>
             <h3>${pair[1]}（${esc(t1.name)}）</h3>
             <p class="one">${esc(t1.one)}</p>
             <ul>${t1.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
