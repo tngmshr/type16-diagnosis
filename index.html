@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>16タイプ性格診断</title>
-<meta name="description" content="場面の二択を4段階で答える出し分け式（平均約30問）＋見極め＋14項目の詳しい解説＋20の細かい特徴。完全無料・登録不要・端末内で完結する16タイプ性格診断です。">
+<meta name="description" content="場面の二択を4段階で答える出し分け式（平均約33問）＋見極め＋14項目の詳しい解説＋20の細かい特徴。完全無料・登録不要・端末内で完結する16タイプ性格診断です。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@700&display=swap">
 <style>
@@ -664,7 +664,7 @@ new MutationObserver(function(){
 
     app.innerHTML = `<section class="band"><div class="wrap hero"><div>
       <h1>16タイプ性格診断</h1>
-      <p class="lead">日常の「二択」を4段階で答える出し分け式（平均約30問・約4分）。迷った指標は「見極め画面」で確かめられ、あなた専用の診断カードと14項目の詳しい解説まで完全無料で読めます。</p>
+      <p class="lead">日常の「二択」を4段階で答える出し分け式（19〜43問、平均約33問・約4〜5分）。迷った指標は「見極め画面」で確かめられ、あなた専用の診断カードと14項目の詳しい解説まで完全無料で読めます。</p>
       <p class="muted">登録不要・回答はこの端末の外に出しません。さらに深掘りしたい人向けに「20の細かい特徴」も用意しています。</p>
       <div class="row" style="margin-top:14px">
         ${hasRun
@@ -1444,9 +1444,22 @@ new MutationObserver(function(){
       let loadedImg = null;
       const imgPath = `img/types/${type.toLowerCase()}.webp`;
 
+      // 共有ボタンを押してから画像を作ると、Safari では操作の直後と見なされず共有が拒否されることがある。
+      // そのため描き直すたびに PNG を先に作っておく。
+      let cardBlob = null, blobTimer = null;
+      function refreshBlob() {
+        cardBlob = null;
+        clearTimeout(blobTimer);
+        blobTimer = setTimeout(() => {
+          const nameVal = $('#cardNameInput') ? $('#cardNameInput').value : savedName;
+          exportCardPngBlob(canvas, { p, img: loadedImg, name: nameVal, date: dateStr }).then(b => { cardBlob = b; }).catch(() => {});
+        }, 400);
+      }
+
       function redrawCard() {
         const nameVal = $('#cardNameInput') ? $('#cardNameInput').value : savedName;
         paintDiagnosisCard(canvas, { p, img: loadedImg, name: nameVal, date: dateStr });
+        refreshBlob();
       }
 
       redrawCard();
@@ -1481,7 +1494,7 @@ new MutationObserver(function(){
           const nameVal = nameInput ? nameInput.value : '';
           const opts = { p, img: loadedImg, name: nameVal, date: dateStr };
           try {
-            const blob = await exportCardPngBlob(canvas, opts);
+            const blob = cardBlob || await exportCardPngBlob(canvas, opts);
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1490,7 +1503,10 @@ new MutationObserver(function(){
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-          } catch (e) {}
+          } catch (e) {
+            const msg = $('#copyMsg');
+            if (msg) msg.textContent = '保存できませんでした。お手数ですが、画面のスクリーンショットで残してください';
+          }
           return false;
         };
       }
@@ -1504,7 +1520,7 @@ new MutationObserver(function(){
             shareBtn.onclick = async () => {
               const nameVal = nameInput ? nameInput.value : '';
               try {
-                const blob = await exportCardPngBlob(canvas, { p, img: loadedImg, name: nameVal, date: dateStr });
+                const blob = cardBlob || await exportCardPngBlob(canvas, { p, img: loadedImg, name: nameVal, date: dateStr });
                 const file = new File([blob], `type16-${type.toLowerCase()}.png`, { type: 'image/png' });
                 if (navigator.canShare({ files: [file] })) {
                   await navigator.share({ files: [file], title: `16タイプ性格診断：${fullCode}（${td.name}）` });
@@ -1877,7 +1893,7 @@ new MutationObserver(function(){
       ['作った人・権利', 'キャサリン・ブリッグズとイザベル・マイヤーズ（米国）が開発。現在は The Myers-Briggs Company が権利を持つ', 'NERIS Analytics（英国）', '個人の手作り。質問・タイプ名・解説文はすべて独自に作成'],
       ['理論の土台', 'ユングのタイプ論（心理機能）', 'ビッグファイブ（性格研究の5因子モデル）をベースに独自再構成', '4つの指標の考え方に、参考として5つ目の指標（A/T）を足した構成'],
       ['受け方・費用', '日本では認定者の講習やフィードバックとセットで受ける。質問は非公開で有料', 'Webで無料。詳しいレポートは有料', '完全無料・登録不要。回答はこの端末の外に送られない'],
-      ['質問の形式', '固定数の質問', '固定数の質問（5段階〜7段階）', '場面の二択×4段階の出し分け式（平均約30問）＋見極め画面＋もっと詳しく20特徴']
+      ['質問の形式', '固定数の質問', '固定数の質問（5段階〜7段階）', '場面の二択×4段階の出し分け式（平均約33問）＋見極め画面＋もっと詳しく20特徴']
     ];
     const accRows = [
       ['第1版（7段階×56問）', '56問', '88.5%', '約61%'],
@@ -1888,7 +1904,7 @@ new MutationObserver(function(){
 
     app.innerHTML = `<section class="band"><div class="narrow">
       <h2>第2版の仕組みと特徴</h2>
-      <p class="lead">この診断は、日常の「場面の二択」に4段階（とても／やや／どちらとも）で答えていく出し分け式です。はっきりしている指標は早めに切り上げ、迷っている指標に質問を集めることで、平均約30問・約4分で結果を出せます。</p>
+      <p class="lead">この診断は、日常の「場面の二択」に4段階（とても／やや／どちらとも）で答えていく出し分け式です。はっきりしている指標は早めに切り上げ、迷っている指標に質問を集めることで、平均約33問・約4〜5分で結果を出せます（はっきりした人は最短19問）。</p>
       <ul>
         <li><b>出し分け式：</b>1周目は5つの指標から2問ずつ出題し、以後はまだ定まっていない指標から優先して出題します。</li>
         <li><b>見極め画面：</b>割合が50%前後（半々）になった指標は、近い2タイプの説明を読み比べて自分の感覚で選べます。</li>
