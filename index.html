@@ -381,7 +381,7 @@ new MutationObserver(function(){
   <a href="#types" data-r="types">全タイプ</a>
   <a href="#compare" data-r="compare">ふたりで比べる</a>
   <a href="#about" data-r="about">この診断について</a>
-  <button type="button" class="theme-btn" id="themeBtn" aria-label="テーマ切替">テーマ：自動</button>
+  <button type="button" class="theme-btn" id="themeBtn">テーマ：自動</button>
 </div></nav>
 <main id="app"><div class="band"><div class="wrap"><h1>16タイプ性格診断</h1><p>読み込み中…</p></div></div></main>
 <footer class="band"><div class="wrap">
@@ -468,7 +468,8 @@ new MutationObserver(function(){
   }
   applyTheme(LS.get(KEYS.theme, 'auto'));
   document.getElementById('themeBtn').onclick = function () {
-    const cur = LS.get(KEYS.theme, 'auto');
+    // 保存できない環境でも順に進むよう、今の状態は画面から読む
+    const cur = document.documentElement.getAttribute('data-theme') || 'auto';
     const next = THEMES[(THEMES.indexOf(cur) + 1) % THEMES.length];
     applyTheme(next);
   };
@@ -705,6 +706,8 @@ new MutationObserver(function(){
 
     window.onkeydown = e => {
       KB_USER = true;
+      // Alt+←（ブラウザの戻る）などの組み合わせと、押しっぱなしの連続回答は受け付けない
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return;
       if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
       if (e.key === 'ArrowLeft') { e.preventDefault(); choose('a', e.shiftKey, false); }
       else if (e.key === 'ArrowRight') { e.preventDefault(); choose('b', e.shiftKey, false); }
@@ -1664,7 +1667,7 @@ new MutationObserver(function(){
             ${letters.map((l, i) => `<div class="letter" style="--lc:${DIMS[i].c}">${l}</div>`).join('')}
             <div class="letter small" style="--lc:${DIMS[4].c}">-${at}</div>
           </div>
-          <div class="tagline" id="revTag">あなたは <span style="color:${GROUPS[E.groupOf(type)].c}">${fullCode}（${esc(td.name)}）</span>（${rev.qCount}問で判定）</div>
+          <div class="tagline" id="revTag">あなたは <span style="color:color-mix(in srgb,${GROUPS[E.groupOf(type)].c} 65%,var(--ink))">${fullCode}（${esc(td.name)}）</span>（${rev.qCount}問で判定）</div>
         </div>
         <div id="resultMount"></div>
       </div></section>`;
@@ -1685,13 +1688,16 @@ new MutationObserver(function(){
       });
 
       setTimeout(() => {
+        // 判定中にほかの画面へ移っていたら、演出を新しい画面に持ち込まない
+        const mount = $('#resultMount');
+        if (!mount) return;
         const drum = $('#drum');
         if (drum) { drum.textContent = '🎉 あなたの診断カードができました！'; drum.style.animation = 'none'; }
         const tag = $('#revTag');
         if (tag) tag.classList.add('go');
         confetti(120);
         shake(document.body, 5);
-        $('#resultMount').innerHTML = resultBodyHTML(true);
+        mount.innerHTML = resultBodyHTML(true);
         wireResultEvents();
         setTimeout(() => {
           const cf = $('#cardFlip');
@@ -1699,7 +1705,7 @@ new MutationObserver(function(){
             cf.classList.remove('hidden-start');
             cf.classList.add('flipping');
           }
-          setTimeout(() => setQuizMode(false), 900);
+          setTimeout(() => { if ($('#resultMount')) setQuizMode(false); }, 900);
         }, RM ? 40 : 250);
       }, t0 + els.length * gap + 220);
     } else {
@@ -2066,7 +2072,9 @@ new MutationObserver(function(){
 
   /* ---------- ルーティング ---------- */
   function route() {
-    const h = location.hash.slice(1);
+    const h0 = location.hash.slice(1);
+    // 共有の途中で大文字にされた #t-INTJ なども受け付ける
+    const h = /^t-[A-Za-z]{4}$/.test(h0) ? h0.toLowerCase() : h0;
     let navKey = h;
     const parsed = (h.startsWith('v2-') || h.startsWith('r-')) ? E.parseCode(h) : null;
 
@@ -2074,7 +2082,7 @@ new MutationObserver(function(){
       vQuiz(false);
     } else if (h === 'facets') {
       vFacets(0);
-    } else if (/^facets-(\d)$/.test(h)) {
+    } else if (/^facets-[0-3]$/.test(h)) {
       vFacets(Number(h.slice(7)));
     } else if (h === 'types') {
       vTypes();
@@ -2097,7 +2105,7 @@ new MutationObserver(function(){
     navFit(true);
     // 履歴やブックマークで見分けられるよう、画面ごとにタブの題名を変える
     const BASE = '16タイプ性格診断';
-    const tt = h === 'quiz' ? '診断中' : h.startsWith('facets') ? 'もっと詳しく' : h === 'types' ? '16タイプすべて'
+    const tt = h === 'quiz' ? '診断中' : /^facets(-[0-3])?$/.test(h) ? 'もっと詳しく' : h === 'types' ? '16タイプすべて'
       : h === 'compare' ? 'ふたりで比べる' : h === 'about' ? 'この診断について'
       : /^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()] ? `${h.slice(2).toUpperCase()}（${TYPES[h.slice(2).toUpperCase()].name}）`
       : parsed && TYPES[parsed.type] ? `結果：${parsed.type}${parsed.at ? '-' + parsed.at : ''}（${TYPES[parsed.type].name}）` : '';
