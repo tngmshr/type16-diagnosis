@@ -1003,7 +1003,8 @@ new MutationObserver(function(){
     ctx.stroke();
 
     // 3. ヘッダー帯（グループ・レア度・カード番号）
-    ctx.fillStyle = g.c;
+    const gt = g.t || g.c; // 文字用の濃い色（明るい面でも読める濃さ）
+    ctx.fillStyle = gt;
     ctx.font = '700 28px "Zen Kaku Gothic New", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillText(g.n, 74, 96);
@@ -1056,7 +1057,7 @@ new MutationObserver(function(){
 
     // 5. タイプコード・呼び名・ひとこと
     ctx.textAlign = 'center';
-    ctx.fillStyle = g.c;
+    ctx.fillStyle = gt;
     ctx.font = '700 72px "Zen Maru Gothic", sans-serif';
     ctx.fillText(fullCode, W / 2, 686);
 
@@ -1127,7 +1128,7 @@ new MutationObserver(function(){
     ctx.fillStyle = '#f2f3f7';
     roundRectPath(ctx, 74, plBoxY, W - 148, 98, 18);
     ctx.fill();
-    ctx.fillStyle = g.c;
+    ctx.fillStyle = gt;
     ctx.textAlign = 'left';
     ctx.font = '700 22px "Zen Kaku Gothic New", sans-serif';
     ctx.fillText('あなたらしさ', 98, plBoxY + 34);
@@ -1147,7 +1148,9 @@ new MutationObserver(function(){
     ctx.fillText(nameStr ? `${nameStr} さん` : '16タイプ性格診断 第2版', 74, footY);
 
     ctx.textAlign = 'right';
-    ctx.fillText(opts.date || todayStr(), W - 74, footY);
+    // 名前を入れたときも、どの診断のカードか分かるように右下に診断名を添える
+    const dateStr2 = opts.date || todayStr();
+    ctx.fillText(nameStr ? `16タイプ性格診断  ${dateStr2}` : dateStr2, W - 74, footY);
   }
 
   function exportCardPngBlob(canvas, opts) {
@@ -1434,6 +1437,15 @@ new MutationObserver(function(){
       }
 
       redrawCard();
+      // Web フォントが届く前に描くと代わりの字体のまま残るので、届いたら描き直す
+      if (document.fonts && document.fonts.load) {
+        const sample = type + (TYPES[type] ? TYPES[type].name + TYPES[type].one : '') + 'あなたらしさ0123456789%';
+        Promise.all([
+          document.fonts.load('700 72px "Zen Maru Gothic"', sample),
+          document.fonts.load('700 28px "Zen Kaku Gothic New"', sample),
+          document.fonts.load('400 28px "Zen Kaku Gothic New"', sample)
+        ]).then(() => { if (document.body.contains(canvas)) redrawCard(); }).catch(() => {});
+      }
       loadOptionalImage(imgPath).then(img => {
         if (img && document.body.contains(canvas)) {
           loadedImg = img;
