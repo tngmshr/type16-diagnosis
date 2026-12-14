@@ -301,6 +301,11 @@ details.item li{margin:.25em 0}
 .axdesc div{background:var(--soft);border-radius:12px;padding:14px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
 .cmprow{padding:16px 0;border-bottom:1px solid var(--line)}
+.cmp-sum{background:var(--soft);border-radius:10px;padding:12px 14px;line-height:1.7}
+.gap-tag{display:inline-block;font-size:.85em;padding:1px 8px;margin-right:6px;border-radius:99px;border:1px solid var(--line);color:var(--sub)}
+.cmp-hint{margin-top:22px;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+.cmp-hint h3{margin:0 0 8px;font-size:1.05rem}
+.cmp-hint ul{margin:.3em 0 .6em;padding-left:1.3em}
 .cbar{position:relative;height:28px;background:var(--soft);border-radius:8px;margin:6px 0}
 .cbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
 .dot{position:absolute;top:2px;width:24px;height:24px;margin-left:-12px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
@@ -1896,6 +1901,7 @@ new MutationObserver(function(){
         <b><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px">B</span>${cb}（${esc(TYPES[cb].name)}）</b>
       </p>
       <p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n - same}つが違う側です。${a.only || b.only ? '<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>' : ''}</p>
+      <p class="cmp-sum">${ca === cb ? '同じタイプです。わかり合いやすい反面、二人とも苦手なところが重なります。下の「同じです」の注意を先に読んでおくと安心です。' : same >= n - 1 ? '似た者どうしです。ペースが合いやすく、違う1点がちょうどよい刺激になります。' : same >= 2 ? '似ているところと違うところが半々です。違う指標では、相手のやり方を「そういう考え方もある」と借りると、二人の幅が広がります。' : '違うところが多い、補い合いの組み合わせです。すれ違いやすい反面、片方の苦手をもう片方が自然に埋められます。'}</p>
       ${Array.from({ length: n }, (_, i) => {
         const dim = DIMS[i];
         const sa = a.p[i] >= 50;
@@ -1903,12 +1909,29 @@ new MutationObserver(function(){
         return `<div class="cmprow">
           <div class="row" style="justify-content:space-between"><b>${esc(dim.t)}</b><span class="small muted">${dim.p[0]} ${esc(dim.pn[0])} ← → ${esc(dim.pn[1])} ${dim.p[1]}</span></div>
           <div class="cbar"><span class="dot dA" style="left:${100 - a.p[i]}%">A</span><span class="dot dB" style="left:${100 - b.p[i]}%">B</span></div>
-          <p class="small">${sa !== sb ? `${dim.pn[0]}と${dim.pn[1]}で違います。${CMP_TIP[i].d}` : `${sa ? dim.pn[0] : dim.pn[1]}で同じです。${sa ? CMP_TIP[i].a : CMP_TIP[i].b}`}</p>
+          <p class="small">${(() => { const gap = Math.abs(a.p[i] - b.p[i]); return a.only || b.only ? '' : `<span class="gap-tag">${gap >= 40 ? '差が大きい' : gap >= 20 ? '差は中くらい' : '差は小さい'}</span>`; })()}${sa !== sb ? `${dim.pn[0]}と${dim.pn[1]}で違います。${CMP_TIP[i].d}` : `${sa ? dim.pn[0] : dim.pn[1]}で同じです。${sa ? CMP_TIP[i].a : CMP_TIP[i].b}`}</p>
         </div>`;
       }).join('')}
+      ${cmpHints('A', ca, 'B', cb)}
+      ${ca !== cb ? cmpHints('B', cb, 'A', ca) : ''}
       <div class="row" style="margin-top:20px">
         <a class="btn ghost" href="#t-${ca.toLowerCase()}">${ca}の解説</a>
         <a class="btn ghost" href="#t-${cb.toLowerCase()}">${cb}の解説</a>
+      </div>`;
+    }
+
+    // 片方の立場から見た、相手との付き合い方のヒント（タイプの解説から引く）
+    function cmpHints(me, mc, you, yc) {
+      const t = TYPES[mc];
+      const g = E.groupOf(yc);
+      const tip = t.match && t.match.tips && t.match.tips[g];
+      const talk = t.talk && t.talk.tips ? t.talk.tips.slice(0, 2) : [];
+      const calm = t.conflict && t.conflict.calm ? t.conflict.calm[0] : '';
+      return `<div class="cmp-hint">
+        <h3><span class="dot d${me}" style="position:static;display:inline-grid;margin:0 6px 0 0">${me}</span>${me}さん（${mc}）について</h3>
+        ${tip ? `<p><b>${me}さんから見た${you}さん（${esc(E.GROUPS[g].n)}）：</b>${esc(tip)}</p>` : ''}
+        ${talk.length ? `<p><b>${you}さんへ：${me}さんに伝わりやすい話し方</b></p><ul>${talk.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : ''}
+        ${calm ? `<p><b>もめたとき、${me}さんが落ち着くために：</b>${esc(calm)}</p>` : ''}
       </div>`;
     }
 
