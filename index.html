@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>16タイプ性格診断</title>
+<meta name="claude:search" content="無料で最後まで詳しい結果が読める、16タイプの性格診断ツールです。56問に7段階で答えると、4文字のタイプと各指標の割合、強み・注意点・仕事・接し方・心理機能まで表示します。結果コードで二人の比較もでき、MBTIや16Personalitiesとの違いも解説しています。性格テスト、タイプ診断、自己分析ツール。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700&family=Zen+Maru+Gothic:wght@700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#12141c);--ink:light-dark(#1b1d24,#eceef4);--sub:light-dark(#5b5f6b,#a7acba);
+--line:light-dark(#e3e5ea,#2c303c);--soft:light-dark(#f4f5f8,#1b1e28);
+--nt:#3346b8;--nf:#d0445f;--sj:#11808c;--sp:#d98a0f;--acc:light-dark(#1b1d24,#ffffff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.7 "Zen Kaku Gothic New","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;line-height:1.2;margin:0 0 .5em}
+h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(24px,3.2vw,32px)}h3{font-size:19px}
+a{color:inherit}
+p{margin:0 0 .8em}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.narrow{max-width:760px;margin:0 auto}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:6px max(5vw,16px)}
+nav a{flex:none;text-decoration:none;padding:10px 12px;border-radius:8px;font-weight:700;font-size:15px;color:var(--sub)}
+nav a.on{color:var(--ink);background:var(--soft)}
+nav .logo{color:var(--ink);margin-right:auto;font-family:"Zen Maru Gothic",sans-serif}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:10px;padding:12px 22px;min-height:44px;cursor:pointer;background:var(--ink);color:var(--bg);text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+button.ghost,.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+button:disabled{opacity:.35;cursor:not-allowed}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
+input[type=text]{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+.muted{color:var(--sub)}.small{font-size:14px}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,4vw,56px);align-items:center}
+.lead{font-size:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tile{display:block;text-decoration:none;color:#fff;padding:12px 10px;border-radius:10px;min-height:86px}
+.tile b{display:block;font-size:clamp(18px,2.4vw,26px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
+.tile span{font-size:13px;line-height:1.35;display:block;opacity:.95}
+.g-NT{background:var(--nt)}.g-NF{background:var(--nf)}.g-SJ{background:var(--sj)}.g-SP{background:var(--sp)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:10px;font-size:14px;color:var(--sub)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.points div{border-top:3px solid var(--ink);padding-top:10px}
+/* quiz */
+.prog{height:8px;background:var(--soft);border-radius:8px;overflow:hidden;margin:8px 0 4px}
+.prog i{display:block;height:100%;background:var(--ink);transition:width .2s}
+.q{padding:22px 0;border-bottom:1px solid var(--line)}
+.q.done{opacity:.55}
+.q p{font-size:18px;font-weight:700;margin-bottom:12px}
+.scale{display:grid;grid-template-columns:auto repeat(7,minmax(0,1fr)) auto;align-items:center;gap:6px}
+.scale small{font-size:13px;color:var(--sub);white-space:nowrap}
+.scale button{padding:0;min-height:44px;height:44px;border-radius:50%;background:transparent;box-shadow:inset 0 0 0 2px var(--line);justify-self:center;width:44px}
+.scale button.s3{width:44px;height:44px}.scale button.s2{width:38px;height:38px;min-height:38px}.scale button.s1{width:32px;height:32px;min-height:32px}.scale button.s0{width:28px;height:28px;min-height:28px}
+.scale button.neg{box-shadow:inset 0 0 0 2px #8a93a8}.scale button.pos{box-shadow:inset 0 0 0 2px var(--ink)}
+.scale button.sel{background:var(--ink)}
+.scale button.sel.neg{background:#8a93a8}
+@media(max-width:520px){.scale{grid-template-columns:repeat(7,minmax(0,1fr))}.scale small{grid-row:2}.scale small:first-child{grid-column:1/4}.scale small:last-child{grid-column:5/8;text-align:right}}
+.qnav{display:flex;justify-content:space-between;gap:10px;margin-top:22px}
+/* result */
+.rhead{color:#fff}
+.rhead .code{font-size:clamp(52px,10vw,104px);font-family:"Zen Maru Gothic",sans-serif;line-height:1;letter-spacing:.04em}
+.rhead .code small{font-size:.42em;opacity:.85}
+.rhead .nick{font-size:clamp(22px,3vw,30px);font-weight:700;margin:.3em 0}
+.rhead p{font-size:17px;max-width:62ch}
+.rgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.axes{background:rgba(255,255,255,.12);border-radius:14px;padding:16px 18px}
+.ax{margin:10px 0 14px}
+.ax .lab{display:flex;justify-content:space-between;font-size:14px;gap:8px}
+.ax .lab b{font-size:16px}
+.bar{position:relative;height:12px;border-radius:12px;background:rgba(255,255,255,.25);margin:4px 0;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;background:#fff;border-radius:12px}
+.bar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:rgba(0,0,0,.25)}
+.ax .str{font-size:13px;opacity:.9}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.card{background:var(--soft);border-radius:14px;padding:18px 20px}
+.card h3{margin-bottom:.4em}
+.card ul{margin:0;padding-left:1.2em}.card li{margin:.25em 0}
+.card.wide{grid-column:1/-1}
+.note{border-left:4px solid var(--ink);padding:10px 14px;background:var(--soft);border-radius:0 10px 10px 0;margin:14px 0}
+.fn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.fn div{background:var(--bg);border-radius:10px;padding:12px}
+.fn b{display:block;font-size:20px}
+.share{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.share code{font-size:18px;font-weight:700;background:var(--soft);padding:10px 14px;border-radius:10px;user-select:all}
+.axdesc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
+.axdesc div{background:var(--soft);border-radius:12px;padding:14px}
+/* compare */
+.cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.cmprow{padding:16px 0;border-bottom:1px solid var(--line)}
+.cbar{position:relative;height:28px;background:var(--soft);border-radius:8px;margin:6px 0}
+.cbar:after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
+.dot{position:absolute;top:2px;width:24px;height:24px;margin-left:-12px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
+.dA{background:var(--nt)}.dB{background:var(--nf)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
+thead th{background:var(--soft)}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);color:var(--sub);font-size:14px}
+@media(max-width:860px){.hero,.rgrid{grid-template-columns:minmax(0,1fr)}.axdesc{grid-template-columns:repeat(2,minmax(0,1fr))}.points{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.cards,.fn,.axdesc{grid-template-columns:minmax(0,1fr)}.cmp{grid-template-columns:minmax(0,1fr)}.tile{padding:8px 6px;min-height:72px}.tile span{font-size:13px}
+table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap">
+<a class="logo" href="#top">16タイプ性格診断</a>
+<a href="#quiz" data-r="quiz">診断する</a>
+<a href="#types" data-r="types">全タイプ</a>
+<a href="#compare" data-r="compare">ふたりで比べる</a>
+<a href="#about" data-r="about">MBTIとの違い</a>
+</div></nav>
+<main id="app"><div class="band"><div class="wrap"><h1>16タイプ性格診断</h1><p>読み込み中…</p></div></div></main>
+<footer class="band"><div class="wrap">
+<p>無料・登録不要。回答と結果はこの端末のブラウザの中だけで計算し、どこにも送りません。</p>
+<p>この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもない、独自に作った質問による簡易診断です。MBTI および Myers-Briggs Type Indicator は The Myers-Briggs Company の商標です。</p>
+</div></footer>
+
+<script>
+{
+/* ---------- データ ---------- */
+const AX=[
+ {a:'E',b:'I',an:'外向',bn:'内向',t:'エネルギーの向き',ad:'人や外の出来事から元気をもらい、話しながら考えを整理する。',bd:'一人の時間で元気を取り戻し、考えてから話す。',not:'「社交的かどうか」「人付き合いの上手下手」とは別の話です。'},
+ {a:'S',b:'N',an:'感覚',bn:'直観',t:'ものの見方',ad:'具体的な事実・経験・目の前の現実を重視する。',bd:'全体像・意味・これからの可能性を重視する。',not:'「頭の良さ」や「想像力の有無」とは関係ありません。'},
+ {a:'T',b:'F',an:'思考',bn:'感情',t:'決め方',ad:'筋が通っているか、公平か、原因は何かで決める。',bd:'関わる人の気持ちや、自分の大切にする価値で決める。',not:'「冷たい／優しい」ではありません。どちらも理性的な判断の仕方です。'},
+ {a:'J',b:'P',an:'判断',bn:'知覚',t:'外の世界への接し方',ad:'計画を立て、早めに決めて安心する。',bd:'選択肢を残し、状況に合わせて柔軟に動く。',not:'「几帳面／だらしない」ではありません。'},
+ {a:'A',b:'T',an:'どっしり',bn:'こまやか',t:'気持ちの揺れやすさ（参考）',ad:'失敗しても切り替えが早く、自分の判断に自信を持ちやすい。',bd:'振り返りや反省が多く、人の評価が気になるぶん向上心が強い。',not:'MBTIには無い指標です。16Personalities の -A／-T にあたるものを参考に入れています。'}
+];
+const Q=[
+[0,1,'初対面の人が多い集まりでも、自分から話しかけるほうだ'],[0,1,'考えをまとめるときは、人に話しながら整理することが多い'],[0,1,'休日に予定がないと、誰かを誘いたくなる'],[0,1,'会議では、思いついたことをその場で口に出すほうだ'],[0,1,'にぎやかな場所にいると元気が出てくる'],[0,1,'知り合いを増やすこと自体が楽しい'],
+[0,-1,'大勢と過ごしたあとは、一人の時間で回復したい'],[0,-1,'話す前に、頭の中で考えを固めておきたい'],[0,-1,'電話より、メールやチャットで連絡するほうが気楽だ'],[0,-1,'広く浅い付き合いより、少数の人と深く付き合いたい'],[0,-1,'自分の考えは、聞かれるまであまり口にしない'],[0,-1,'一人で集中できる作業が続くと、むしろ調子が上がる'],
+[1,1,'説明を受けるときは、抽象的な話より具体例がほしい'],[1,1,'実際に試して確かめたことを信じるほうだ'],[1,1,'手順書や決まったやり方があると安心する'],[1,1,'細かい数字や事実の違いによく気づく'],[1,1,'将来の構想より、いま目の前の課題に集中したい'],[1,1,'新しい方法より、実績のある方法を選びがちだ'],
+[1,-1,'話の細部より、全体の意味や背景が気になる'],[1,-1,'「もし〜だったら」と想像を広げるのが好きだ'],[1,-1,'物事の裏にあるパターンや法則を見つけると楽しい'],[1,-1,'同じやり方を続けるより、新しいやり方を試したくなる'],[1,-1,'たとえ話で説明するのが得意だ'],[1,-1,'アイデアを出すのは得意だが、細部を詰めるのは苦手だ'],
+[2,1,'決めるときは、気持ちより筋が通っているかを重視する'],[2,1,'相手のためなら、言いにくい指摘もはっきり伝える'],[2,1,'議論で反論されても、個人的に責められたとは感じにくい'],[2,1,'公平とは、誰にでも同じルールを当てはめることだと思う'],[2,1,'相談されると、まず解決策を考えてしまう'],[2,1,'効率の悪いやり方を見ると、改善したくなる'],
+[2,-1,'決めるときは、関わる人がどう感じるかを大事にする'],[2,-1,'その場の雰囲気が悪くなるなら、意見を控えることがある'],[2,-1,'人に感謝されることが、何よりのやる気になる'],[2,-1,'相談されたら、まず気持ちを受け止めたい'],[2,-1,'ルールより、目の前の人の事情を優先したくなる'],[2,-1,'人の気持ちの変化に、すぐ気づくほうだ'],
+[3,1,'予定は前もって決めておきたい'],[3,1,'締め切りよりかなり前に仕上げないと落ち着かない'],[3,1,'やることリストを作り、消していくのが好きだ'],[3,1,'旅行は行き先や時間をきっちり決めてから出かけたい'],[3,1,'物事は早めに結論を出してすっきりさせたい'],[3,1,'机や持ち物は決まった場所に整理しておきたい'],
+[3,-1,'予定は決めすぎず、その場の流れで動きたい'],[3,-1,'締め切り直前のほうが集中力が出る'],[3,-1,'急な予定変更も、わりと楽しめる'],[3,-1,'結論を出す前に、もう少し選択肢を探したくなる'],[3,-1,'いくつかのことを、気の向くままに同時に進めがちだ'],[3,-1,'細かい計画は、立てても途中で変えてしまう'],
+[4,1,'失敗しても、わりとすぐ気持ちを切り替えられる'],[4,1,'自分の判断には、おおむね自信がある'],[4,1,'人からどう見られているかは、あまり気にならない'],[4,1,'プレッシャーのかかる場面でも落ち着いていられる'],
+[4,-1,'終わったことを、何度も思い返して反省してしまう'],[4,-1,'もっと上手くやれたはずだ、と感じることが多い'],[4,-1,'人の評価や反応が気になりやすい'],[4,-1,'心配ごとがあると、なかなか頭から離れない']
+];
+const GR={NT:{n:'分析・探究グループ',d:'理屈と可能性で考える'},NF:{n:'理想・共感グループ',d:'意味と人の気持ちを大切にする'},SJ:{n:'堅実・秩序グループ',d:'経験と約束を大切にする'},SP:{n:'臨機応変グループ',d:'いまの現実に強い'}};
+const T={
+INTJ:{n:'長期戦略家',s:'先を読み、筋の通った計画を一人で組み上げるタイプ。物事を「どうすればもっと良くなるか」という目で見ていて、納得できない慣習には従いにくい。口数は多くなくても、頭の中では常に全体像と次の一手を考えている。',st:['長期の見通しを立てる力','複雑な問題を整理して本質をつかむ','一度決めたらやり抜く集中力','感情に流されにくい判断'],wk:['説明を省いて結論だけ伝え、冷たく見られる','自分の基準が高く、他人の手際にいら立つ','計画外の出来事や長い雑談が負担','弱みを見せず一人で抱え込む'],work:'裁量を任され、成果で評価される仕事で力を出す。企画・分析・仕組みづくりが得意で、根拠の薄い指示や細かな管理は苦手。',talk:['結論と根拠をセットで伝える','反論は人格否定と受け取らないので、遠慮なく議論してよい','予定変更は早めに、理由つきで'],stress:'予想外のことが続くと、ふだんと違って細かいことにこだわったり、食べ過ぎや買い物など感覚的な発散に走ったりしやすい。',grow:['結論に至った「途中の考え」を言葉にして共有する','相手の気持ちへの一言を意識して添える'],rel:'好意は言葉より行動で示す。相手の成長を本気で応援するが、気持ちの表現は不器用なので、口に出して確かめ合うと誤解が減る。'},
+INTP:{n:'仕組みの探究者',s:'「なぜそうなるのか」を突き詰めるのが好きな、静かな理論家。正しさや筋の一貫性へのこだわりが強く、納得するまで考え続ける。興味のある分野では驚くほど深い知識を持つ。',st:['論理の矛盾にすぐ気づく','前例にとらわれない発想','複雑な仕組みを理解する力','落ち着いた客観的な見方'],wk:['考えるだけで実行が後回しになる','興味のない作業や事務手続きが続かない','正確さを求めて話が細かく長くなる','気持ちへの配慮が後回しになる'],work:'自由に調べ、試し、考えられる仕事に向く。分析・設計・トラブルの原因究明で頼りになる。決まりきった反復作業や、根拠のない慣習には意欲が落ちる。',talk:['「なぜ」に答えられる説明を用意する','考える時間を与え、即答を迫らない','締め切りと優先順位は具体的に伝える'],stress:'追い詰められると、ふだんの冷静さが崩れ、急に感情的になったり「誰にも認められていない」と感じたりしやすい。',grow:['7割の完成度で一度外に出してみる','気持ちの話を「解く問題」ではなく「聞く話」として受け止める'],rel:'相手の考えに本気で興味を持つ。愛情表現は控えめだが、相手の困りごとを一緒に考えることそのものが愛情表現になっている。'},
+ENTJ:{n:'目標を動かす推進役',s:'目標を決め、人と段取りを動かして達成まで持っていくリーダー型。決断が速く、非効率を見ると黙っていられない。難しい課題ほどやる気が出る。',st:['決断力と実行力','全体を見て人と資源を割り振る力','筋の通った率直な物言い','長期目標へのぶれない姿勢'],wk:['結論を急ぎ、人の気持ちや慎重な意見を置き去りにする','強い言い方が威圧的に受け取られる','自分のペースを人にも求める','休むことを後回しにする'],work:'責任と権限がはっきりした立場で力を出す。改革、組織づくり、計画の推進に強い。曖昧な指示系統や、決まらない会議が苦手。',talk:['要点から話し、選択肢と自分の意見を示す','反対意見は根拠つきで堂々と','「急がないほうがいい理由」は具体的に伝える'],stress:'疲れがたまると、急に「誰にも分かってもらえない」という気持ちにとらわれ、感情的に爆発しやすい。',grow:['決める前に、関係者の気持ちを聞く時間をとる','成果だけでなく途中の努力も言葉で認める'],rel:'身内を守る意識が強く、頼れる存在。相手の悩みにすぐ解決策を出しがちなので、まず聞くことを意識すると関係が深まる。'},
+ENTP:{n:'アイデアの挑戦者',s:'新しい発想と議論が大好きな、頭の回転が速いタイプ。「それ、本当にそうかな？」と前提を疑い、別の可能性を次々に出す。変化や難題を面白がれる。',st:['発想の幅と速さ','議論で物事を深める力','変化への強さ','人を巻き込む話術'],wk:['飽きっぽく、最後の詰めが甘くなる','議論好きが「揚げ足取り」と受け取られる','約束やルーティンを軽く見がち','思いつきで方針を変える'],work:'企画・新規事業・問題解決など、正解のない課題で光る。同じ作業の繰り返しや細かい手続き中心の仕事では、集中が続きにくい。',talk:['議論は楽しんでいるだけで、敵意ではないと知っておく','アイデアは否定せず「どう実現する？」と返す','締め切りと最低限の約束ははっきり決める'],stress:'追い詰められると、細かい事実や体調の不調にこだわり、過去の失敗を思い返して落ち込みやすい。',grow:['始めたことを1つ、最後まで仕上げる経験を積む','反論する前に、相手の気持ちを一言受け止める'],rel:'一緒にいて退屈しない相手。新しい体験を共有すると関係が深まる。相手の真剣な話を冗談でかわさないよう注意。'},
+INFJ:{n:'静かな理想の案内人',s:'人の気持ちや物事の行く先を深く読み取り、理想に向けて静かに力を尽くすタイプ。表には出さなくても、強い信念と洞察を持っている。',st:['人の本音を見抜く洞察力','長い目で見た意味づけ','一対一での深い支え','信念に沿った粘り強さ'],wk:['期待に応えようとして疲れ切る','理想が高く、現実との差に苦しむ','本音を言えず、限界で急に距離をとる','批判を深く受け止めすぎる'],work:'人の成長や社会の役に立つと感じられる仕事で力を出す。相談・企画・文章・教育などが得意。価値観に合わない仕事や騒がしい環境では消耗する。',talk:['一対一で、落ち着いて話す時間をつくる','意見の背景にある考えや価値観を尋ねる','感謝や評価は具体的に伝える'],stress:'限界が近づくと、ふだんと違って細部や感覚的なことに過剰にこだわったり、衝動的に行動したりしやすい。',grow:['「助けて」「今は無理」を早めに言う','理想の100点でなく、いまできる60点を認める'],rel:'少数の人と深く誠実な関係を築く。相手のことはよく分かっているのに自分のことは話さない傾向があるので、聞いてもらう時間も大切に。'},
+INFP:{n:'内なる価値の守り手',s:'自分の大切にしている価値観に忠実で、穏やかな外見の内側に強い想いを持つタイプ。人の痛みに敏感で、自分らしさや意味のあることを求める。',st:['共感力と思いやり','独自の感性と表現力','価値観に沿った誠実さ','人の可能性を信じる力'],wk:['現実的な段取りや事務が後回しになる','批判を自分そのものへの否定と受け取りやすい','嫌でも「いや」と言えずにため込む','理想と現実の差に落ち込む'],work:'自分にとって意味のある仕事、表現や支援に関わる仕事で輝く。数字だけで評価される環境や、価値観に反することを求められると急に意欲を失う。',talk:['意見を否定するときは、まず考えへの敬意を示す','「なぜそう感じた？」と気持ちを丁寧に聞く','期限や段取りは一緒に確認する'],stress:'追い詰められると、ふだんと違って人や物事を厳しく批判したり、細かい事実で論破しようとしたりしやすい。',grow:['小さな計画を立てて、やり切る達成感を積む','気持ちをため込まず、小さいうちに言葉にする'],rel:'深く誠実な愛情を注ぐ。相手を理想化しすぎることがあるので、違いも受け入れながら少しずつ本音を話すと長続きする。'},
+ENFJ:{n:'人を育てるまとめ役',s:'人の可能性を引き出し、チームを一つにまとめるのが得意なタイプ。周りの気持ちを感じ取り、皆が前向きになれる方向へ導く。',st:['人を励まし、やる気を引き出す力','場の空気を読んで調整する力','分かりやすく伝える力','責任感と面倒見のよさ'],wk:['人の期待を背負いすぎて疲れる','断れずに予定を詰め込む','対立や不和を必要以上に恐れる','「あなたのため」が押しつけになる'],work:'人を育てる・まとめる・つなぐ役割で力を出す。研修、調整、広報、相談対応などが得意。ぎすぎすした職場や、人の顔が見えない仕事では消耗する。',talk:['頑張りに気づいたら言葉で伝える','断っても関係は崩れないと伝えておく','一人で抱えていないか、ときどき聞く'],stress:'疲れがたまると、急に冷たく批判的になったり、理屈で人を追い詰めたりしやすい。',grow:['自分の予定と気持ちを、他人の用事より先に確保する','相手が自分で答えを出すのを待つ'],rel:'相手を大切にし、関係を育てる努力を惜しまない。尽くしすぎて疲れないよう、自分の望みも口に出すとよい。'},
+ENFP:{n:'ひらめきの火付け役',s:'好奇心と情熱にあふれ、人とアイデアをつなげて場を盛り上げるタイプ。可能性を見つけるのが得意で、周りの人をわくわくさせる。',st:['発想力と好奇心','人を惹きつける明るさ','人の良いところを見つける力','変化への柔軟さ'],wk:['始めることは多いが、続かないことも多い','細かい事務や期限の管理が苦手','気分の波が大きい','人の評価に一喜一憂しやすい'],work:'新しい企画、人と関わる仕事、創造的な仕事で輝く。単調な作業や細かい管理の多い仕事では、やる気が急に落ちやすい。',talk:['アイデアはまず面白がって受け止める','やることを小さく分け、期限を一緒に決める','気持ちの話にも付き合う'],stress:'追い詰められると、細かい事実や体の不調ばかり気になり、引きこもりがちになる。',grow:['熱が冷めても続けられる仕組み（記録・相棒）を用意する','「いまはやらないこと」を決める'],rel:'温かく、相手の個性を心から楽しむ。新鮮さを大事にするので、一緒に新しいことに挑戦すると関係が生き生きする。'},
+ISTJ:{n:'信頼の実務家',s:'約束と事実を大切にし、任されたことを確実にやり遂げるタイプ。経験に裏打ちされた手堅いやり方で、組織の土台を支える。',st:['責任感と誠実さ','正確で丁寧な仕事','事実と経験に基づく判断','ルールや手順を守る安定感'],wk:['前例のない変化に抵抗を感じる','気持ちを言葉にするのが苦手','他人のいい加減さを許しにくい','一人で抱え込んで無理をする'],work:'役割と手順が明確で、正確さが求められる仕事で信頼を集める。管理・点検・経理・品質管理などで力を発揮。根拠のない方針転換には強い不満を感じる。',talk:['変更は早めに、理由と具体的な手順をつけて伝える','曖昧な指示を避け、期限と基準を示す','地道な成果を具体的に認める'],stress:'追い詰められると、ふだんと違って最悪の未来ばかり想像し、悲観的な考えにとらわれやすい。',grow:['新しいやり方を「小さく試す」経験を積む','感謝や気持ちを意識して言葉にする'],rel:'誠実で一途。記念日や約束をきちんと守ることで愛情を示す。言葉が少ないぶん、行動の意味を伝えると誤解が減る。'},
+ISFJ:{n:'陰で支える世話役',s:'周りの人の必要に気づき、目立たないところで丁寧に支えるタイプ。人との約束や思い出を大切にし、安心できる場をつくる。',st:['細やかな気配り','責任感と根気','人の好みや出来事をよく覚えている','安定した温かい人柄'],wk:['頼まれると断れず、抱え込む','自分の功績をアピールしない','変化に不安を感じやすい','不満をため込み、限界で落ち込む'],work:'人の役に立っていると実感できる仕事、丁寧さが必要な仕事に向く。事務、医療・福祉、サポート業務などで頼りにされる。評価されない状態が続くと消耗する。',talk:['「いつも助かっている」と具体的に伝える','本音を言いやすいよう、こちらから尋ねる','変化は前もって、段階的に伝える'],stress:'追い詰められると、最悪の可能性ばかり想像して不安が膨らみやすい。',grow:['自分の手柄や希望を、遠慮せず口にする','頼まれごとに「少し考えさせて」と言う練習をする'],rel:'家族や身近な人を大切にし、日々の世話で愛情を示す。尽くすことに慣れすぎず、感謝を求めてよいと知っておくこと。'},
+ESTJ:{n:'段取りの現場監督',s:'物事を整理し、ルールと段取りで確実に前へ進めるタイプ。責任感が強く、チームをまとめて結果を出す。',st:['段取りと組織運営の力','決めたことを守らせる実行力','率直で分かりやすい物言い','責任から逃げない姿勢'],wk:['自分のやり方を押しつけがち','気持ちの話を軽く扱ってしまう','新しいやり方に慎重すぎる','言い方がきつく聞こえる'],work:'管理職、プロジェクト運営、現場の取りまとめなど、秩序と成果が求められる場で強い。曖昧な役割分担や、決まらない状態にストレスを感じる。',talk:['結論・期限・担当を明確にする','改善提案は事実とデータで','気持ちを聞いてほしいときは「解決策より、聞いてほしい」と先に言う'],stress:'疲れがたまると、急に「自分は認められていない」と感じ、感情的に傷つきやすくなる。',grow:['違うやり方にも一度は耳を傾ける','指摘の前に、相手の努力を一言認める'],rel:'家族のために頼れる柱になろうとする。役割を果たすことが愛情表現なので、感謝を言葉で返すと喜ぶ。'},
+ESFJ:{n:'みんなの調整役',s:'人と人とのつながりを大切にし、皆が気持ちよく過ごせるよう気を配るタイプ。社交的で面倒見がよく、チームの和をつくる。',st:['気配りと親しみやすさ','人をつなぐ調整力','実務的な世話や段取り','協力的で責任感が強い'],wk:['人の評価や反応を気にしすぎる','対立を避けて本音を言えない','自分のやり方を「普通」と考えがち','批判にとても傷つく'],work:'人と協力する仕事、接客・調整・総務・教育などで力を出す。人間関係が冷たい職場や、感謝のない環境では急速に消耗する。',talk:['感謝をこまめに言葉で伝える','指摘は人前を避け、改善点を具体的に','チームの状況や気持ちも話題にする'],stress:'疲れがたまると、急に理屈っぽく批判的になり、自分にも他人にも厳しくなりやすい。',grow:['「全員を満足させられない」決断を受け入れる','自分の好みや考えを先に言ってみる'],rel:'記念日や行事を大切にし、温かい関係をつくる。気持ちのすれ違いは早めに話し合うと安心する。'},
+ISTP:{n:'手を動かす職人',s:'物の仕組みを理解し、手を動かして実際に解決するのが得意なタイプ。ふだんは冷静で口数が少ないが、いざというときの対応力が高い。',st:['実践的な問題解決力','緊急時の冷静さ','道具や機械への理解','無駄のない効率的なやり方'],wk:['気持ちや予定を伝えずに動く','長期の計画や約束が苦手','興味のないことには無関心','束縛を嫌い、急に距離を置く'],work:'修理・技術・現場の対応など、実物を扱って結果がすぐ見える仕事で強い。細かい報告書や、理論だけの会議は苦手。',talk:['要点だけ短く伝える','やり方は任せて、結果で評価する','一人になりたい時間を尊重する'],stress:'追い詰められると、ふだんと違って感情があふれ出し、「人に嫌われている」と過敏になりやすい。',grow:['考えていることを、短くても言葉で共有する','先の予定を一つだけ決めておく'],rel:'自由と信頼を大事にする。言葉より一緒に何かをする時間で愛情を示すので、共通の趣味が関係を支える。'},
+ISFP:{n:'感性の自由人',s:'いまこの瞬間の美しさや心地よさを大切にする、穏やかで優しいタイプ。自分らしさを大事にし、押しつけを嫌う。',st:['美的センスと表現力','押しつけない優しさ','目の前の人への細やかな気づかい','柔軟で順応的'],wk:['計画や長期の見通しが苦手','対立を避けて意見を言わない','批判に深く傷つく','自分を過小評価する'],work:'手仕事・デザイン・ケアなど、感性や丁寧さが生きる仕事に向く。競争や数値目標ばかりの職場、細かい管理には息苦しさを感じる。',talk:['圧をかけず、選択肢を示して選んでもらう','作品や工夫を具体的に褒める','意見をゆっくり言える間をつくる'],stress:'追い詰められると、ふだんと違って人に厳しく批判的になり、杓子定規に物事を決めつけやすい。',grow:['自分の希望を一つ、口に出して伝える','先の予定を少しだけ見える形にする'],rel:'言葉より行動や気遣いで愛情を示す。急かされるのが苦手なので、ペースを尊重されると心を開く。'},
+ESTP:{n:'その場の勝負師',s:'行動が早く、現場の状況を読んで即座に動けるタイプ。リスクや変化を楽しみ、エネルギッシュに場を動かす。',st:['状況判断と瞬発力','交渉や説得のうまさ','現実的で実利的な発想','ピンチでの度胸'],wk:['先を考えずに動いて失敗する','長期の計画や地道な作業が苦手','退屈すると刺激を求めがち','人の繊細な気持ちを見落とす'],work:'営業・現場の指揮・トラブル対応など、動きながら判断する仕事で光る。机上の長い議論や、変化のない反復作業では集中力が落ちる。',talk:['話は手短に、具体的に','やってみたことを認め、振り返りを一緒にする','長期のリスクは数字や実例で示す'],stress:'追い詰められると、急に悲観的な未来を想像したり、人の言葉の裏を深読みしたりしやすい。',grow:['大きな決断は「一晩おく」決まりを持つ','相手の気持ちを一度確かめてから決める'],rel:'一緒にいると楽しく、行動で愛情を示す。将来や気持ちの話を避けがちなので、意識して時間をとると安定する。'},
+ESFP:{n:'場を明るくするムードメーカー',s:'明るく人なつっこく、その場を楽しくするのが得意なタイプ。いまを楽しむ力と人への温かさで、周りを元気にする。',st:['場を盛り上げる明るさ','人の気持ちに寄り添う温かさ','実践的で臨機応変','美的感覚・センス'],wk:['先の準備や計画が後回し','嫌なことを先延ばしにする','批判に落ち込みやすい','楽しいことを優先しすぎる'],work:'接客・イベント・教育・ケアなど、人と直接関わり反応が見える仕事で輝く。一人で黙々とする事務や、長期計画中心の仕事では元気を失いやすい。',talk:['明るく、具体的に話す','先の準備は「一緒にやろう」と誘う','指摘は良いところとセットで'],stress:'追い詰められると、急に悲観的になり、物事の暗い意味ばかり考えやすい。',grow:['楽しいことの前に、やることを一つ片付ける','先の見通しを書き出してみる'],rel:'愛情表現が豊かで、相手を楽しませようとする。深刻な話も避けずに向き合うと、関係がより強くなる。'}
+};
+const ORDER=['INTJ','INTP','ENTJ','ENTP','INFJ','INFP','ENFJ','ENFP','ISTJ','ISFJ','ESTJ','ESFJ','ISTP','ISFP','ESTP','ESFP'];
+const FN={Se:['外向感覚','いまここの現実を五感でとらえ、すばやく反応する'],Si:['内向感覚','過去の経験や記憶と照らし合わせ、確かなものを大切にする'],Ne:['外向直観','外の世界に可能性やつながりを次々と見つける'],Ni:['内向直観','内側でひらめきをまとめ、先の見通しを描く'],Te:['外向思考','外の世界を論理と効率で整理し、物事を動かす'],Ti:['内向思考','自分の中の論理で、正確に理解しようとする'],Fe:['外向感情','周りの人の気持ちや場の調和を大切に判断する'],Fi:['内向感情','自分の内なる価値観に照らして判断する']};
+const TIP=[
+ {d:'外向側は話しながら考え、内向側は考えてから話します。相談や会議では内向側に考える時間（事前の資料、後からのチャット）を。内向側は「いま考え中」と一言伝えると安心されます。',a:'二人とも話が弾む反面、聞き役がいなくなりがち。交代で「最後まで聞く」番をつくると◎。',b:'静かで心地よい反面、大事な話が先送りになりがち。話す日を決めておくと◎。'},
+ {d:'感覚側は具体例と手順、直観側は目的と全体像から話したがります。「目的→具体例→手順」の順で話すと両方に届きます。',a:'現実的で話が早い反面、新しいやり方を試す機会を逃しがち。',b:'構想が広がる反面、細部や期限が抜けがち。確認役を決めておくと◎。'},
+ {d:'思考側は筋や解決策、感情側は気持ちや関係を先に気にします。相談には「まず聞く→次に解決策」の順で。指摘は人ではなく事柄に向けると、どちらにも伝わります。',a:'率直で効率的な反面、言葉がきつくなっても気づきにくい。',b:'穏やかで温かい反面、言いにくいことを二人とも言わずにためがち。'},
+ {d:'判断側は早く決めると安心し、知覚側は選択肢を残すと安心します。「いつまでに決めるか」だけ先に決めると、両方が楽になります。',a:'段取りが合う反面、予定外のことに二人とも弱い。',b:'身軽で楽しい反面、締め切りや手続きが後手になりがち。'},
+ {d:'どっしり型はすぐ切り替え、こまやか型は振り返ります。こまやか型の反省を「気にしすぎ」で片付けず、どっしり型の楽観を「無責任」と決めつけないこと。',a:'前向きで切り替えが早い反面、反省点を見落としがち。',b:'丁寧に振り返る反面、二人で不安を増幅させがち。'}
+];
+
+/* ---------- 共通 ---------- */
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const grp=c=>c[1]==='N'?'N'+c[2]:'S'+c[3];
+/* 出題順：決まった順で軸を混ぜる */
+const ORD=(()=>{const idx=Q.map((_,i)=>i);let s=20261214;const r=()=>(s=(s*1103515245+12345)%2147483648)/2147483648;for(let i=idx.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[idx[i],idx[j]]=[idx[j],idx[i]]}return idx})();
+const PER=8,PAGES=Math.ceil(Q.length/PER);
+let ans=LS.get('t16-ans',[]);if(!Array.isArray(ans)||ans.length!==Q.length)ans=Array(Q.length).fill(null);
+let page=LS.get('t16-page',0);if(!(page>=0&&page<PAGES))page=0;
+
+function score(){const p=AX.map((_,a)=>{let s=0,n=0;Q.forEach((q,i)=>{if(q[0]===a&&ans[i]!==null){s+=q[1]*ans[i];n++}});return n?Math.max(1,Math.min(99,Math.round(50+50*s/(3*n)))):50});return p}
+const codeOf=p=>p.slice(0,4).map((v,i)=>v>=50?AX[i].a:AX[i].b).join('');
+const idOf=p=>'r-'+p.map(v=>String(v).padStart(2,'0')).join('-');
+const strength=v=>{const d=Math.abs(v-50);return d<=5?'ほぼ半々':d<=15?'やや':d<=30?'はっきり':'とても強く'};
+function parseCode(t){t=String(t||'').trim();let m=t.match(/r-(\d\d)-(\d\d)-(\d\d)-(\d\d)(?:-(\d\d))?/);if(m)return{p:m.slice(1).filter(Boolean).map(Number),only:false};
+ m=t.toUpperCase().match(/([EI])([SN])([TF])([JP])(?:-([AT]))?/);if(m){const p=[0,1,2,3].map(i=>m[i+1]===AX[i].a?70:30);if(m[5])p.push(m[5]==='A'?70:30);return{p,only:true}}return null}
+function stack(c){const d=c[0]==='E',n=c[1]==='N',t=c[2]==='T',j=c[3]==='J';
+ const per=n?'N':'S',jud=t?'T':'F';
+ const ePer=!j; // P型は知覚機能が外向
+ const pf=per+(ePer?'e':'i'),jf=jud+(ePer?'i':'e');
+ const ext=ePer?pf:jf,int=ePer?jf:pf;
+ const dom=d?ext:int,aux=d?int:ext;
+ const opp={S:'N',N:'S',T:'F',F:'T'};const inf=opp[dom[0]]+(dom[1]==='e'?'i':'e');
+ return[dom,aux,inf]}
+
+/* ---------- 画面 ---------- */
+function mosaic(){return`<div class="mosaic">${ORDER.map(c=>`<a class="tile g-${grp(c)}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${T[c].n}</span></a>`).join('')}</div>
+<div class="legend">${Object.entries(GR).map(([k,g])=>`<span><i class="g-${k}"></i>${g.n}</span>`).join('')}</div>`}
+
+function vHome(){const done=ans.filter(v=>v!==null).length;const last=LS.get('t16-last',null);
+ app.innerHTML=`<section class="band"><div class="wrap hero"><div>
+<h1>16タイプ性格診断</h1>
+<p class="lead">56の質問に答えると、4文字のタイプと各指標の割合、強み・注意点・仕事での姿・接し方のコツまで、すべて無料で表示します。</p>
+<p class="muted">所要時間は約7分。登録不要で、回答はどこにも送られません。MBTI や 16Personalities とは別物の独自の診断です（<a href="#about">違いの説明</a>）。</p>
+<div class="row">
+<a class="btn" href="#quiz">${done&&done<Q.length?`続きから（${done}/${Q.length}問）`:'診断をはじめる'}</a>
+${last?`<a class="btn ghost" href="#${last}">前回の結果を見る</a>`:''}
+</div></div>${mosaic()}</div></section>
+<section class="band" style="background:var(--soft)"><div class="wrap points">
+<div><h3>結果は最後まで無料</h3><p>課金しないと読めない部分はありません。16タイプすべての解説も自由に読めます。</p></div>
+<div><h3>割合と「近いタイプ」も表示</h3><p>半々に近い指標は、隣のタイプの説明も当てはまる可能性があることを案内します。</p></div>
+<div><h3>ふたりで比べられる</h3><p>結果コードを送り合えば、どこが似ていてどこが違うか、接し方のコツを表示します。</p></div>
+</div></section>`}
+
+function vQuiz(){const st=page*PER,ids=ORD.slice(st,st+PER);const done=ans.filter(v=>v!==null).length;
+ const vals=[-3,-2,-1,0,1,2,3];
+ app.innerHTML=`<section class="band"><div class="narrow">
+<div class="row" style="justify-content:space-between"><h2 style="margin:0">質問 ${page+1} / ${PAGES}</h2><span class="muted small">${done} / ${Q.length} 問回答</span></div>
+<div class="prog"><i style="width:${done/Q.length*100}%"></i></div>
+<p class="muted small">深く考えず、ふだんの自分に近いほうを選んでください。「こうありたい」ではなく「実際にこうしている」で。</p>
+${ids.map((qi,k)=>`<div class="q${ans[qi]!==null?' done':''}" id="q${qi}"><p>${st+k+1}. ${Q[qi][2]}</p>
+<div class="scale" role="radiogroup" aria-label="${Q[qi][2]}"><small>そう思わない</small>${vals.map(v=>`<button type="button" class="s${Math.abs(v)} ${v<0?'neg':v>0?'pos':''}${ans[qi]===v?' sel':''}" data-q="${qi}" data-v="${v}" role="radio" aria-checked="${ans[qi]===v}" aria-label="${['とてもそう思わない','そう思わない','ややそう思わない','どちらでもない','ややそう思う','そう思う','とてもそう思う'][v+3]}"></button>`).join('')}<small>そう思う</small></div></div>`).join('')}
+<div class="qnav"><button class="ghost" id="prev" ${page?'':'disabled'}>戻る</button>
+<button id="next" ${ids.every(i=>ans[i]!==null)?'':'disabled'}>${page===PAGES-1?'結果を見る':'次へ'}</button></div>
+${done?`<p style="margin-top:20px"><button class="ghost small" id="reset">回答をすべて消してやり直す</button></p>`:''}
+</div></section>`;
+ app.querySelectorAll('.scale button').forEach(b=>b.onclick=()=>{const qi=+b.dataset.q;ans[qi]=+b.dataset.v;LS.set('t16-ans',ans);
+  const box=b.parentNode;box.querySelectorAll('button').forEach(x=>{x.classList.toggle('sel',x===b);x.setAttribute('aria-checked',x===b)});box.parentNode.classList.add('done');
+  $('#next').disabled=!ids.every(i=>ans[i]!==null);$('.prog i').style.width=ans.filter(v=>v!==null).length/Q.length*100+'%';
+  const nx=ids[ids.indexOf(qi)+1];if(nx!==undefined&&ans[nx]===null){const el=document.getElementById('q'+nx);el&&el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})}});
+ $('#prev').onclick=()=>{page--;LS.set('t16-page',page);vQuiz();scrollTo(0,0)};
+ $('#next').onclick=()=>{if(page<PAGES-1){page++;LS.set('t16-page',page);vQuiz();scrollTo(0,0)}else{const id=idOf(score());LS.set('t16-last',id);page=0;LS.set('t16-page',0);location.hash=id}};
+ const rs=$('#reset');if(rs)rs.onclick=()=>{if(rs.dataset.ok){ans=Array(Q.length).fill(null);page=0;LS.set('t16-ans',ans);LS.set('t16-page',0);vQuiz()}else{rs.dataset.ok=1;rs.textContent='もう一度押すと消えます'}}}
+
+function detail(c,at){const t=T[c],fs=stack(c);
+ return`<div class="cards">
+<div class="card"><h3>強み</h3><ul>${t.st.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="card"><h3>気をつけたいところ</h3><ul>${t.wk.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="card"><h3>仕事での姿</h3><p>${t.work}</p></div>
+<div class="card"><h3>このタイプの人と話すコツ</h3><ul>${t.talk.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="card"><h3>ストレスのサイン</h3><p>${t.stress}</p></div>
+<div class="card"><h3>伸ばすヒント</h3><ul>${t.grow.map(x=>`<li>${x}</li>`).join('')}</ul></div>
+<div class="card wide"><h3>身近な人との関係</h3><p>${t.rel}</p></div>
+${at?`<div class="card wide"><h3>${at==='A'?'どっしり型（-A）':'こまやか型（-T）'}として</h3><p>${at==='A'?'このタイプの特徴が、落ち着いた自信を伴って出やすい傾向です。失敗から立ち直るのが早い一方、反省点や周りの不安を見落とさないよう意識すると、さらに強みが生きます。':'このタイプの特徴に、振り返りと向上心が加わる傾向です。丁寧で改善が得意な一方、自分を責めすぎて疲れやすいので、できたことを数える習慣が助けになります。'}</p><p class="muted small">この -A／-T は 16Personalities 独自の考え方を参考にした指標で、MBTI にはありません。</p></div>`:''}
+<div class="card wide"><h3>心理機能で見ると（MBTI の元になったユングの理論・参考）</h3>
+<p class="small muted">MBTI では、4文字は「どの心の働きを主に使うか」の組み合わせを表すと考えます。16Personalities はこの考え方を使っていません。</p>
+<div class="fn">${[['主機能','いちばん得意で自然に使う'],['補助機能','主機能を支えてバランスをとる'],['劣等機能','苦手で、強いストレスのときに顔を出しやすい']].map((h,i)=>`<div><span class="small muted">${h[0]}（${h[1]}）</span><b>${FN[fs[i]][0]}（${fs[i]}）</b><span class="small">${FN[fs[i]][1]}</span></div>`).join('')}</div></div>
+</div>`}
+
+function axisBars(p,light){return p.map((v,i)=>{const A=AX[i],hi=v>=50,w=Math.abs(v-50);
+ return`<div class="ax"><div class="lab"><span>${hi?'<b>':''}${A.a} ${A.an} ${v}%${hi?'</b>':''}</span><span class="small">${A.t}</span><span>${hi?'':'<b>'}${100-v}% ${A.bn} ${A.b}${hi?'':'</b>'}</span></div>
+<div class="bar"><i style="${hi?`right:50%;width:${w}%`:`left:50%;width:${w}%`}"></i></div><div class="str">${strength(v)==='ほぼ半々'?`ほぼ半々（わずかに${hi?A.an:A.bn}寄り）`:`${hi?A.an:A.bn}の傾向が${strength(v)}出ています`}</div></div>`}).join('')}
+
+function vResult(p){const c=codeOf(p),t=T[c],g=grp(c),at=p[4]!==undefined?(p[4]>=50?'A':'T'):'';
+ const near=p.slice(0,4).map((v,i)=>Math.abs(v-50)<=5?i:-1).filter(i=>i>=0);
+ const flip=i=>c.split('').map((x,k)=>k===i?(x===AX[i].a?AX[i].b:AX[i].a):x).join('');
+ const id=idOf(p);
+ app.innerHTML=`<section class="band rhead g-${g}"><div class="wrap rgrid"><div>
+<div class="small" style="opacity:.9">あなたのタイプ ・ ${GR[g].n}</div>
+<div class="code">${c}${at?`<small>-${at}</small>`:''}</div>
+<div class="nick">${t.n}</div><p>${t.s}</p></div>
+<div class="axes">${axisBars(p)}</div></div></section>
+<section class="band"><div class="wrap">
+${near.length?`<div class="note"><b>半々に近い指標があります。</b> ${near.map(i=>`${AX[i].an}と${AX[i].bn}`).join('、')}がほぼ同じくらいです。隣のタイプ ${near.map(i=>`<a href="#t-${flip(i).toLowerCase()}">${flip(i)}（${T[flip(i)].n}）</a>`).join('、')} の説明も読んで、しっくりくるほうを自分のタイプと考えてください。</div>`:''}
+${detail(c,at)}
+<h2 style="margin-top:40px">結果を共有する</h2>
+<p>下の結果コードを送れば、相手は「ふたりで比べる」であなたと比べられます。結果を見せるかどうかは自分で決めてください。</p>
+<div class="share"><code id="rc">${c}${at?'-'+at:''} ${id}</code><button id="cp">コピー</button><span id="cpm" class="muted small" aria-live="polite"></span></div>
+<div class="row" style="margin-top:24px"><a class="btn" href="#compare">ふたりで比べる</a><a class="btn ghost" href="#types">16タイプすべて見る</a><button class="ghost" id="again">もう一度診断する</button></div>
+<p class="muted small" style="margin-top:20px">結果は気分や状況で変わることがあります。「当たっている／いない」も含めて、自分を知るきっかけとして使ってください。</p>
+</div></section>`;
+ $('#cp').onclick=async()=>{const s=$('#rc').textContent;try{await navigator.clipboard.writeText(s);$('#cpm').textContent='コピーしました'}catch(e){const r=document.createRange();r.selectNodeContents($('#rc'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);$('#cpm').textContent='選択しました。長押しかCtrl+Cでコピーしてください'}};
+ $('#again').onclick=()=>{ans=Array(Q.length).fill(null);page=0;LS.set('t16-ans',ans);LS.set('t16-page',0);location.hash='quiz'}}
+
+function vType(c){const t=T[c],g=grp(c);
+ app.innerHTML=`<section class="band rhead g-${g}"><div class="wrap">
+<div class="small" style="opacity:.9">${GR[g].n}（${GR[g].d}）</div>
+<div class="code">${c}</div><div class="nick">${t.n}</div><p>${t.s}</p></div></section>
+<section class="band"><div class="wrap">${detail(c,'')}
+<div class="row" style="margin-top:24px"><a class="btn ghost" href="#types">一覧に戻る</a><a class="btn" href="#quiz">自分も診断する</a></div></div></section>`}
+
+function vTypes(){app.innerHTML=`<section class="band"><div class="wrap">
+<h2>16タイプすべて</h2><p>どのタイプの解説も無料で読めます。気になるタイプを選んでください。</p>${mosaic()}
+<h2 style="margin-top:44px">4つの指標（＋参考の1つ）</h2>
+<div class="axdesc">${AX.map(A=>`<div><h3>${A.t}</h3><p><b>${A.a} ${A.an}：</b>${A.ad}</p><p><b>${A.b} ${A.bn}：</b>${A.bd}</p><p class="small muted">${A.not}</p></div>`).join('')}</div>
+</div></section>`}
+
+function vCompare(){const last=LS.get('t16-last',null);const saved=LS.get('t16-cmp',['','']);
+ app.innerHTML=`<section class="band"><div class="narrow">
+<h2>ふたりで比べる</h2>
+<p>二人の結果コード（例：<code>ENTJ-A r-62-55-70-40-60</code>）を入れてください。タイプ名だけ（例：<code>ISFJ</code>）でも比べられますが、割合は目安になります。</p>
+<div class="cmp"><label>Aさん<input type="text" id="ca" value="${(saved[0]||last||'').replace(/"/g,'')}" autocomplete="off"></label>
+<label>Bさん<input type="text" id="cb" value="${(saved[1]||'').replace(/"/g,'')}" autocomplete="off"></label>
+<button id="go">比べる</button></div>
+<div id="out" style="margin-top:24px"></div></div></section>`;
+ const run=()=>{const a=parseCode($('#ca').value),b=parseCode($('#cb').value),o=$('#out');LS.set('t16-cmp',[$('#ca').value,$('#cb').value]);
+  if(!a||!b){o.innerHTML='<p class="note">二人ぶんのコードを入れてください。読み取れない場合は、タイプ名（4文字）だけでも大丈夫です。</p>';return}
+  const n=Math.min(a.p.length,b.p.length),ca=codeOf(a.p),cb=codeOf(b.p);const same=[...Array(n)].filter((_,i)=>(a.p[i]>=50)===(b.p[i]>=50)).length;
+  o.innerHTML=`<p style="font-size:20px"><b><span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}（${T[ca].n}）</b> と <b><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px">B</span>${cb}（${T[cb].n}）</b></p>
+<p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n-same}つが違う側です。${a.only||b.only?'<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>':''}</p>
+${[...Array(n)].map((_,i)=>{const A=AX[i],sa=a.p[i]>=50,sb=b.p[i]>=50;
+ return`<div class="cmprow"><div class="row" style="justify-content:space-between"><b>${A.t}</b><span class="small muted">${A.a} ${A.an} ← → ${A.bn} ${A.b}</span></div>
+<div class="cbar"><span class="dot dA" style="left:${100-a.p[i]}%">A</span><span class="dot dB" style="left:${100-b.p[i]}%">B</span></div>
+<p class="small">${sa!==sb?A.an+'と'+A.bn+'で違います。'+TIP[i].d:(sa?A.an:A.bn)+'で同じです。'+(sa?TIP[i].a:TIP[i].b)}</p></div>`}).join('')}
+<div class="row" style="margin-top:20px"><a class="btn ghost" href="#t-${ca.toLowerCase()}">${ca}の解説</a><a class="btn ghost" href="#t-${cb.toLowerCase()}">${cb}の解説</a></div>`};
+ $('#go').onclick=run;['#ca','#cb'].forEach(s=>$(s).addEventListener('keydown',e=>{if(e.key==='Enter')run()}));
+ if($('#ca').value&&$('#cb').value)run()}
+
+function vAbout(){const R=[
+ ['作った人・権利','キャサリン・ブリッグズとイザベル・マイヤーズ（米国）が開発。現在は The Myers-Briggs Company が権利を持つ','NERIS Analytics（英国）','個人の手作り。質問はすべて独自に作成'],
+ ['理論の土台','ユングのタイプ論（心理機能）','ビッグファイブ（性格研究の主流の5因子モデル）を作り直したものと説明。ユングの心理機能は使わない','MBTIと同じ4つの指標の考え方。心理機能は参考として表示'],
+ ['表記','4文字（例：INTJ）','4文字＋A/T（例：INTJ-A）','4文字＋A/T（A/T は参考）'],
+ ['受け方・費用','日本では日本MBTI協会の認定を受けた人の講習やフィードバックとセットで受ける。質問は非公開で有料','Webで無料。詳しいレポートは有料','無料・登録不要。回答はこの端末の外に送られない'],
+ ['結果の決め方','点数だけで決めず、説明を聞いた本人が「いちばんしっくりくるタイプ」を確かめる','回答の点数で決まる','点数で出し、半々に近い指標は隣のタイプも読むよう案内']];
+ app.innerHTML=`<section class="band"><div class="narrow">
+<h2>MBTI・16Personalities・この診断の違い</h2>
+<p class="lead"><b>結論：ネットで無料で受けられる「MBTI診断」の多くは、正式な MBTI ではありません。</b>有名な 16Personalities も、4文字の表記は同じですが、理論も作った会社も別物です。この診断もMBTIではなく、MBTIの4つの指標の考え方に、16Personalities の5つ目の指標（A/T）を参考として足した独自の簡易版です。</p>
+</div><div class="wrap" style="margin-top:20px"><div class="scroll"><table class="stack"><thead><tr><th></th><th>MBTI（正式）</th><th>16Personalities</th><th>この診断</th></tr></thead>
+<tbody>${R.map(r=>`<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody></table></div></div>
+<div class="narrow" style="margin-top:36px">
+<h2>どれくらい当たるの？</h2>
+<p>性格の心理学研究で主に使われているのは、ビッグファイブ（外向性・協調性・誠実性・神経症傾向・開放性）です。性格は「どちらか一方の型」ではなく「どのくらい強いかの度合い」で連続している、という見方が主流です。</p>
+<p>正式な MBTI についても、受け直すとタイプが変わる人が少なくない、型に分けるのは無理がある、といった批判が研究者から出ています。この診断も同じで、気分や状況で結果は変わります。だからこの診断では、4文字だけでなく割合と強さを表示し、半々に近い指標を目立たせています。</p>
+<h2>共有するときのお願い</h2>
+<ul>
+<li>タイプで人を決めつけない。「〇〇タイプだからこうでしょ」は、日本MBTI協会も「MBTIハラスメント」として注意を呼びかけています。</li>
+<li>採用・配属・評価など、人を選んだり順位をつけたりすることには使わない。</li>
+<li>受けたくない人に無理に勧めない。結果を見せるかどうかは本人が決める。</li>
+<li>違いを知って「接し方を工夫する」ために使う。それが一番役に立つ使い方です。</li>
+</ul>
+<h2>参考にした情報</h2>
+<ul class="small">
+<li><a href="https://www.16personalities.com/articles/mbti-vs-16personalities-whats-the-difference">16Personalities「MBTI vs. 16Personalities」</a>（16Personalities 自身による MBTI との違いの説明）</li>
+<li><a href="https://www.16personalities.com/articles/our-theory">16Personalities「Our Framework」</a>（5つの指標と A/T の説明）</li>
+<li><a href="https://www.j-cast.com/2023/07/03464452.html?p=all">J-CAST ニュース（2023年7月）</a>：日本MBTI協会が「16Personalities とは別物」と注意喚起</li>
+<li><a href="https://www.j-cast.com/2024/08/26491634.html?p=2">J-CAST ニュース（2024年8月）</a>：「MBTIハラスメント」への協会の呼びかけ</li>
+<li><a href="https://bunshun.jp/articles/-/83917">文春オンライン</a>：小塩真司教授（早稲田大学）による無料診断と本来の MBTI の違いの解説</li>
+</ul>
+<p class="small muted">この診断の質問・タイプ名・解説文はすべて独自に作成したもので、MBTI や 16Personalities の質問・文章は使っていません。</p>
+</div></section>`}
+
+/* ---------- ルーティング ---------- */
+function route(){const h=location.hash.slice(1);let r=h;
+ if(h==='quiz')vQuiz();
+ else if(h==='types')vTypes();
+ else if(h==='compare')vCompare();
+ else if(h==='about')vAbout();
+ else if(/^t-[a-z]{4}$/.test(h)&&T[h.slice(2).toUpperCase()]){vType(h.slice(2).toUpperCase());r='types'}
+ else if(h.startsWith('r-')&&parseCode(h)){vResult(parseCode(h).p);r=''}
+ else{vHome();r=''}
+ document.querySelectorAll('nav a[data-r]').forEach(a=>a.classList.toggle('on',a.dataset.r===r));
+ if(h!=='quiz')scrollTo(0,0)}
+addEventListener('hashchange',route);
+route();
+}
+</script>
+</body>
+</html>
