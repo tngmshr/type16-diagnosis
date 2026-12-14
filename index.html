@@ -2058,6 +2058,8 @@ new MutationObserver(function(){
         <button type="button" class="ghost" id="errClear">途中の記録を消す</button>
       </div>
     </div></section>`;
+    document.querySelectorAll('nav a[data-r]').forEach(a => a.classList.remove('on'));
+    try { setQuizMode(false); } catch (e) { /* 何もしない */ }
     $('#errReload').onclick = () => location.reload();
     $('#errClear').onclick = () => { LS.del(KEYS.run); location.hash = ''; location.reload(); };
   }
