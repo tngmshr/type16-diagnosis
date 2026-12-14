@@ -2070,6 +2070,13 @@ new MutationObserver(function(){
     }
 
     document.querySelectorAll('nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === navKey));
+    // 履歴やブックマークで見分けられるよう、画面ごとにタブの題名を変える
+    const BASE = '16タイプ性格診断';
+    const tt = h === 'quiz' ? '診断中' : h.startsWith('facets') ? 'もっと詳しく' : h === 'types' ? '16タイプすべて'
+      : h === 'compare' ? 'ふたりで比べる' : h === 'about' ? 'この診断について'
+      : /^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()] ? `${h.slice(2).toUpperCase()}（${TYPES[h.slice(2).toUpperCase()].name}）`
+      : parsed && TYPES[parsed.type] ? `結果：${parsed.type}${parsed.at ? '-' + parsed.at : ''}（${TYPES[parsed.type].name}）` : '';
+    document.title = tt ? `${tt}｜${BASE}` : BASE;
     if (h !== 'quiz' && !h.startsWith('facets')) scrollTo(0, 0);
   }
 
