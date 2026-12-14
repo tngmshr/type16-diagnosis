@@ -753,8 +753,8 @@ new MutationObserver(function(){
     if (fresh) {
       fresh.onclick = () => {
         LS.del(KEYS.run);
-        location.hash = 'quiz';
-        if (location.hash === '#quiz') route();
+        // すでに #quiz なら hashchange が起きないので自分で描き直す（二重に描かない）
+        if (location.hash === '#quiz') route(); else location.hash = 'quiz';
       };
     }
   }
@@ -1654,8 +1654,8 @@ new MutationObserver(function(){
 
       $('#againBtn').onclick = () => {
         LS.del(KEYS.run);
-        location.hash = 'quiz';
-        if (location.hash === '#quiz') route();
+        // すでに #quiz なら hashchange が起きないので自分で描き直す（二重に描かない）
+        if (location.hash === '#quiz') route(); else location.hash = 'quiz';
       };
     }
 
@@ -1739,7 +1739,7 @@ new MutationObserver(function(){
 
       const tabsHTML = `<div class="tabs">${[0, 1, 2, 3].map(d => {
         const done = allRes.filter(r => r.d === d).every(r => r.done);
-        return `<button type="button" class="tab-btn ${d === curDim ? 'on' : ''}" style="--tc:${DIMS[d].c}" data-d="${d}">
+        return `<button type="button" class="tab-btn ${d === curDim ? 'on' : ''}" aria-pressed="${d === curDim}" style="--tc:${DIMS[d].c}" data-d="${d}">
           ${DIMS[d].n}${done ? ' ✓' : ''}
         </button>`;
       }).join('')}</div>`;
@@ -1862,6 +1862,9 @@ new MutationObserver(function(){
         btn.onclick = () => {
           curDim = Number(btn.dataset.d);
           renderDimView();
+          // 描き直しでフォーカスが失われないよう、押したタブへ戻す
+          const again = app.querySelector(`.tab-btn[data-d="${curDim}"]`);
+          if (again) again.focus({ preventScroll: true });
         };
       });
     }
