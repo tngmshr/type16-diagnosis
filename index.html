@@ -382,6 +382,11 @@ new MutationObserver(function(){
   const AT_TEXT = window.T16_AT;
   const FACETS = window.T16_FACETS;
   const E = window.T16E;
+  if (!QDATA || !TYPES || !FACETS || !E) {
+    const box = document.getElementById('app') || document.body;
+    box.innerHTML = '<section class="band"><div class="narrow"><h2>読み込みに失敗しました</h2><p>診断に必要なファイルを読み込めませんでした。通信の状態を確かめて、ページを再読み込みしてください。</p><p><button type="button" onclick="location.reload()">再読み込み</button></p></div></section>';
+    return;
+  }
 
   const DIMS = E.DIMS;
   const GROUPS = E.GROUPS;
@@ -2033,8 +2038,29 @@ new MutationObserver(function(){
     if (h !== 'quiz' && !h.startsWith('facets')) scrollTo(0, 0);
   }
 
-  window.addEventListener('hashchange', route);
-  route();
+  // 表示中に思わぬ不具合が起きたとき、白い画面のままにしない
+  function showError(err) {
+    try { console.error(err); } catch (e) { /* 何もしない */ }
+    app.innerHTML = `<section class="band"><div class="narrow">
+      <h2>うまく表示できませんでした</h2>
+      <p>申し訳ありません。表示の途中で問題が起きました。もう一度開くか、トップから始め直してください。</p>
+      <p class="small muted">保存された結果は消えていません。何度も起きる場合は、「途中の記録を消す」を試してください（結果は残ります）。</p>
+      <div class="row">
+        <button type="button" id="errReload">もう一度開く</button>
+        <a class="btn ghost" href="#">トップへ</a>
+        <button type="button" class="ghost" id="errClear">途中の記録を消す</button>
+      </div>
+    </div></section>`;
+    $('#errReload').onclick = () => location.reload();
+    $('#errClear').onclick = () => { LS.del(KEYS.run); location.hash = ''; location.reload(); };
+  }
+
+  function safeRoute() {
+    try { route(); } catch (err) { showError(err); }
+  }
+
+  window.addEventListener('hashchange', safeRoute);
+  safeRoute();
 })();
 </script>
 </body>
