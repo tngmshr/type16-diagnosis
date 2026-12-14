@@ -217,6 +217,8 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 
 /* 診断カード */
 .card-stage{perspective:1200px;max-width:440px;margin:0 auto}
+.v1-note{max-width:440px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:.9rem;line-height:1.7}
+.v1-note a{font-weight:700;margin-left:.3em}
 .card-flip{transform-style:preserve-3d;position:relative}
 .card-flip.hidden-start{opacity:0;transform:rotateY(180deg) scale(.92)}
 .card-flip.flipping{animation:cardflip .95s cubic-bezier(.2,.85,.3,1) forwards}
@@ -661,6 +663,10 @@ new MutationObserver(function(){
     const last = LS.get(KEYS.last, null);
     const lastHash = last && Array.isArray(last.p) ? E.hashOf(last.p) : '';
     const lastType = last && Array.isArray(last.p) ? E.typeOf(last.p) + (E.atOf(last.p) ? '-' + E.atOf(last.p) : '') : '';
+    // 第1版で診断したことがあり、第2版の結果がまだ無い人への案内
+    const v1Code = !lastHash ? LS.get('t16-last', null) : null;
+    const v1Parsed = v1Code ? E.parseCode(v1Code) : null;
+    const v1Hash = v1Parsed && v1Parsed.version === 'v1' ? String(v1Code).match(/r-[\d-]+/i)[0] : '';
 
     app.innerHTML = `<section class="band"><div class="wrap hero"><div>
       <h1>16タイプ性格診断</h1>
@@ -672,7 +678,9 @@ new MutationObserver(function(){
           : `<a class="btn" href="#quiz">診断をはじめる</a>`
         }
         ${lastHash ? `<a class="btn ghost" href="#${lastHash}">前回の結果を見る（${lastType}）</a>` : ''}
+        ${v1Hash ? `<a class="btn ghost" href="#${esc(v1Hash)}">第1版の結果を見る（${v1Parsed.type}${v1Parsed.at ? '-' + v1Parsed.at : ''}）</a>` : ''}
       </div>
+      ${v1Hash ? '<p class="small muted" style="margin-top:8px">第1版で診断した結果が残っています。第2版は質問の形が新しくなったので、改めて診断すると違いを比べられます。</p>' : ''}
     </div>${mosaicHTML()}</div></section>
     <section class="band" style="background:var(--soft)"><div class="wrap points">
       <div><h3>二択×4段階の出し分け</h3><p>迷わない人は短く、迷う指標だけじっくり質問を出します。タップで「やや」、強く押すか大きくスワイプで「とても」を答えられます。</p></div>
@@ -1366,8 +1374,12 @@ new MutationObserver(function(){
       }).join('');
     }
 
+    const v1Note = parsed.version === 'v1'
+      ? `<div class="v1-note" role="note"><b>第1版（56問・7段階）の結果です。</b>割合はそのまま第2版の画面で表示しています。第2版は質問の形が変わり、迷った指標を「見極め画面」で確かめられます。<a href="#quiz">第2版で診断し直す</a></div>`
+      : '';
+
     function resultBodyHTML(withFlip) {
-      return `<div class="card-stage">
+      return `${v1Note}<div class="card-stage">
           <div class="card-flip ${withFlip ? 'hidden-start' : ''}" id="cardFlip">
             <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" aria-label="${fullCode} ${esc(td.name)} の診断カード"></canvas>
           </div>
