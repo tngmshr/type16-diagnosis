@@ -1474,7 +1474,7 @@ new MutationObserver(function(){
         </div></div>` : ''}
 
         ${doneFacetDims ? `<details class="deep-wrap" style="margin-top:18px">
-          <summary>もっと詳しくの結果（${doneFacetDims}/4指標済み）</summary>
+          <summary>「もっと詳しく」の結果（4つの指標のうち${doneFacetDims}つ済み）</summary>
           <div class="facet-list" style="margin-top:8px">${facetRes.filter(r => r.done).map(r => {
             const fc = FACETS[r.id];
             const desc = r.side === 'p0' ? fc.p0 : r.side === 'p1' ? fc.p1 : fc.mid;
@@ -1488,7 +1488,7 @@ new MutationObserver(function(){
               ${r.gap ? `<div class="note" style="margin:8px 0 0;border-color:var(--nf)">${esc(fc[r.gap])}</div>` : ''}
             </div>`;
           }).join('')}</div>
-          <div class="row" style="margin-top:12px"><a class="btn sm ghost" href="#facets">もっと詳しくの画面を開く</a></div>
+          <div class="row" style="margin-top:12px"><a class="btn sm ghost" href="#facets">「もっと詳しく」の画面を開く</a></div>
         </details>` : ''}
 
         <details class="deep-wrap" id="deepWrap">
@@ -1508,7 +1508,7 @@ new MutationObserver(function(){
 
           <div class="row" style="margin-top:16px">
             <button type="button" class="ghost sm" id="rechooseToggle">しっくりこない？（指標を選び直す）</button>
-            <a class="btn" href="#facets">もっと詳しく${doneFacetDims ? `（${doneFacetDims}/4指標済み）` : '（20特徴）'}</a>
+            <a class="btn" href="#facets">もっと詳しく${doneFacetDims ? `（${doneFacetDims}/4 済み）` : '（20特徴）'}</a>
             <a class="btn ghost" href="#compare">ふたりで比べる</a>
             <button type="button" class="ghost" id="againBtn">もう一度診断する</button>
           </div>
