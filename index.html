@@ -458,6 +458,10 @@ new MutationObserver(function(){
     else document.documentElement.setAttribute('data-theme', mode);
     const btn = document.getElementById('themeBtn');
     if (btn) btn.textContent = THEME_LAB[mode];
+    // スマホのアドレスバーの色も手動のテーマに合わせる（自動なら端末の設定どおり）
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m, i) => {
+      m.content = mode === 'light' ? '#ffffff' : mode === 'dark' ? '#12141c' : (i === 0 ? '#ffffff' : '#12141c');
+    });
     LS.set(KEYS.theme, mode);
   }
   applyTheme(LS.get(KEYS.theme, 'auto'));
