@@ -429,16 +429,21 @@ new MutationObserver(function(){
     theme: 't16v2-theme'
   };
 
+  // 保存できない環境（プライベートブラウズ・保存の禁止）でも、開いている間はメモリ上で続けられるようにする
+  const MEM = new Map();
   const LS = {
     get(k, fallback) {
+      if (MEM.has(k)) { const m = MEM.get(k); return m == null ? fallback : JSON.parse(m); }
       try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fallback; }
       catch (e) { return fallback; }
     },
     set(k, val) {
-      try { localStorage.setItem(k, JSON.stringify(val)); } catch (e) {}
+      const str = JSON.stringify(val);
+      try { localStorage.setItem(k, str); MEM.delete(k); } catch (e) { MEM.set(k, str); }
     },
     del(k) {
-      try { localStorage.removeItem(k); } catch (e) {}
+      MEM.set(k, null);
+      try { localStorage.removeItem(k); MEM.delete(k); } catch (e) {}
     }
   };
 
