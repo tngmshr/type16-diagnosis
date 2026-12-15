@@ -123,7 +123,7 @@ body.qz-mode #bg{display:block}
 #bg i:nth-child(2){right:-25vmax;bottom:-30vmax;animation:drift2 18s ease-in-out infinite;--g:color-mix(in srgb,var(--c) 60%,#ff4fa0)}
 #bg i:nth-child(3){left:30vw;top:40vh;width:30vmax;height:30vmax;animation:drift1 11s ease-in-out infinite reverse;--g:color-mix(in srgb,var(--c) 50%,#4fd6ff)}
 /* 性能の低い端末では背景を止める */
-html.lite #bg i{animation:none}
+html.lite #bg i,html.lite .qcard .emoji,html.lite .slot .face::after{animation:none}
 html.lite nav{backdrop-filter:none;background:var(--bg)}
 @keyframes drift1{50%{transform:translate(10vw,8vh) scale(1.15)}}
 @keyframes drift2{50%{transform:translate(-12vw,-6vh) scale(.9)}}
@@ -622,6 +622,7 @@ new MutationObserver(function(){
   }
   function burst(x, y, count, spread, colors) {
     if (RM) return;
+    if (LITE) count = Math.ceil(count / 2);
     for (let i = 0; i < count; i++) {
       const el = document.createElement('div');
       el.className = 'pt';
@@ -1962,6 +1963,13 @@ new MutationObserver(function(){
     const overallP = last && Array.isArray(last.p) ? last.p : null;
     const overallType = overallP ? E.typeOf(overallP) : '';
 
+    // 10問の始まりと終わりで中身が入れ替わったら、先頭から読めるようにする
+    function toViewTop() {
+      scrollTo(0, 0);
+      const h = $('#facetDone') || $('#fcard .scene');
+      if (h) h.focus({ preventScroll: true });
+    }
+
     function renderDimView() {
       const answers = LS.get(KEYS.facets, {});
       const dim = DIMS[curDim];
@@ -1992,7 +2000,7 @@ new MutationObserver(function(){
           </div>
           <p class="small muted" style="margin-top:12px">4つの指標をそれぞれ5つの細かい特徴に分けて調べます（各10問・どれからでもOK）。${overallType ? `現在の結果 <b>${overallType}</b> と逆の傾向が出た特徴を目立たせます。` : ''}</p>
           ${tabsHTML}
-          <h3>${esc(dim.n)} の5つの特徴</h3>
+          <h3 id="facetDone" tabindex="-1">${esc(dim.n)} の5つの特徴</h3>
           <div class="facet-list">${dimRes.map(r => {
             const fc = FACETS[r.id];
             const desc = r.side === 'p0' ? fc.p0 : r.side === 'p1' ? fc.p1 : fc.mid;
@@ -2020,18 +2028,28 @@ new MutationObserver(function(){
             <button type="button" class="ghost" id="redoFacetDim">この指標の10問をやり直す</button>
             ${overallP ? `<a class="btn${nextDim != null ? ' ghost' : ''}" href="#${E.hashOf(overallP)}">診断カードに反映して戻る</a>` : ''}
           </div>
+          <p class="small" id="redoNote" role="status" style="margin:8px 0 0"></p>
         </div></section>`;
 
         if ($('#nextFacetDim')) $('#nextFacetDim').onclick = () => {
           curDim = nextDim;
-          scrollTo(0, 0);
           renderDimView();
+          toViewTop();
         };
+        let redoArmed = false;
         $('#redoFacetDim').onclick = () => {
+          // 押し間違いで10問分の回答を失わないよう、2回目で消す
+          if (!redoArmed) {
+            redoArmed = true;
+            $('#redoFacetDim').textContent = '回答を消してやり直す';
+            $('#redoNote').textContent = `「${dim.n}」の10問の回答が消えます。よければもう一度押してください。`;
+            return;
+          }
           const cur = LS.get(KEYS.facets, {});
           dimQs.forEach(q => delete cur[q.id]);
           LS.set(KEYS.facets, cur);
           renderDimView();
+          toViewTop();
         };
       } else {
         const qIdx = nextUnansweredIdx;
@@ -2077,12 +2095,14 @@ new MutationObserver(function(){
             cur[q.id] = E.answerValue(q, k, strong);
             LS.set(KEYS.facets, cur);
             renderDimView();
+            if ($('#facetDone')) toViewTop();
           },
           onNeutral() {
             const cur = LS.get(KEYS.facets, {});
             cur[q.id] = 0;
             LS.set(KEYS.facets, cur);
             renderDimView();
+            if ($('#facetDone')) toViewTop();
           },
           onUndo() {
             if (qIdx === 0) return;
