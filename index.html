@@ -49,6 +49,8 @@ body{
 body.qz-mode{background:var(--bg-qz)}
 h1,h2,h3{font-family:"Zen Maru Gothic","Zen Kaku Gothic New",sans-serif;line-height:1.25;margin:0 0 .5em}
 h1{font-size:clamp(30px,5vw,48px)}
+.vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.vh:focus,h1:focus{outline:none}
 h2{font-size:clamp(22px,3.2vw,30px)}
 h3{font-size:18px}
 a{color:inherit}
@@ -460,6 +462,7 @@ new MutationObserver(function(){
   <a href="#about" data-r="about">この診断について</a>
   <button type="button" class="theme-btn" id="themeBtn">テーマ：自動</button>
 </div></nav>
+<h1 id="pageTitle" class="vh" tabindex="-1" hidden></h1>
 <main id="app"><div class="band"><div class="wrap"><h1>16タイプ性格診断</h1><p>読み込み中…</p><noscript><p><b>この診断は JavaScript を使います。</b>ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p></noscript></div></div></main>
 <footer class="band"><div class="wrap">
   <p>完全無料・登録不要。回答と結果はこの端末のブラウザの中だけで計算し、外へ送りません。</p>
@@ -842,7 +845,7 @@ new MutationObserver(function(){
 
     app.innerHTML = `<section class="band"><div class="wrap hero"><div>
       ${badLink ? `<div class="bad-link" role="status"><b>結果を開けませんでした</b><p>リンクが途中で切れているようです。送ってくれた人に、リンク全体をもう一度送ってもらってください。</p></div>` : ''}
-      <h1>16タイプ性格診断</h1>
+      <h1 tabindex="-1">16タイプ性格診断</h1>
       <p class="lead">日常の場面の二択に答えると、あなた専用の診断カードと14項目の解説が読めます。</p>
       <ul class="facts"><li><b>約4〜5分</b>平均33問（19〜43問）</li><li><b>完全無料</b>登録もいりません</li><li><b>外に送らない</b>回答はこの端末の中だけ</li></ul>
       <div class="row" style="margin-top:14px">
@@ -2327,6 +2330,22 @@ new MutationObserver(function(){
   })();
 
   /* ---------- ルーティング ---------- */
+  // 画面の見出し（読み上げ用）。画面を移ったら見出しへ移し、行き先が伝わり、Tab が中身の先頭から始まるようにする。
+  // 1問ごとの描き直しで消えないよう #app の外に置く。トップは見えている h1 を使う
+  let firstPage = true;
+  function announcePage(title) {
+    const pt = $('#pageTitle');
+    pt.textContent = title;
+    pt.hidden = !title;
+    const a = document.activeElement;
+    // 開いた直後と、画面の側が自分でフォーカスを置いたときは動かさない
+    if (!firstPage && !(a && app.contains(a))) {
+      const to = title ? pt : app.querySelector('h1');
+      if (to) to.focus({ preventScroll: true });
+    }
+    firstPage = false;
+  }
+
   function route() {
     const h0 = location.hash.slice(1);
     // 共有の途中で大文字にされた #t-INTJ なども受け付ける
@@ -2361,7 +2380,11 @@ new MutationObserver(function(){
       navKey = '';
     }
 
-    document.querySelectorAll('nav a[data-r]').forEach(a => a.classList.toggle('on', a.dataset.r === navKey));
+    document.querySelectorAll('nav a[data-r]').forEach(a => {
+      const on = a.dataset.r === navKey;
+      a.classList.toggle('on', on);
+      if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
     navFit(true);
     // 履歴やブックマークで見分けられるよう、画面ごとにタブの題名を変える
     const BASE = '16タイプ性格診断';
@@ -2370,6 +2393,7 @@ new MutationObserver(function(){
       : /^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()] ? `${h.slice(2).toUpperCase()}（${TYPES[h.slice(2).toUpperCase()].name}）`
       : parsed && TYPES[parsed.type] ? `結果：${parsed.type}${parsed.at ? '-' + parsed.at : ''}（${TYPES[parsed.type].name}）` : '';
     document.title = tt ? `${tt}｜${BASE}` : BASE;
+    announcePage(tt);
     // 1問ごとの描き直しはここを通らないので、画面を移ったときは必ず上から見せる
     scrollTo(0, 0);
   }
@@ -2390,6 +2414,7 @@ new MutationObserver(function(){
     document.querySelectorAll('nav a[data-r]').forEach(a => a.classList.remove('on'));
     try { setQuizMode(false); } catch (e) { /* 何もしない */ }
     document.title = 'うまく表示できませんでした｜16タイプ性格診断';
+    announcePage('うまく表示できませんでした');
     scrollTo(0, 0);
     $('#errReload').onclick = () => location.reload();
     // すでに #top にいるときは hashchange が起きないので、自分で描き直す
