@@ -849,7 +849,7 @@ new MutationObserver(function(){
     </div><div>${mosaicHTML()}</div></div></section>
     <section class="band" style="background:var(--soft)"><div class="wrap points">
       <div><h3>二択×4段階の出し分け</h3><p>迷わない人は短く、迷う指標だけじっくり質問を出します。選択肢のタップで「やや」、中の「とても！」ボタンか大きめのスワイプで「とても」と答えられます。</p></div>
-      <div><h3>半々は「見極め画面」で</h3><p>割合が50%前後に並んだ指標は、近い2タイプの説明を比べながら自分でしっくりくる側を選べます。</p></div>
+      <div><h3>半々は「見極め画面」で</h3><p>割合が50%前後に並んだ指標は、暮らしの場面を書いた左右の文を見比べて、しっくりくる側を自分で選べます。</p></div>
       <div><h3>診断カードと20特徴</h3><p>結果の最初はあなた専用のカード1枚。下に14項目の解説と、型どおりでない個性を見つける「もっと詳しく」が続きます。</p></div>
     </div></section>`;
 
@@ -1344,7 +1344,7 @@ new MutationObserver(function(){
 
       ctx.fillStyle = dim.c;
       const fillW = Math.max(18, (barW * pctSide) / 100);
-      roundRectPath(ctx, side === 0 ? barX : barX + barW - fillW, by, fillW, 20, 10);
+      roundRectPath(ctx, barX, by, fillW, 20, 10); // 名前は左に1つだけなので、どちら寄りでも左から伸ばす
       ctx.fill();
 
       // 真ん中（50%）の目印。半々かどうかが棒だけでわかる
@@ -2367,13 +2367,17 @@ new MutationObserver(function(){
       <p class="small muted">保存された結果は消えていません。何度も起きる場合は、「途中の記録を消す」を試してください（結果は残ります）。</p>
       <div class="row">
         <button type="button" id="errReload">もう一度開く</button>
-        <a class="btn ghost" href="#">トップへ</a>
+        <a class="btn ghost" href="#top" id="errTop">トップへ</a>
         <button type="button" class="ghost" id="errClear">途中の記録を消す</button>
       </div>
     </div></section>`;
     document.querySelectorAll('nav a[data-r]').forEach(a => a.classList.remove('on'));
     try { setQuizMode(false); } catch (e) { /* 何もしない */ }
+    document.title = 'うまく表示できませんでした｜16タイプ性格診断';
+    scrollTo(0, 0);
     $('#errReload').onclick = () => location.reload();
+    // すでに #top にいるときは hashchange が起きないので、自分で描き直す
+    $('#errTop').onclick = () => { if (location.hash === '#top') location.reload(); };
     $('#errClear').onclick = () => { LS.del(KEYS.run); location.hash = ''; location.reload(); };
   }
 
