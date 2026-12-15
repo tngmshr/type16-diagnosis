@@ -324,4 +324,31 @@ test('7. index.html 静的検証（JS構文・fetch不使用・t16v2-*・見出�
   }
 });
 
+test('10. 結果コードの入力ゆれ（全角・ダッシュ・URL）と、画面に出す入力例', () => {
+  const same = (a, b) => assert.deepStrictEqual(E.parseCode(a).p, E.parseCode(b).p, a);
+  same('ＩＮＴＪ－Ａ　ｖ２－３８－３０－７１－５５－５８', 'v2-38-30-71-55-58');
+  same('v2ー38ー30ー71ー55ー58', 'v2-38-30-71-55-58');
+  same('v2–38–30–71–55–58', 'v2-38-30-71-55-58');
+  same('https://example.com/#v2-38-30-71-55-58', 'v2-38-30-71-55-58');
+  same('ｅｎｆｐ', 'ENFP');
+  // 「INTJ-A v2-…」の形で書いた例は、コードから出るタイプと同じであること
+  for (const f of ['index.html', 'DESIGN.md', 'README.md']) {
+    const text = fs.readFileSync(path.join(root, f), 'utf8');
+    for (const m of text.matchAll(/([EI][SN][TF][JP])-([AT]) (v2(?:-\d{2}){5})/g)) {
+      const r = E.parseCode(m[3]);
+      assert.strictEqual(`${r.type}-${r.at}`, `${m[1]}-${m[2]}`, `${f} の例: ${m[0]}`);
+    }
+  }
+});
+
+test('11. index.html が読み込むファイルと、共有用の絵がそろっている', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const refs = [...html.matchAll(/(?:src|href)="((?:js|data)\/[\w.-]+|[\w-]+\.png)/g)].map(m => m[1]);
+  const og = html.match(/og:image" content="https:\/\/tngmshr\.github\.io\/type16-diagnosis\/([\w.-]+)"/);
+  assert.ok(og && refs.length >= 5);
+  for (const r of refs.concat(og[1])) assert.ok(fs.existsSync(path.join(root, r)), `無いファイル: ${r}`);
+  const b = fs.readFileSync(path.join(root, og[1]));
+  assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630]);
+});
+
 console.log(`\n合計: ${passed} 件 PASS`);
