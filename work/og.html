@@ -1,7 +1,9 @@
 <!DOCTYPE html>
 <!-- 共有したときに出る絵 img/ogp.png（1200×630）の元。img/types/ の16枚と types.js の切り抜き表を使う。次を実行して作り直す:
      msedge --headless=new --allow-file-access-from-files --hide-scrollbars --window-size=1200,630 --virtual-time-budget=10000 --screenshot=<保存先>/img/ogp.png <このファイルの file:// の場所>
-     第1版の og.png は、共有済みのリンクのために残してある（この頁では作らない） -->
+     第1版の og.png は、共有済みのリンクのために残してある（この頁では作らない）
+     そのあと256色にして軽くする（約590KB→約200KB。Pillow が要る）:
+     python -c "from PIL import Image as I; p='<保存先>/img/ogp.png'; I.open(p).convert('RGB').quantize(256, method=I.Quantize.MEDIANCUT, dither=I.Dither.FLOYDSTEINBERG).save(p, optimize=True)" -->
 <html lang="ja"><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@700&display=swap">
 <style>
