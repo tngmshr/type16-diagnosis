@@ -401,6 +401,10 @@ details.item li{margin:.25em 0}
 .cmp-who>div{background:var(--soft);border-radius:12px;padding:12px}
 .cmp-who b{display:block;font-size:clamp(21px,5vw,30px);line-height:1.3;font-family:"Zen Maru Gothic",sans-serif;word-break:keep-all;margin-top:4px}
 .cmp-who span.small{display:block}
+.cmp-who .art{max-width:210px;margin:0 auto 10px;border-radius:12px;animation:whoA .5s cubic-bezier(.2,1.4,.4,1) both}
+.cmp-who>div+div .art{animation-name:whoB;animation-delay:.12s}
+@keyframes whoA{from{transform:translateX(-30px) rotate(-5deg);opacity:0}}
+@keyframes whoB{from{transform:translateX(30px) rotate(5deg);opacity:0}}
 .res-name{text-align:center;margin:0 0 14px}
 .res-name h2{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.3}
 .res-name h2 span{font-size:.72em}
@@ -1826,7 +1830,7 @@ new MutationObserver(function(){
         return `<div class="rbar-row">
           <div class="lab">
             <span><b>${dim.p[side]} ${dim.pn[side]} ${pctSide}%</b> <span class="small muted">（${dim.n}）</span></span>
-            <span>
+            <span style="margin-left:auto">
               <span class="badge">${cert}</span>
               ${picked ? '<span class="badge picked">自分で選んだ</span>' : ''}
             </span>
@@ -2470,14 +2474,16 @@ new MutationObserver(function(){
 
     app.innerHTML = `<section class="band"><div class="narrow">
       <h2>ふたりで比べる</h2>
-      ${pair ? `<div class="note" id="pairNote"><b>リンクから開いた、二人の比較です</b><p class="small" style="margin:4px 0 10px">あなたの記録は変わりません。下の欄を書き換えると、別の組み合わせも比べられます。</p>
+      ${pair ? `<div class="note" id="pairNote"><b>リンクから開いた、二人の比較です</b><p class="small" style="margin:4px 0 10px">開いても、あなたの記録は変わりません。</p>
         <a class="btn sm ghost" href="${lastV2 ? '#compare' : '#quiz'}">${lastV2 ? '自分の比べる画面を開く' : '自分も診断する'}</a></div>` : ''}
       ${pair ? '' : `<p>二人の結果コード（例：<code>INTJ-A v2-38-30-71-55-58</code>）を入れてください。第1版の <code>r-</code> コードや、タイプ名4文字（例：<code>ISFJ</code>）だけでも比べられます。</p>`}
+      ${pair ? '<details class="pair-more"><summary>別の組み合わせを比べる</summary>' : ''}
       <div class="cmp">
         <label>Aさん<input type="text" id="ca" value="${esc(saved[0] || lastV2Code)}" autocomplete="off" placeholder="例：INTJ-A v2-38-30-71-55-58"></label>
         <label>Bさん<input type="text" id="cb" value="${esc(saved[1] || '')}" autocomplete="off" placeholder="例：ENFP-T v2-65-25-30-40-42"></label>
         <button type="button" id="cmpGo">比べる</button>
       </div>
+      ${pair ? '</details>' : ''}
       ${lastV1 ? `<div class="row" style="margin-top:10px"><button type="button" class="sm ghost" id="useV1Btn">第1版の自分の結果（${esc(lastV1)}）をA欄に入れる</button></div>` : ''}
       <div id="cmpOut" style="margin-top:24px"></div>
     </div></section>`;
@@ -2511,6 +2517,7 @@ new MutationObserver(function(){
       const ca = E.typeOf(a.p);
       const cb = E.typeOf(b.p);
       const rough = a.only || b.only;
+      if (keep !== true) document.title = `${ca}と${cb}の比較｜16タイプ性格診断`; // 組み合わせを変えたらタブの名前も合わせる
       let same = 0, close = 0; // close: 側は分かれたが、ほとんど同じ位置
       const isClose = i => !rough && (a.p[i] >= 50) !== (b.p[i] >= 50) && Math.abs(a.p[i] - b.p[i]) < 10;
       for (let i = 0; i < n; i++) {
@@ -2520,8 +2527,8 @@ new MutationObserver(function(){
       const alike = same + close;
 
       out.innerHTML = `<div class="cmp-who">
-        <div><span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}<b>${esc(TYPES[ca].roleCut).replace('|', '<wbr>')}</b><span class="small">${esc(TYPES[ca].name)}</span></div>
-        <div><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px 0 0">B</span>${cb}<b>${esc(TYPES[cb].roleCut).replace('|', '<wbr>')}</b><span class="small">${esc(TYPES[cb].name)}</span></div>
+        <div>${artHTML(ca, 1)}<span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}<b>${esc(TYPES[ca].roleCut).replace('|', '<wbr>')}</b><span class="small">${esc(TYPES[ca].name)}</span></div>
+        <div>${artHTML(cb, 1)}<span class="dot dB" style="position:static;display:inline-grid;margin:0 6px 0 0">B</span>${cb}<b>${esc(TYPES[cb].roleCut).replace('|', '<wbr>')}</b><span class="small">${esc(TYPES[cb].name)}</span></div>
       </div>
       <p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n - same}つが違う側です${!close ? '' : close === n - same ? `（${close > 1 ? 'どれも' : 'ただし'}ほとんど同じ位置）` : `（うち${close}つは、ほとんど同じ位置）`}。${a.only || b.only ? '<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>' : ''}</p>
       <p class="cmp-sum">${ca === cb ? '同じタイプです。わかり合いやすい反面、二人とも苦手なところが重なります。下の「同じです」の注意を先に読んでおくと安心です。' : alike === n ? '4文字は違いますが、違う側になった指標もほとんど同じ位置です。タイプ名の違いほどには離れていない二人です。' : alike >= n - 1 ? '似た者どうしです。ペースが合いやすく、違う1点がちょうどよい刺激になります。' : alike >= 2 ? '似ているところと違うところが半々です。違う指標では、相手のやり方を「そういう考え方もある」と借りると、二人の幅が広がります。' : '違うところが多い、補い合いの組み合わせです。すれ違いやすい反面、片方の苦手をもう片方が自然に埋められます。'}</p>
