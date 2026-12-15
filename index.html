@@ -1274,7 +1274,7 @@ new MutationObserver(function(){
 
       app.innerHTML = `<section class="band"><div class="narrow">
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
-        <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」はほぼ同点` : `「${esc(dim.n)}」を選び直す`}</h2>
+        <h2 id="confirmTitle" tabindex="-1">${state.fromQuiz || Math.abs(state.rawP[d] - 50) <= 3 ? `「${esc(dim.n)}」はほぼ同点` : `「${esc(dim.n)}」を選び直す`}</h2>
         ${state.fromQuiz && idx === 0 && dims.length >= 3 ? `<p class="v1-note">${dims.length}つの指標がほぼ同点でした。場面によって変わる人や、「どちらとも言えない」が多かった人によくあります。1つずつ見比べて決めていきましょう。決められないものは、そのまま進んでかまいません。</p>` : ''}
         <p class="confirm-now">回答から出た割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
         <p>上から1行ずつ見比べて、当てはまる数が多いほうを選んでください。迷ったら、気を張っていない素の自分で考えるのがおすすめです。</p>
