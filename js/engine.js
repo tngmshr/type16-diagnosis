@@ -226,6 +226,14 @@
     return out;
   }
 
+  // 診断の途中で見極め画面に回す指標。回答がほぼ同点（±3以内＝10問で|s|≤0.5）のものだけ。
+  // 半々（±10）を全部回すと約73%の人に出て、模擬計算では回答より選び直しのほうが外れやすかった（work/sim.js）
+  function confirmDims(pArr) {
+    return borderlineDims(pArr).filter(function (d) {
+      return Math.abs((pArr[d] != null ? pArr[d] : 50) - 50) <= 3;
+    });
+  }
+
   function flipType(code, d) {
     var chars = String(code || '').toUpperCase().split('');
     if (chars.length < 4 || d < 0 || d > 3) return code;
@@ -529,6 +537,7 @@
     atOf: atOf,
     nextQ: nextQ,
     borderlineDims: borderlineDims,
+    confirmDims: confirmDims,
     flipType: flipType,
     pairForDim: pairForDim,
     applyConfirm: applyConfirm,

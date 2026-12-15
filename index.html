@@ -507,7 +507,7 @@ new MutationObserver(function(){
 <script src="data/questions.js?v=65c20266"></script>
 <script src="data/types.js?v=5e2bf129"></script>
 <script src="data/facets.js?v=7044d344"></script>
-<script src="js/engine.js?v=cb2d6ded"></script>
+<script src="js/engine.js?v=8db9abec"></script>
 <script>
 (function(){
   'use strict';
@@ -977,7 +977,7 @@ new MutationObserver(function(){
     </div><div>${mosaicHTML()}</div></div></section>
     <section class="band" style="background:var(--soft)"><div class="wrap points">
       <div><h2 class="h3">二択×4段階の出し分け</h2><p>迷わない人は短く、迷う指標だけじっくり質問を出します。選択肢のタップで「やや」、中の「とても！」ボタンか大きめのスワイプで「とても」と答えられます。</p></div>
-      <div><h2 class="h3">半々は「見極め画面」で</h2><p>4文字を決める指標のうち、割合が50%前後に並んだものは、暮らしの場面を書いた左右の文を見比べて、しっくりくる側を自分で選べます。</p></div>
+      <div><h2 class="h3">同点なら「見極め画面」で</h2><p>4文字を決める指標のうち、回答がほぼ同点になったものは、暮らしの場面を書いた左右の文を見比べて、しっくりくる側を自分で選べます。</p></div>
       <div><h2 class="h3">診断カードと20特徴</h2><p>結果の最初はあなた専用のカード1枚。下に14項目の解説と、型どおりでない個性を見つける「もっと詳しく」が続きます。</p></div>
     </div></section>`;
 
@@ -1058,7 +1058,7 @@ new MutationObserver(function(){
         f.textContent = slotText(d, pVal);
         f.classList.toggle('half', isHalf(pVal));
         if (isHalf(pVal)) {
-          showToast(qzWrap, d < 4 ? `「${DIMS[d].n}」は半々くらい。あとで見比べます` : `「${DIMS[d].n}」は半々くらい`);
+          showToast(qzWrap, E.confirmDims(E.pcts(hist, QDATA.main)).includes(d) ? `「${DIMS[d].n}」はほぼ同点。あとで見比べます` : `「${DIMS[d].n}」は半々くらい`);
           return;
         }
         const [x, y] = centerOf(f);
@@ -1077,7 +1077,7 @@ new MutationObserver(function(){
     function finishQuiz() {
       clearKeyHandler();
       const rawP = E.pcts(hist, QDATA.main);
-      const border = E.borderlineDims(rawP);
+      const border = E.confirmDims(rawP);
       if (border.length) {
         vConfirm({
           rawP,
@@ -1233,8 +1233,8 @@ new MutationObserver(function(){
 
       app.innerHTML = `<section class="band"><div class="narrow">
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
-        <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
-        ${state.fromQuiz && idx === 0 && dims.length >= 3 ? `<p class="v1-note">${dims.length}つの指標が半々に近く出ました。場面によって変わる人や、「どちらとも言えない」が多かった人によくあります。1つずつ見比べて決めていきましょう。決められないものは、そのまま進んでかまいません。</p>` : ''}
+        <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」は、ほぼ同点でした` : `「${esc(dim.n)}」を選び直す`}</h2>
+        ${state.fromQuiz && idx === 0 && dims.length >= 3 ? `<p class="v1-note">${dims.length}つの指標がほぼ同点でした。場面によって変わる人や、「どちらとも言えない」が多かった人によくあります。1つずつ見比べて決めていきましょう。決められないものは、そのまま進んでかまいません。</p>` : ''}
         <p class="confirm-now">回答から出た割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
         <p>上から1行ずつ見比べて、当てはまる数が多いほうを選んでください。迷ったら、気を張っていない素の自分で考えるのがおすすめです。</p>
         <div class="confirm-grid">
@@ -1838,9 +1838,10 @@ new MutationObserver(function(){
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
 
-        ${undecided.length >= 2 ? `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note">
-          <b>${undecided.length}つの指標が半々のままです</b>
-          <p class="small" style="margin:4px 0 0">「${undecided.map(d => esc(DIMS[d].n)).join('」「')}」は、どちらの文字になってもおかしくない割合でした。${type}だけでなく、1文字違いの ${undecided.map(d => { const c = E.flipType(type, d); return `<a href="#t-${c.toLowerCase()}">${c}（${esc(TYPES[c].name)}）</a>`; }).join('、')} も読んで、近いと感じるほうを参考にしてください。</p>
+        ${undecided.length ? `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note">
+          <b>${undecided.length === 1 ? `「${esc(DIMS[undecided[0]].n)}」は半々に近い割合です` : `${undecided.length}つの指標が半々に近い割合です`}</b>
+          <p class="small" style="margin:4px 0 0">${undecided.length > 1 ? `「${undecided.map(d => esc(DIMS[d].n)).join('」「')}」は、` : ''}どちらの文字になってもおかしくない割合でした。${type}だけでなく、1文字違いの ${undecided.map(d => { const c = E.flipType(type, d); return `<a href="#t-${c.toLowerCase()}">${c}（${esc(TYPES[c].name)}）</a>`; }).join('、')} も読んで、近いと感じるほうを参考にしてください。</p>
+          <div class="row" style="margin-top:10px">${undecided.map(d => `<button type="button" class="sm ghost rechoose-dim" data-d="${d}">${esc(DIMS[d].n)}を見比べて選ぶ</button>`).join('')}</div>
         </div></div>` : ''}
 
         ${conflicts.map(c => `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note conflict">
@@ -2558,7 +2559,7 @@ new MutationObserver(function(){
       <p class="lead">この診断は、日常の「場面の二択」に左右それぞれ「とても」「やや」の4段階（迷ったら「どちらとも言えない」）で答えていく出し分け式です。はっきりしている指標は早めに切り上げ、迷っている指標に質問を集めることで、平均約33問・約4〜5分で結果を出せます（はっきりした人は最短19問）。</p>
       <ul>
         <li><b>出し分け式：</b>1周目は5つの指標から2問ずつ出題し、以後はまだ定まっていない指標から優先して出題します。</li>
-        <li><b>見極め画面：</b>4文字を決める4つの指標のうち、割合が50%前後（半々）になったものは、その指標だけに絞った左右3組の文を見比べて、自分で選べます（参考のA/Tは対象外です）。</li>
+        <li><b>見極め画面：</b>4文字を決める4つの指標のうち、回答がほぼ同点（50%から±3以内）になったものは、その指標だけに絞った左右3組の文を見比べて、自分で選べます（参考のA/Tは対象外です）。同点でなくても、結果画面からいつでも選び直せます。</li>
         <li><b>もっと詳しく（20特徴）：</b>4指標をさらに5つずつ（計20特徴）に分けて調べ、型どおりでない個性を拾います。5つのうち4つ以上が4文字と逆に出た指標は、結果画面で見直しをすすめます。</li>
       </ul>
 

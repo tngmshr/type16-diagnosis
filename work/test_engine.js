@@ -189,6 +189,13 @@ test('4. 見極め補正（55%寄せ）と、もっと詳しくの gap 判定', 
   assert.strictEqual(byId['sn-1'].gap, null);
 });
 
+// 見極めに回すのは「ほぼ同点」だけ。半々（±10）の表示の範囲は変えない
+test('4b. 見極めに回すのは±3以内だけで、A/Tは対象外', () => {
+  assert.deepStrictEqual(E.confirmDims([50, 53, 46, 54, 50]), [0, 1]);
+  assert.deepStrictEqual(E.confirmDims([47, 45, 60, 99, 50]), [0]);
+  assert.deepStrictEqual(E.borderlineDims([47, 45, 60, 99, 50]), [0, 1, 2]);
+});
+
 // 5. 戻る（hist を1つ減らす）で確定していた指標が未確定に戻る
 test('5. 戻るで確定指標が未確定に戻り、同じ問題が再出題される', () => {
   const seed = 998877;

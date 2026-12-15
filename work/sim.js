@@ -38,7 +38,12 @@ function answer(q, theta) {
 const counts = [];
 const err = NAMES.map(() => ({ small: [0, 0], mid: [0, 0], big: [0, 0] }));
 let match4 = 0, missNear = 0, missAll = 0; // 4文字とも一致した人／外れた指標のうち半々だったもの
-let borderPeople = 0, borderDims = 0;
+let borderPeople = 0, borderDims = 0, halfPeople = 0, halfDims = 0;
+// 見極めで選び直した後の4文字一致。本人の選び方の正確さは分からないので、揺らぎを3通り仮定して比べる
+const PICK_SIGMA = [0.577, 1, 2];
+const after = { now: [0, 0, 0], half: [0, 0, 0] };
+const rand2 = E.rng(SEED + 777); // 回答の乱数の並びを変えないよう、別の列を使う
+function gauss2() { let u = 0; while (!u) u = rand2(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * rand2()); }
 const used = {};
 
 for (let i = 0; i < N; i++) {
@@ -53,9 +58,18 @@ for (let i = 0; i < N; i++) {
   }
   counts.push(hist.length);
   const p = E.pcts(hist, Q);
-  const bd = E.borderlineDims(p);
+  const bd = E.confirmDims(p);
   if (bd.length) borderPeople++;
   borderDims += bd.length;
+  const hd = E.borderlineDims(p); // 半々（±10）を全部回していた前の条件
+  if (hd.length) halfPeople++;
+  halfDims += hd.length;
+  const pickNoise = [0, 1, 2, 3].map(gauss2);
+  for (const [key, dims] of [['now', bd], ['half', hd]]) {
+    PICK_SIGMA.forEach((sg, i) => {
+      if ([0, 1, 2, 3].every(d => (dims.includes(d) ? theta[d] + pickNoise[d] * sg > 0 : p[d] >= 50) === (theta[d] > 0))) after[key][i]++;
+    });
+  }
   const miss = [0, 1, 2, 3].filter(d => (p[d] >= 50) !== (theta[d] > 0));
   if (!miss.length) match4++;
   missAll += miss.length;
@@ -75,7 +89,10 @@ const avg = counts.reduce((a, b) => a + b, 0) / N;
 const pctl = q => counts[Math.floor((N - 1) * q)];
 console.log(`人数 ${N}、打ち切り |s|≥${STOP}`);
 console.log(`問題数: 最小${counts[0]} 25%=${pctl(.25)} 中央${pctl(.5)} 75%=${pctl(.75)} 最大${counts[N - 1]} 平均${avg.toFixed(1)}`);
-console.log(`見極めに回る人 ${(100 * borderPeople / N).toFixed(1)}%（1人あたり ${(borderDims / N).toFixed(2)} 指標）`);
+console.log(`見極めに回る人 ${(100 * borderPeople / N).toFixed(1)}%（1人あたり ${(borderDims / N).toFixed(2)} 指標）。前の条件（半々±10を全部）なら ${(100 * halfPeople / N).toFixed(1)}%（${(halfDims / N).toFixed(2)} 指標）`);
+for (const [key, name] of [['now', '今の条件'], ['half', '前の条件']]) {
+  console.log(`選び直した後の4文字一致・${name}: ` + PICK_SIGMA.map((sg, i) => `揺らぎ${sg}なら ${(100 * after[key][i] / N).toFixed(1)}%`).join(' / '));
+}
 console.log(`4文字とも一致（見極めで選び直す前） ${(100 * match4 / N).toFixed(1)}%、外れた指標のうち半々（±10）だったもの ${(100 * missNear / Math.max(1, missAll)).toFixed(1)}%`);
 console.log('誤判定率（本当の傾きの大きさ別: |θ|<0.5 / 0.5〜1 / 1以上）');
 for (let d = 0; d < 5; d++) {
