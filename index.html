@@ -693,8 +693,10 @@ new MutationObserver(function(){
   // この端末に残っている自分の結果。割合が壊れている記録は、誤ったタイプを見せないよう無いものとして扱う
   function getLast() {
     const last = LS.get(KEYS.last, null);
-    const ok = last && Array.isArray(last.p) && (last.p.length === 4 || last.p.length === 5) && last.p.every(v => Number.isFinite(v) && v >= 1 && v <= 99);
-    return ok ? last : null;
+    return last && okP(last.p) ? last : null;
+  }
+  function okP(p) {
+    return Array.isArray(p) && (p.length === 4 || p.length === 5) && p.every(v => Number.isFinite(v) && v >= 1 && v <= 99);
   }
 
   // この端末に残っている自分の結果の4文字（無ければ空）
@@ -717,7 +719,7 @@ new MutationObserver(function(){
     return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
   }
 
-  function saveLastResult(pArr, picks, qCount, rawP) {
+  function saveLastResult(pArr, picks, qCount, rawP, rechoose) {
     const data = {
       p: pArr.slice(0, 5),
       raw: (rawP || pArr).slice(0, 5), // 見極めで選ぶ前の割合。選び直しを元に戻したとき、はじめの割合に戻すために残す
@@ -731,6 +733,8 @@ new MutationObserver(function(){
       const old = E.formatCode(prev.p);
       if (cmp.includes(old)) LS.set(KEYS.cmp, cmp.map(c => c === old ? E.formatCode(data.p) : c));
     }
+    // 診断し直した人が前回と見比べられるよう、1回前の割合だけ残す。選び直しは同じ回の続きなので、前回は変えない
+    if (prev) data.before = rechoose ? prev.before : { p: prev.p, date: prev.date };
     LS.set(KEYS.last, data);
     return data;
   }
@@ -1144,7 +1148,7 @@ new MutationObserver(function(){
       if (idx >= dims.length) {
         if (state.fromQuiz) LS.del(KEYS.run); // 見極めの途中で再読み込みしても、回答を失わないようここで消す
         const finalP = E.applyConfirm(workingP, picks);
-        const saved = saveLastResult(finalP, picks, state.qCount, state.rawP);
+        const saved = saveLastResult(finalP, picks, state.qCount, state.rawP, !state.fromQuiz);
         if (state.fromQuiz) {
           pendingReveal = { p: saved.p, qCount: state.qCount };
         }
@@ -1657,6 +1661,27 @@ new MutationObserver(function(){
     const gapItems = facetRes.filter(f => f.done && f.gap);
     const conflicts = E.facetConflicts(facetRes, p);
 
+    // 診断し直した人に、前回から何が変わったかを見せる
+    function beforeHTML() {
+      const b = sameLast ? last.before : null;
+      if (!b || !okP(b.p) || b.p.length !== p.length) return '';
+      const at = (arr, d) => `${DIMS[d].pn[arr[d] >= 50 ? 0 : 1]} ${Math.round(arr[d] >= 50 ? arr[d] : 100 - arr[d])}%`;
+      const all = p.map((v, d) => d);
+      const moved = all.filter(d => (p[d] >= 50) !== (b.p[d] >= 50));
+      const top = all.slice().sort((x, y) => Math.abs(p[y] - b.p[y]) - Math.abs(p[x] - b.p[x]))[0];
+      const code = E.typeOf(b.p) + (E.atOf(b.p) ? '-' + E.atOf(b.p) : '');
+      const when = typeof b.date === 'string' && /^\d{4}\/\d{2}\/\d{2}$/.test(b.date) ? `${b.date}・` : '';
+      const body = moved.length
+        ? `<ul style="margin:4px 0 6px">${moved.map(d => `<li>${esc(DIMS[d].n)}：${esc(at(b.p, d))} → <b>${esc(at(p, d))}</b></li>`).join('')}</ul>
+          <p class="small" style="margin:0">${moved.every(d => Math.abs(p[d] - 50) <= 10 && Math.abs(b.p[d] - 50) <= 10)
+            ? '前回も今回も半々に近い割合なので、文字が入れ替わるのは自然なことです。'
+            : '思い浮かべた場面（仕事のとき・家にいるときなど）や、そのときの気分が違ったのかもしれません。近いと感じるほうを参考にしてください。'}</p>`
+        : `<p class="small" style="margin:4px 0 0">文字は前回と同じです。${Math.abs(p[top] - b.p[top]) >= 8
+            ? `いちばん動いたのは「${esc(DIMS[top].n)}」で、${esc(at(b.p, top))} から ${esc(at(p, top))} になりました。`
+            : '割合もほとんど変わっていません。'}</p>`;
+      return `<div class="note" id="beforeNote" style="margin:0"><b>前回（${when}${code}）との違い</b>${body}</div>`;
+    }
+
     function barsHTML() {
       return p.map((v, d) => {
         const dim = DIMS[d];
@@ -1706,6 +1731,7 @@ new MutationObserver(function(){
         <div class="res-bars">
           ${barsHTML()}
           ${friend ? `<div class="note" style="margin:0 0 14px"><b>さっき見た ${friend.type}（${esc(TYPES[friend.type].name)}）の結果と比べられます</b><p style="margin:8px 0 0"><a class="btn sm" href="#compare">ふたりで比べる</a></p></div>` : ''}
+          ${beforeHTML()}
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
 
