@@ -385,6 +385,8 @@ footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-si
   .stack td::before,.stack tbody th::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}
   .stack tbody th{padding-inline-start:0;font-size:15px}.stack tbody th::before{display:none}
 }
+.bad-link{border:2px solid #d9822b;border-radius:14px;padding:12px 16px;margin-bottom:18px;background:color-mix(in srgb,#d9822b 10%,var(--bg))}
+.bad-link p{margin:4px 0 0;font-size:15px}
 /* 縦の短い画面：問題と選択肢がスクロールなしで1画面に入るように詰める */
 @media(max-height:700px){
   .qz-wrap{padding-top:6px}
@@ -396,6 +398,9 @@ footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-si
   .qcard .emoji{font-size:48px}
   .qcard .scene{padding-bottom:8px}
   .opt{min-height:140px}
+  #fqWrap .tabs{flex-wrap:nowrap;gap:5px;margin-block:4px}
+  #fqWrap .stage{height:360px}#fqWrap .qcard .emoji{font-size:40px}
+  #fqWrap .tab-btn{flex:1 1 0;min-width:0;padding-inline:2px;font-size:12px;white-space:nowrap}
 }
 @media(max-height:480px) and (min-width:560px){
   .qz-mode nav{position:static}
@@ -407,6 +412,9 @@ footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-si
   .qcard>*{grid-column:1}
   .qcard .opts{grid-column:2;grid-row:1/4}
   .qcard .emoji{margin:0}
+  .fq-head{float:right;margin:0!important}.fq-head h2{display:none}
+  #fqWrap .tabs{margin:0 110px 0 0}
+  #fqWrap .stage{height:210px}
   .opt{min-height:0}
   .qz-sub{margin-top:10px}
 }
@@ -811,7 +819,7 @@ new MutationObserver(function(){
   }
 
   /* ---------- トップ ---------- */
-  function vHome() {
+  function vHome(badLink) {
     setQuizMode(false);
     clearKeyHandler();
     const run = LS.get(KEYS.run, null);
@@ -825,6 +833,7 @@ new MutationObserver(function(){
     const v1Hash = v1Parsed && v1Parsed.version === 'v1' ? String(v1Code).match(/r-[\d-]+/i)[0] : '';
 
     app.innerHTML = `<section class="band"><div class="wrap hero"><div>
+      ${badLink ? `<div class="bad-link" role="status"><b>結果を開けませんでした</b><p>リンクが途中で切れているようです。送ってくれた人に、リンク全体をもう一度送ってもらってください。</p></div>` : ''}
       <h1>16タイプ性格診断</h1>
       <p class="lead">日常の場面の二択に答えると、あなた専用の診断カードと14項目の解説が読めます。</p>
       <ul class="facts"><li><b>約4〜5分</b>平均33問（19〜43問）</li><li><b>完全無料</b>登録もいりません</li><li><b>外に送らない</b>回答はこの端末の中だけ</li></ul>
@@ -1977,7 +1986,7 @@ new MutationObserver(function(){
         const answeredInDim = dimQs.slice(0, qIdx).filter(x => answers[x.id] != null);
 
         app.innerHTML = `<div class="qz-wrap" id="fqWrap">
-          <div class="row" style="justify-content:space-between;margin-bottom:6px">
+          <div class="row fq-head" style="justify-content:space-between;margin-bottom:6px">
             <h2 style="margin:0;font-size:20px">もっと詳しく</h2>
             ${overallP ? `<a class="btn sm ghost" href="#${E.hashOf(overallP)}">結果に戻る</a>` : ''}
           </div>
@@ -2307,7 +2316,7 @@ new MutationObserver(function(){
     // 共有の途中で大文字にされた #t-INTJ なども受け付ける
     const h = /^t-[A-Za-z]{4}$/.test(h0) ? h0.toLowerCase() : h0;
     let navKey = h;
-    const parsed = (h.startsWith('v2-') || h.startsWith('r-')) ? E.parseCode(h) : null;
+    const parsed = /^(v2|r)-/i.test(h) ? E.parseCode(h) : null;
 
     if (h === 'quiz') {
       vQuiz(false);
@@ -2331,7 +2340,8 @@ new MutationObserver(function(){
       vResult(parsed);
       navKey = '';
     } else {
-      vHome();
+      // 共有リンクが途中で切れていたときは、黙ってトップを出さずに理由を知らせる
+      vHome(/^(v2|r|t)-/i.test(h));
       navKey = '';
     }
 
@@ -2344,7 +2354,8 @@ new MutationObserver(function(){
       : /^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()] ? `${h.slice(2).toUpperCase()}（${TYPES[h.slice(2).toUpperCase()].name}）`
       : parsed && TYPES[parsed.type] ? `結果：${parsed.type}${parsed.at ? '-' + parsed.at : ''}（${TYPES[parsed.type].name}）` : '';
     document.title = tt ? `${tt}｜${BASE}` : BASE;
-    if (h !== 'quiz' && !h.startsWith('facets')) scrollTo(0, 0);
+    // 1問ごとの描き直しはここを通らないので、画面を移ったときは必ず上から見せる
+    scrollTo(0, 0);
   }
 
   // 表示中に思わぬ不具合が起きたとき、白い画面のままにしない
