@@ -701,9 +701,10 @@ new MutationObserver(function(){
     return d.getFullYear() + '/' + String(d.getMonth() + 1).padStart(2, '0') + '/' + String(d.getDate()).padStart(2, '0');
   }
 
-  function saveLastResult(pArr, picks, qCount) {
+  function saveLastResult(pArr, picks, qCount, rawP) {
     const data = {
       p: pArr.slice(0, 5),
+      raw: (rawP || pArr).slice(0, 5), // 見極めで選ぶ前の割合。選び直しを元に戻したとき、はじめの割合に戻すために残す
       picks: picks || {},
       date: todayStr(),
       qCount: qCount || null
@@ -838,13 +839,16 @@ new MutationObserver(function(){
         st.classList.toggle('show', r > 0.3);
       }
     });
-    const up = () => {
+    const up = e => {
       if (x0 === null) return;
       x0 = null;
+      // 指を離した場所しだいで click が来ないことがある。次のキー操作などの選択まで捨てないよう、ここで戻す
+      setTimeout(() => { moved = false; }, 0);
       card.style.transition = '';
       const r = Math.abs(dx) / (card.offsetWidth || 320);
       if (st) st.classList.remove('show');
-      if (r > 0.3) {
+      // 電話の着信や画面のスクロールで途切れたとき（pointercancel）は、答えたことにしない
+      if (r > 0.3 && e.type === 'pointerup') {
         choose(dx < 0 ? 'a' : 'b', r > 0.6, true);
       } else {
         card.style.transition = 'transform .4s cubic-bezier(.3,1.8,.5,1)';
@@ -954,7 +958,9 @@ new MutationObserver(function(){
       }).join('');
     }
 
+    const spinning = new Set();
     function spinSlot(d) {
+      if (spinning.has(d) || shown.has(d) || !E.isDone(hist, QDATA.main, d)) return; // 早く答えたときの二重回しと、戻った後の決定を防ぐ
       const el = document.getElementById('sl' + d);
       if (!el) return;
       const f = el.querySelector('.face');
@@ -966,10 +972,13 @@ new MutationObserver(function(){
         return;
       }
       el.classList.add('spin');
+      spinning.add(d);
       let i = 0;
       const t = setInterval(() => { f.textContent = DIMS[d].p[i++ % 2]; }, 70);
       setTimeout(() => {
         clearInterval(t);
+        spinning.delete(d);
+        if (!E.isDone(hist, QDATA.main, d)) return; // 回っている間に「ひとつ戻る」を押した
         shown.add(d);
         if (!el.isConnected) return; // 見極め画面などへ移った後に、粒を画面の隅へ散らさない
         el.classList.remove('spin');
@@ -1119,7 +1128,7 @@ new MutationObserver(function(){
       if (idx >= dims.length) {
         if (state.fromQuiz) LS.del(KEYS.run); // 見極めの途中で再読み込みしても、回答を失わないようここで消す
         const finalP = E.applyConfirm(workingP, picks);
-        const saved = saveLastResult(finalP, picks, state.qCount);
+        const saved = saveLastResult(finalP, picks, state.qCount, state.rawP);
         if (state.fromQuiz) {
           pendingReveal = { p: saved.p, qCount: state.qCount };
         }
@@ -1139,7 +1148,7 @@ new MutationObserver(function(){
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
         <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
         ${state.fromQuiz && idx === 0 && dims.length >= 3 ? `<p class="v1-note">${dims.length}つの指標が半々に近く出ました。場面によって変わる人や、「どちらとも言えない」が多かった人によくあります。1つずつ見比べて決めていきましょう。決められないものは、そのまま進んでかまいません。</p>` : ''}
-        <p class="confirm-now">いまの割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
+        <p class="confirm-now">回答から出た割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
         <p>上から1行ずつ見比べて、当てはまる数が多いほうを選んでください。迷ったら、気を張っていない素の自分で考えるのがおすすめです。</p>
         <div class="confirm-grid">
           <div class="confirm-card">
@@ -1171,6 +1180,8 @@ new MutationObserver(function(){
         btn.onclick = () => {
           const side = Number(btn.dataset.side);
           picks[d] = side;
+          // 選び直しで、回答どおりの側（半々ではない）に戻したときは「自分で選んだ」にしない
+          if (Math.abs(state.rawP[d] - 50) > 10 && (state.rawP[d] >= 50 ? 0 : 1) === side) delete picks[d];
           idx++;
           scrollTo(0, 0);
           drawStep();
@@ -1602,6 +1613,13 @@ new MutationObserver(function(){
     const last = LS.get(KEYS.last, null);
     const sameLast = last && Array.isArray(last.p) && E.hashOf(last.p) === E.hashOf(p);
     const picks = sameLast && last.picks ? last.picks : {};
+    // 見極めで選ぶ前の割合。前の版の記録や壊れた記録では、いまの割合をそのまま使う
+    const rawOK = sameLast && Array.isArray(last.raw) && last.raw.length === p.length && last.raw.every(v => Number.isFinite(v) && v >= 1 && v <= 99)
+      && E.hashOf(E.applyConfirm(last.raw, picks)) === E.hashOf(p);
+    const rawP = rawOK ? last.raw : p;
+    // 届いた結果を見てから診断した人に、その相手と比べる入口を出す
+    const cmpWait = sameLast ? LS.get(KEYS.cmp, null) : null;
+    const friend = Array.isArray(cmpWait) && !cmpWait[0] && typeof cmpWait[1] === 'string' ? E.parseCode(cmpWait[1]) : null;
     // 届いた結果はいつの診断かわからないので、今日の日付を入れない
     const dateStr = sameLast ? (last.date || todayStr()) : '';
     // 人から届いた結果URLでは、自分の「もっと詳しく」の回答を混ぜず、選び直しで自分の結果を上書きしない
@@ -1671,6 +1689,7 @@ new MutationObserver(function(){
 
         <div class="res-bars">
           ${barsHTML()}
+          ${friend ? `<div class="note" style="margin:0 0 14px"><b>さっき見た ${friend.type}（${esc(TYPES[friend.type].name)}）の結果と比べられます</b><p style="margin:8px 0 0"><a class="btn sm" href="#compare">ふたりで比べる</a></p></div>` : ''}
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
 
@@ -1885,7 +1904,7 @@ new MutationObserver(function(){
         btn.onclick = () => {
           const d = Number(btn.dataset.d);
           vConfirm({
-            rawP: p,
+            rawP,
             dims: [d],
             picks,
             qCount: sameLast ? last.qCount : null,
@@ -1900,8 +1919,12 @@ new MutationObserver(function(){
       };
 
       wireClearRecords();
+      // 届いた結果から自分の診断へ進むときは相手のコードを覚えておき、終わったらすぐ比べられるようにする
+      const keepFriend = () => { if (!sameLast) LS.set(KEYS.cmp, ['', codeStr]); };
+      app.querySelectorAll('.start-own').forEach(a => { a.onclick = keepFriend; });
       $('#againBtn').onclick = () => {
-        LS.del(KEYS.run);
+        keepFriend();
+        if (sameLast) LS.del(KEYS.run); // 届いた結果を見ただけの人の、途中の回答は消さない
         // すでに #quiz なら hashchange が起きないので自分で描き直す（二重に描かない）
         if (location.hash === '#quiz') route(); else location.hash = 'quiz';
       };
