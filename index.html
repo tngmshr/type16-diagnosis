@@ -1248,6 +1248,7 @@ new MutationObserver(function(){
       };
     }
 
+    scrollTo(0, 0); // 結果画面の下から来ると、前の位置のままで見出しと1枚目が隠れる
     drawStep();
   }
 
@@ -1479,12 +1480,16 @@ new MutationObserver(function(){
     ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
     ctx.textAlign = 'left';
     const nameStr = (opts.name || '').trim();
-    ctx.fillText(nameStr ? `${nameStr} さん` : '16タイプ性格診断 第2版', 74, footY);
-
-    ctx.textAlign = 'right';
     // 名前を入れたときも、どの診断のカードかわかるように右下に診断名を添える
     const dateStr2 = opts.date || '';
-    ctx.fillText(nameStr ? `16タイプ性格診断  ${dateStr2}`.trim() : dateStr2, W - 74, footY);
+    const footR = nameStr ? `16タイプ性格診断  ${dateStr2}`.trim() : dateStr2;
+    const footRW = ctx.measureText(footR).width;
+    ctx.textAlign = 'right';
+    ctx.fillText(footR, W - 74, footY);
+    ctx.textAlign = 'left';
+    const footL = nameStr ? `${nameStr} さん` : '16タイプ性格診断 第2版';
+    fitFont(ctx, footL, 700, 26, 16, W - 148 - footRW - 28); // 長い名前が右の文字に重ならないように縮める
+    ctx.fillText(footL, 74, footY);
   }
 
   function exportCardPngBlob(canvas, opts) {
@@ -1974,6 +1979,8 @@ new MutationObserver(function(){
       if ($('#itsMine')) $('#itsMine').onclick = () => {
         // 控えておいたURLから自分の結果を戻す。いつの診断かはわからないので日付は空にする
         LS.set(KEYS.last, { p: p.slice(0, 5), raw: p.slice(0, 5), picks: {}, date: '', qCount: null });
+        const nm = $('#cardNameInput');
+        if (nm && nm.value) LS.set(KEYS.name, nm.value); // 先に入れた名前を消さない
         route();
       };
       const keepFriend = () => { if (!sameLast && !isBefore) LS.set(KEYS.cmp, ['', codeStr]); };
