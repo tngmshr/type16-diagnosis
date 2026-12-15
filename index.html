@@ -100,6 +100,14 @@ input[type=text]{
 /* 白い文字を載せるので、グループ色を少し濃くして 4.5:1 以上を確保 */
 .g-NT{background:var(--nt)}.g-NF{background:#b8324f}.g-SJ{background:#0d6e78}.g-SP{background:#a85a00}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--sub)}
+.code-poles{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none;font-size:14px}
+.code-poles li{margin:0;padding:3px 10px;border:1px solid rgba(255,255,255,.65);border-radius:999px}
+.near-types{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+.near-types a{display:block;padding:12px 14px;border:2px solid var(--line);border-radius:12px;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.55}
+.near-types a:hover{border-color:var(--ink)}
+.near-types b{display:block;font-size:15px}
+.near-types span{color:var(--sub)}
+.pager{display:flex;justify-content:space-between;gap:8px;margin-top:24px}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 .points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .points div{border-top:3px solid var(--ink);padding-top:10px}
@@ -365,6 +373,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-si
 @media(max-width:600px){
   .fn4,.tips4,.axdesc,.cmp{grid-template-columns:minmax(0,1fr)}
   .tile{padding:8px 6px;min-height:72px}
+  .near-types{grid-template-columns:minmax(0,1fr)}
   .stage{height:465px}
   .qcard .scene{font-size:17px}
   .opt{font-size:13.5px;min-height:152px}
@@ -803,7 +812,7 @@ new MutationObserver(function(){
         ${v1Hash ? `<a class="btn ghost" href="#${esc(v1Hash)}">第1版の結果を見る（${v1Parsed.type}${v1Parsed.at ? '-' + v1Parsed.at : ''}）</a>` : ''}
       </div>
       ${v1Hash ? '<p class="small muted" style="margin-top:8px">第1版で診断した結果が残っています。第2版は質問の形が新しくなったので、改めて診断すると違いを比べられます。</p>' : ''}
-    </div>${mosaicHTML()}</div></section>
+    </div><div>${mosaicHTML()}</div></div></section>
     <section class="band" style="background:var(--soft)"><div class="wrap points">
       <div><h3>二択×4段階の出し分け</h3><p>迷わない人は短く、迷う指標だけじっくり質問を出します。選択肢のタップで「やや」、中の「とても！」ボタンか大きめのスワイプで「とても」と答えられます。</p></div>
       <div><h3>半々は「見極め画面」で</h3><p>割合が50%前後に並んだ指標は、近い2タイプの説明を比べながら自分でしっくりくる側を選べます。</p></div>
@@ -2034,19 +2043,39 @@ new MutationObserver(function(){
     clearKeyHandler();
     const t = TYPES[code];
     const g = GROUPS[E.groupOf(code)];
-    app.innerHTML = `<section class="band rhead g-${g.id}"><div class="wrap">
+    const at = ORDER.indexOf(code);
+    const prev = ORDER[(at + ORDER.length - 1) % ORDER.length];
+    const next = ORDER[(at + 1) % ORDER.length];
+    const last = LS.get(KEYS.last, null);
+    const hasLast = !!(last && Array.isArray(last.p));
+    const poleOf = (c, d) => DIMS[d].pn[DIMS[d].p[0] === c[d] ? 0 : 1];
+    app.innerHTML = `<section class="band rhead g-${g.id}"><div class="narrow">
       <div class="small" style="opacity:.9">${esc(g.n)}（${esc(g.d)}）</div>
       <div class="code">${code}</div>
       <div class="nick">${esc(t.name)}</div>
       <p>${esc(t.one)}</p>
+      <ul class="code-poles" aria-label="4文字の意味">${[0, 1, 2, 3].map(d => `<li><b>${code[d]}</b> ${esc(poleOf(code, d))}</li>`).join('')}</ul>
     </div></section>
-    <section class="band"><div class="wrap">
+    <section class="band"><div class="narrow">
       ${render14Items(code, { defaultOpen: [1, 2, 3, 7] })}
+      <h3 style="margin-top:32px">1文字だけ違うタイプ</h3>
+      <div class="near-types">${[0, 1, 2, 3].map(d => {
+        const alt = E.flipType(code, d);
+        return `<a href="#t-${alt.toLowerCase()}"><b>${alt}・${esc(TYPES[alt].name)}</b><span>${esc(poleOf(code, d))}ではなく${esc(poleOf(alt, d))}。${esc(TYPES[alt].one)}</span></a>`;
+      }).join('')}</div>
       <div class="row" style="margin-top:24px">
+        ${hasLast ? '<button type="button" id="cmpType">自分の結果と比べる</button>' : '<a class="btn" href="#quiz">自分も診断する</a>'}
         <a class="btn ghost" href="#types">一覧に戻る</a>
-        <a class="btn" href="#quiz">自分も診断する</a>
+      </div>
+      <div class="pager" role="navigation" aria-label="前後のタイプ">
+        <a class="btn ghost sm" href="#t-${prev.toLowerCase()}">← ${prev}</a>
+        <a class="btn ghost sm" href="#t-${next.toLowerCase()}">${next} →</a>
       </div>
     </div></section>`;
+    if ($('#cmpType')) $('#cmpType').onclick = () => {
+      LS.set(KEYS.cmp, [E.formatCode(last.p), code]);
+      location.hash = 'compare';
+    };
   }
 
   /* ---------- ふたりで比べる ---------- */
@@ -2180,9 +2209,9 @@ new MutationObserver(function(){
     ];
     const accRows = [
       ['第1版（7段階×56問）', '56問', '88.5%', '約61%'],
-      ['旧案（二択の出し分け 3〜5問）', '約18問', '82.1%', '約45%'],
-      ['4段階の出し分け 3〜5問', '約19問', '83.8%', '約49%'],
-      ['第2版（4段階の出し分け 3〜10問）', '約30問（実測は平均約33問）', '88.1%', '約60%']
+      ['採用しなかった案（二択の出し分け 3〜5問）', '約18問', '82.1%', '約45%'],
+      ['採用しなかった案（4段階の出し分け 3〜5問）', '約19問', '83.8%', '約49%'],
+      ['第2版（4段階の出し分け 3〜10問）', '約30問（実際の質問での模擬回答では約33問）', '88.1%', '約60%']
     ];
 
     app.innerHTML = `<section class="band"><div class="narrow">
@@ -2196,7 +2225,8 @@ new MutationObserver(function(){
 
       <h2 style="margin-top:32px">精度についての考え方</h2>
       <p>性格は「どちらか一方の型」ではなく連続したグラデーションです。そのため、割合が50%に近い人ほど結果が揺れやすくなります。この診断では「4文字は目安で、割合のほうが本体」として割合と確かさを必ず表示し、見極め画面で補っています。</p>
-      <p class="small muted">※ 下の表は20万人の仮想回答者を用いた項目反応理論（1問の識別力1.5を仮定）による<b>仮定に基づく試算であり、実測ではありません</b>。</p>
+      <p>コンピューター上の仮の回答者で試すと、4文字すべてが「本当のタイプ」と一致したのは<b>10人中6人ほど</b>でした。外れた人のほとんどは、どこかの指標が半々に近い人です。4文字のうち1つくらいは違って出ることがある、と考えて読んでください。</p>
+      <p class="small muted">※ 下の表は、仮の回答者20万人で計算した<b>試算です。実際の利用者で確かめた数字ではありません</b>（項目反応理論で、1問の識別力を1.5と仮定）。問題数の平均と所要時間も、模擬回答から出した目安です。</p>
       <div class="scroll"><table class="stack">
         <thead><tr><th>方式</th><th>問題数（全体）</th><th>1文字の一致</th><th>4文字全部</th></tr></thead>
         <tbody>${accRows.map(r => `<tr><th scope="row">${r[0]}</th><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')}</tbody>
