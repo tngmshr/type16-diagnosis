@@ -59,7 +59,8 @@ p{margin:0 0 .8em}
 
 /* ナビ */
 nav{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:6px max(4.5vw,14px)}
+nav .wrap{display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;padding:6px max(4.5vw,14px)}
+nav .wrap::-webkit-scrollbar{display:none}
 nav a,nav .theme-btn{flex:none;text-decoration:none;padding:8px 12px;border-radius:8px;font-weight:700;font-size:14px;color:var(--sub);min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
 nav a.on{color:var(--ink);background:var(--soft)}
 /* 狭い画面では横に続きがあることを、右端をぼかして知らせる（端まで送ると消える） */
@@ -1092,6 +1093,12 @@ new MutationObserver(function(){
     return lines;
   }
 
+  // 1行に収まるまで文字を小さくする
+  function fitFont(ctx, text, weight, size, min, maxW) {
+    do { ctx.font = `${weight} ${size}px "Zen Kaku Gothic New", sans-serif`; size--; }
+    while (size >= min && ctx.measureText(text).width > maxW);
+  }
+
   function loadOptionalImage(src) {
     return new Promise(resolve => {
       const img = new Image();
@@ -1114,9 +1121,7 @@ new MutationObserver(function(){
     const g = GROUPS[E.groupOf(type)];
     const rarity = E.cardRarity(p);
     const cardNo = E.cardNumber(p);
-    const facetAns = LS.get(KEYS.facets, {});
-    const facetRes = Object.keys(facetAns).length ? E.scoreFacets(facetAns, QDATA.facets, QDATA.facetQ, p) : [];
-    const pLine = E.personalLine(p, facetRes);
+    const pLine = E.personalLine(p, opts.facets || []);
 
     // 1. 外枠グラデーション
     const bgGrad = ctx.createLinearGradient(0, 0, W, H);
@@ -1151,8 +1156,8 @@ new MutationObserver(function(){
     ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
     ctx.fillText(`${rarity.label}  |  ${cardNo}`, W - 74, 96);
 
-    // 4. 正方形イラスト枠（幅の約2/3 = 520px）
-    const boxSize = 480;
+    // 4. 正方形イラスト枠。下の文字をスマホでも読める大きさにするため 440px に抑える
+    const boxSize = 440;
     const boxX = (W - boxSize) / 2;
     const boxY = 126;
 
@@ -1173,10 +1178,10 @@ new MutationObserver(function(){
       const sy = (ih - side) / 2;
       ctx.drawImage(opts.img, sx, sy, side, side, boxX, boxY, boxSize, boxSize);
     } else {
-      // 淡い装飾円＋絵文字
-      ctx.fillStyle = 'rgba(255,255,255,0.12)';
+      // 明るい円＋絵文字（INTJ の駒のような暗い絵文字も見えるように地を明るくする）
+      ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.beginPath();
-      ctx.arc(W / 2, boxY + boxSize / 2, 168, 0, Math.PI * 2);
+      ctx.arc(W / 2, boxY + boxSize / 2, 160, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
@@ -1196,44 +1201,44 @@ new MutationObserver(function(){
     ctx.textAlign = 'center';
     ctx.fillStyle = gt;
     ctx.font = '700 72px "Zen Maru Gothic", sans-serif';
-    ctx.fillText(fullCode, W / 2, 686);
+    ctx.fillText(fullCode, W / 2, 644);
 
     ctx.fillStyle = '#1b1d24';
     ctx.font = '700 44px "Zen Maru Gothic", sans-serif';
-    ctx.fillText(td.name, W / 2, 744);
+    ctx.fillText(td.name, W / 2, 702);
 
     ctx.fillStyle = '#4a4e5a';
-    ctx.font = '400 28px "Zen Kaku Gothic New", sans-serif';
-    const oneLines = wrapTextLines(ctx, td.one, 900, 2);
+    ctx.font = '400 31px "Zen Kaku Gothic New", sans-serif';
+    const oneLines = wrapTextLines(ctx, td.one, 920, 2);
     oneLines.forEach((ln, i) => {
-      ctx.fillText(ln, W / 2, 792 + i * 36);
+      ctx.fillText(ln, W / 2, 752 + i * 38);
     });
 
     // 6. キーワード3つ
-    const keysY = oneLines.length > 1 ? 848 : 832;
+    const keysY = oneLines.length > 1 ? 808 : 780;
     const kwGap = 18;
-    ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
+    ctx.font = '700 29px "Zen Kaku Gothic New", sans-serif';
     const kwWidths = td.keys.map(k => ctx.measureText(k).width + 44);
     const totalKwW = kwWidths.reduce((a, b) => a + b, 0) + kwGap * (td.keys.length - 1);
     let kx = (W - totalKwW) / 2;
     td.keys.forEach((k, idx) => {
       const kw = kwWidths[idx];
       ctx.fillStyle = 'rgba(27,29,36,0.06)';
-      roundRectPath(ctx, kx, keysY, kw, 48, 24);
+      roundRectPath(ctx, kx, keysY, kw, 52, 26);
       ctx.fill();
       ctx.strokeStyle = g.c;
       ctx.lineWidth = 2;
       ctx.stroke();
       ctx.fillStyle = '#1b1d24';
       ctx.textAlign = 'center';
-      ctx.fillText(k, kx + kw / 2, keysY + 33);
+      ctx.fillText(k, kx + kw / 2, keysY + 36);
       kx += kw + kwGap;
     });
 
     // 7. 5指標の割合バー
-    let by = keysY + 84;
-    const barX = 240;
-    const barW = 540;
+    let by = keysY + 86;
+    const barX = 306;
+    const barW = 548;
     for (let d = 0; d < p.length; d++) {
       const dim = DIMS[d];
       const val = p[d];
@@ -1242,52 +1247,53 @@ new MutationObserver(function(){
 
       ctx.textAlign = 'right';
       ctx.fillStyle = '#1b1d24';
-      ctx.font = '700 23px "Zen Kaku Gothic New", sans-serif';
-      ctx.fillText(`${dim.p[side]} ${dim.pn[side]}`, barX - 18, by + 16);
+      ctx.font = '700 29px "Zen Kaku Gothic New", sans-serif';
+      ctx.fillText(`${dim.p[side]} ${dim.pn[side]}`, barX - 18, by + 20);
 
       ctx.fillStyle = '#e5e7ec';
-      roundRectPath(ctx, barX, by, barW, 18, 9);
+      roundRectPath(ctx, barX, by, barW, 20, 10);
       ctx.fill();
 
       ctx.fillStyle = dim.c;
       const fillW = Math.max(18, (barW * pctSide) / 100);
-      roundRectPath(ctx, side === 0 ? barX : barX + barW - fillW, by, fillW, 18, 9);
+      roundRectPath(ctx, side === 0 ? barX : barX + barW - fillW, by, fillW, 20, 10);
       ctx.fill();
+
+      // 真ん中（50%）の目印。半々かどうかが棒だけでわかる
+      ctx.fillStyle = 'rgba(27,29,36,0.35)';
+      ctx.fillRect(barX + barW / 2 - 1.5, by - 4, 3, 28);
 
       ctx.textAlign = 'left';
       ctx.fillStyle = '#1b1d24';
-      ctx.fillText(`${pctSide}%`, barX + barW + 16, by + 16);
-      by += 40;
+      ctx.fillText(`${pctSide}%`, barX + barW + 16, by + 20);
+      by += 46;
     }
 
     // 8. あなたらしさ 1行
-    const plBoxY = 1112;
+    const plBoxY = 1106;
     ctx.fillStyle = '#f2f3f7';
-    roundRectPath(ctx, 74, plBoxY, W - 148, 98, 18);
+    roundRectPath(ctx, 74, plBoxY, W - 148, 112, 18);
     ctx.fill();
     ctx.fillStyle = gt;
     ctx.textAlign = 'left';
-    ctx.font = '700 22px "Zen Kaku Gothic New", sans-serif';
-    ctx.fillText('あなたらしさ', 98, plBoxY + 34);
+    ctx.font = '700 25px "Zen Kaku Gothic New", sans-serif';
+    ctx.fillText('あなたらしさ', 98, plBoxY + 40);
     ctx.fillStyle = '#1b1d24';
-    ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
-    const plLines = wrapTextLines(ctx, pLine, W - 196, 2);
-    plLines.forEach((ln, i) => {
-      ctx.fillText(ln, 98, plBoxY + 70 + i * 30);
-    });
+    fitFont(ctx, pLine, 700, 31, 20, W - 196);
+    ctx.fillText(pLine, 98, plBoxY + 86);
 
     // 9. 名前・診断日
     const footY = 1272;
     ctx.fillStyle = '#5b5f6b';
-    ctx.font = '700 24px "Zen Kaku Gothic New", sans-serif';
+    ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
     ctx.textAlign = 'left';
     const nameStr = (opts.name || '').trim();
     ctx.fillText(nameStr ? `${nameStr} さん` : '16タイプ性格診断 第2版', 74, footY);
 
     ctx.textAlign = 'right';
     // 名前を入れたときも、どの診断のカードかわかるように右下に診断名を添える
-    const dateStr2 = opts.date || todayStr();
-    ctx.fillText(nameStr ? `16タイプ性格診断  ${dateStr2}` : dateStr2, W - 74, footY);
+    const dateStr2 = opts.date || '';
+    ctx.fillText(nameStr ? `16タイプ性格診断  ${dateStr2}`.trim() : dateStr2, W - 74, footY);
   }
 
   function exportCardPngBlob(canvas, opts) {
@@ -1455,11 +1461,12 @@ new MutationObserver(function(){
     const last = LS.get(KEYS.last, null);
     const sameLast = last && Array.isArray(last.p) && E.hashOf(last.p) === E.hashOf(p);
     const picks = sameLast && last.picks ? last.picks : {};
-    const dateStr = (sameLast && last.date) ? last.date : todayStr();
+    // 届いた結果はいつの診断かわからないので、今日の日付を入れない
+    const dateStr = sameLast ? (last.date || todayStr()) : '';
     // 人から届いた結果URLでは、自分の「もっと詳しく」の回答を混ぜず、選び直しで自分の結果を上書きしない
     const own = sameLast || !last;
     const nearDims = E.borderlineDims(p);
-    const savedName = LS.get(KEYS.name, '');
+    const savedName = sameLast ? LS.get(KEYS.name, '') : ''; // 届いた結果のカードに自分の名前を入れない
 
     const rev = pendingReveal && E.hashOf(pendingReveal.p) === E.hashOf(p) ? pendingReveal : null;
     pendingReveal = null;
@@ -1496,8 +1503,12 @@ new MutationObserver(function(){
       ? `<div class="v1-note" role="note"><b>第1版（56問・7段階）の結果です。</b>割合はそのまま第2版の画面で表示しています。第2版は質問の形が変わり、迷った指標を「見極め画面」で確かめられます。<a href="#quiz">第2版で診断し直す</a></div>`
       : '';
 
+    const guestNote = !sameLast && !v1Note
+      ? `<div class="v1-note" role="note">このブラウザで診断した結果ではありません（人から届いた結果など）。<a href="#quiz" class="start-own">${last ? '自分の診断をする' : '自分も診断する（無料・約33問）'}</a></div>`
+      : '';
+
     function resultBodyHTML(withFlip) {
-      return `${v1Note}<div class="card-stage">
+      return `${v1Note}${guestNote}<div class="card-stage">
           <div class="card-flip ${withFlip ? 'hidden-start' : ''}" id="cardFlip">
             <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" aria-label="${fullCode} ${esc(td.name)} の診断カード"></canvas>
           </div>
@@ -1561,7 +1572,7 @@ new MutationObserver(function(){
             ${own ? '<button type="button" class="ghost sm" id="rechooseToggle">しっくりこない？（指標を選び直す）</button>' : ''}
             <a class="btn" href="#facets">もっと詳しく${doneFacetDims ? `（${doneFacetDims}/4 済み）` : '（20特徴）'}</a>
             <a class="btn ghost" href="#compare">ふたりで比べる</a>
-            <button type="button" class="ghost" id="againBtn">もう一度診断する</button>
+            <button type="button" class="ghost" id="againBtn">${sameLast ? 'もう一度診断する' : '自分も診断する'}</button>
           </div>
 
           ${own ? '' : '<!--'}<div class="rechoose-panel" id="rechoosePanel">
@@ -1578,19 +1589,20 @@ new MutationObserver(function(){
 
       // 共有ボタンを押してから画像を作ると、Safari では操作の直後と見なされず共有が拒否されることがある。
       // そのため描き直すたびに PNG を先に作っておく。
-      let cardBlob = null, blobTimer = null;
+      let cardBlob = null, blobTimer = null, blobSeq = 0;
       function refreshBlob() {
         cardBlob = null;
+        const seq = ++blobSeq; // 書き出し中に描き直したとき、古い画像で上書きしない
         clearTimeout(blobTimer);
         blobTimer = setTimeout(() => {
           const nameVal = $('#cardNameInput') ? $('#cardNameInput').value : savedName;
-          exportCardPngBlob(canvas, { p, img: loadedImg, name: nameVal, date: dateStr }).then(b => { cardBlob = b; }).catch(() => {});
+          exportCardPngBlob(canvas, { p, img: loadedImg, name: nameVal, date: dateStr, facets: facetRes }).then(b => { if (seq === blobSeq) cardBlob = b; }).catch(() => {});
         }, 400);
       }
 
       function redrawCard() {
         const nameVal = $('#cardNameInput') ? $('#cardNameInput').value : savedName;
-        paintDiagnosisCard(canvas, { p, img: loadedImg, name: nameVal, date: dateStr });
+        paintDiagnosisCard(canvas, { p, img: loadedImg, name: nameVal, date: dateStr, facets: facetRes });
         refreshBlob();
       }
 
@@ -1614,14 +1626,14 @@ new MutationObserver(function(){
       const nameInput = $('#cardNameInput');
       if (nameInput) {
         nameInput.oninput = () => {
-          LS.set(KEYS.name, nameInput.value);
+          if (sameLast) LS.set(KEYS.name, nameInput.value);
           $('#saveView').hidden = true;
           $('#saveMsg').textContent = '';
           redrawCard();
         };
       }
 
-      const cardOpts = () => ({ p, img: loadedImg, name: nameInput ? nameInput.value : '', date: dateStr });
+      const cardOpts = () => ({ p, img: loadedImg, name: nameInput ? nameInput.value : '', date: dateStr, facets: facetRes });
       const saveMsg = $('#saveMsg'), saveView = $('#saveView');
       // LINE・Instagram などのアプリ内ブラウザはダウンロードが動かないことがあるので、画像を直接見せて長押しで保存してもらう
       const IN_APP = /\bLine\/|Instagram|FBAN|FBAV|Twitter|MicroMessenger/i.test(navigator.userAgent);
