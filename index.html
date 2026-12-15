@@ -107,6 +107,8 @@ input[type=text]{
 .tile{display:block;text-decoration:none;color:#fff;padding:10px 8px;border-radius:10px;min-height:84px;transition:transform .15s}
 .tile:hover{transform:translateY(-2px)}
 .tile b{display:block;font-size:clamp(16px,2.2vw,24px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
+.tile.own{outline:3px solid var(--ink);outline-offset:2px}
+.tile em{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:99px;background:#fff;color:#1b1d24;font-style:normal;font-size:12px;font-weight:700;line-height:1.5}
 .tile:has(wbr) span{word-break:keep-all}
 .tile span{font-size:12px;line-height:1.3;display:block;opacity:.95}
 /* 白い文字を載せるので、グループ色を少し濃くして 4.5:1 以上を確保 */
@@ -688,10 +690,24 @@ new MutationObserver(function(){
   const TILE_CUT = /(目標を|動かす(?=推進)|手を|場を|明るくする|ムード(?=メーカー))/g;
   const tileName = n => esc(n).replace(TILE_CUT, '$1<wbr>');
 
+  // この端末に残っている自分の結果。割合が壊れている記録は、誤ったタイプを見せないよう無いものとして扱う
+  function getLast() {
+    const last = LS.get(KEYS.last, null);
+    const ok = last && Array.isArray(last.p) && (last.p.length === 4 || last.p.length === 5) && last.p.every(v => Number.isFinite(v) && v >= 1 && v <= 99);
+    return ok ? last : null;
+  }
+
+  // この端末に残っている自分の結果の4文字（無ければ空）
+  function ownType() {
+    const last = getLast();
+    return last && Array.isArray(last.p) ? E.typeOf(last.p) : '';
+  }
+
   function mosaicHTML() {
+    const own = ownType();
     return `<div class="mosaic">${ORDER.map(c => {
       const g = E.groupOf(c);
-      return `<a class="tile g-${g}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${tileName(TYPES[c].name)}</span></a>`;
+      return `<a class="tile g-${g}${c === own ? ' own' : ''}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${tileName(TYPES[c].name)}</span>${c === own ? '<em>あなた</em>' : ''}</a>`;
     }).join('')}</div>
     <div class="legend">${Object.values(GROUPS).map(g => `<span><i class="g-${g.id}"></i>${esc(g.n)}</span>`).join('')}</div>`;
   }
@@ -710,7 +726,7 @@ new MutationObserver(function(){
       qCount: qCount || null
     };
     // 「ふたりで比べる」に前の自分のコードが残っていたら、新しい結果に差し替える
-    const prev = LS.get(KEYS.last, null), cmp = LS.get(KEYS.cmp, null);
+    const prev = getLast(), cmp = LS.get(KEYS.cmp, null);
     if (prev && Array.isArray(prev.p) && Array.isArray(cmp)) {
       const old = E.formatCode(prev.p);
       if (cmp.includes(old)) LS.set(KEYS.cmp, cmp.map(c => c === old ? E.formatCode(data.p) : c));
@@ -882,7 +898,7 @@ new MutationObserver(function(){
     clearKeyHandler();
     const run = LS.get(KEYS.run, null);
     const hasRun = run && Array.isArray(run.hist) && run.hist.length > 0;
-    const last = LS.get(KEYS.last, null);
+    const last = getLast();
     const lastHash = last && Array.isArray(last.p) ? E.hashOf(last.p) : '';
     const lastType = last && Array.isArray(last.p) ? E.typeOf(last.p) + (E.atOf(last.p) ? '-' + E.atOf(last.p) : '') : '';
     // 第1版で診断したことがあり、第2版の結果がまだ無い人への案内
@@ -1610,7 +1626,7 @@ new MutationObserver(function(){
     const at = E.atOf(p);
     const fullCode = type + (at ? '-' + at : '');
     const td = TYPES[type];
-    const last = LS.get(KEYS.last, null);
+    const last = getLast();
     const sameLast = last && Array.isArray(last.p) && E.hashOf(last.p) === E.hashOf(p);
     const picks = sameLast && last.picks ? last.picks : {};
     // 見極めで選ぶ前の割合。前の版の記録や壊れた記録では、いまの割合をそのまま使う
@@ -1991,7 +2007,7 @@ new MutationObserver(function(){
   function vFacets(initDim) {
     clearKeyHandler();
     let curDim = initDim != null ? initDim : 0;
-    const last = LS.get(KEYS.last, null);
+    const last = getLast();
     const overallP = last && Array.isArray(last.p) ? last.p : null;
     const overallType = overallP ? E.typeOf(overallP) : '';
 
@@ -2057,6 +2073,7 @@ new MutationObserver(function(){
           }).join('')}</div>
           <div class="row" style="margin-top:18px">
             ${nextDim != null ? `<button type="button" id="nextFacetDim">次は「${esc(DIMS[nextDim].n)}」の10問へ</button>` : ''}
+            <button type="button" class="ghost" id="backFacetQ">↩ 最後の1問に戻る</button>
             <button type="button" class="ghost" id="redoFacetDim">この指標の10問をやり直す</button>
             ${overallP ? `<a class="btn${nextDim != null ? ' ghost' : ''}" href="#${E.hashOf(overallP)}">診断カードに反映して戻る</a>` : ''}
           </div>
@@ -2065,6 +2082,14 @@ new MutationObserver(function(){
 
         if ($('#nextFacetDim')) $('#nextFacetDim').onclick = () => {
           curDim = nextDim;
+          renderDimView();
+          toViewTop();
+        };
+        // 最後の問題だけ押し間違えたときに、10問すべてをやり直さずに済むようにする
+        $('#backFacetQ').onclick = () => {
+          const cur = LS.get(KEYS.facets, {});
+          delete cur[dimQs[dimQs.length - 1].id];
+          LS.set(KEYS.facets, cur);
           renderDimView();
           toViewTop();
         };
@@ -2185,14 +2210,16 @@ new MutationObserver(function(){
     const at = ORDER.indexOf(code);
     const prev = ORDER[(at + ORDER.length - 1) % ORDER.length];
     const next = ORDER[(at + 1) % ORDER.length];
-    const last = LS.get(KEYS.last, null);
+    const last = getLast();
     const hasLast = !!(last && Array.isArray(last.p));
+    const isOwn = hasLast && E.typeOf(last.p) === code;
     const poleOf = (c, d) => DIMS[d].pn[DIMS[d].p[0] === c[d] ? 0 : 1];
     app.innerHTML = `<section class="band rhead g-${g.id}"><div class="narrow">
       <div class="small">${esc(g.n)}（${esc(g.d)}）</div>
       <div class="code">${code}</div>
       <div class="nick">${esc(t.name)}</div>
       <p>${esc(t.one)}</p>
+      ${isOwn ? `<p><a href="#${E.hashOf(last.p)}">あなたの診断結果のタイプです。結果を見る</a></p>` : ''}
       <ul class="code-poles" aria-label="4文字の意味">${[0, 1, 2, 3].map(d => `<li><b>${code[d]}</b> ${esc(poleOf(code, d))}</li>`).join('')}</ul>
     </div></section>
     <section class="band"><div class="narrow">
@@ -2203,7 +2230,7 @@ new MutationObserver(function(){
         return `<a href="#t-${alt.toLowerCase()}"><b>${alt}・${esc(TYPES[alt].name)}</b><span>${esc(poleOf(code, d))}ではなく${esc(poleOf(alt, d))}。${esc(TYPES[alt].one)}</span></a>`;
       }).join('')}</div>
       <div class="row" style="margin-top:24px">
-        ${hasLast ? '<button type="button" id="cmpType">自分の結果と比べる</button>' : '<a class="btn" href="#quiz">自分も診断する</a>'}
+        ${isOwn ? `<a class="btn" href="#${E.hashOf(last.p)}">自分の結果に戻る</a>` : hasLast ? '<button type="button" id="cmpType">自分の結果と比べる</button>' : '<a class="btn" href="#quiz">自分も診断する</a>'}
         <a class="btn ghost" href="#types">一覧に戻る</a>
       </div>
       <div class="pager" role="navigation" aria-label="前後のタイプ">
@@ -2221,7 +2248,7 @@ new MutationObserver(function(){
   function vCompare() {
     setQuizMode(false);
     clearKeyHandler();
-    const lastV2 = LS.get(KEYS.last, null);
+    const lastV2 = getLast();
     const lastV2Code = lastV2 && Array.isArray(lastV2.p) ? E.formatCode(lastV2.p) : '';
     const lastV1 = LS.get('t16-last', null);
     const saved = LS.get(KEYS.cmp, ['', '']);
@@ -2411,6 +2438,7 @@ new MutationObserver(function(){
     const w = document.querySelector('nav .wrap');
     if (!w) return;
     const on = w.querySelector('a.on');
+    if (toCurrent && !on) w.scrollLeft = 0; // トップや結果では、先頭の題名が切れないよう左端へ戻す
     if (toCurrent && on && w.scrollWidth > w.clientWidth) {
       const l = on.offsetLeft - w.offsetLeft, r = l + on.offsetWidth;
       if (r > w.scrollLeft + w.clientWidth - 24 || l < w.scrollLeft) w.scrollLeft = Math.max(0, r - w.clientWidth + 40);
