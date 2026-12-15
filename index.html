@@ -484,7 +484,7 @@ new MutationObserver(function(){
 </div></footer>
 
 <script src="data/questions.js?v=65c20266"></script>
-<script src="data/types.js?v=cbef6cf4"></script>
+<script src="data/types.js?v=c608a95f"></script>
 <script src="data/facets.js?v=7044d344"></script>
 <script src="js/engine.js?v=cb2d6ded"></script>
 <script>
@@ -929,7 +929,7 @@ new MutationObserver(function(){
     </div><div>${mosaicHTML()}</div></div></section>
     <section class="band" style="background:var(--soft)"><div class="wrap points">
       <div><h2 class="h3">二択×4段階の出し分け</h2><p>迷わない人は短く、迷う指標だけじっくり質問を出します。選択肢のタップで「やや」、中の「とても！」ボタンか大きめのスワイプで「とても」と答えられます。</p></div>
-      <div><h2 class="h3">半々は「見極め画面」で</h2><p>割合が50%前後に並んだ指標は、暮らしの場面を書いた左右の文を見比べて、しっくりくる側を自分で選べます。</p></div>
+      <div><h2 class="h3">半々は「見極め画面」で</h2><p>4文字を決める指標のうち、割合が50%前後に並んだものは、暮らしの場面を書いた左右の文を見比べて、しっくりくる側を自分で選べます。</p></div>
       <div><h2 class="h3">診断カードと20特徴</h2><p>結果の最初はあなた専用のカード1枚。下に14項目の解説と、型どおりでない個性を見つける「もっと詳しく」が続きます。</p></div>
     </div></section>`;
 
@@ -1563,9 +1563,9 @@ new MutationObserver(function(){
         title: '2. 強み／つまずきやすい点',
         html: `<p><b>強み</b></p><p>${esc(t.strengths.body)}</p>
           <ul>${t.strengths.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+          ${atObj ? `<div class="at-note">${esc(atObj.strengths)}</div>` : ''}
           <p><b>つまずきやすい点</b></p><p>${esc(t.weaknesses.body)}</p>
-          <ul>${t.weaknesses.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-          ${atObj ? `<div class="at-note">${esc(atObj.strengths)}</div>` : ''}`
+          <ul>${t.weaknesses.list.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`
       },
       {
         n: 3,
@@ -2409,7 +2409,7 @@ new MutationObserver(function(){
         <a class="btn ghost" href="#t-${cb.toLowerCase()}">${cb}の解説</a>
         <button type="button" class="ghost" id="pairCopy">この比較のリンクをコピー</button>
       </div>
-      <p class="small muted" style="margin:8px 0 0">リンクには二人の割合だけが入ります。相手の結果も見えるので、送る前に本人に確かめてください。</p>
+      <p class="small muted" style="margin:8px 0 0">リンクに入るのは、二人の割合（タイプ名だけを入れた人はタイプ名）だけです。相手の結果も見えるので、送る前に本人に確かめてください。</p>
       <p class="small" id="copyMsg" role="status" style="margin:6px 0 0;overflow-wrap:anywhere"></p>`;
       $('#pairCopy').onclick = () => copyText(`${location.href.split('#')[0]}#pair-${pairPart(a)}_${pairPart(b)}`, '比較のリンクをコピーしました');
     }
@@ -2477,7 +2477,7 @@ new MutationObserver(function(){
       ['第1版（7段階×56問）', '56問', '88.5%', '約61%'],
       ['採用しなかった案（二択の出し分け 3〜5問）', '約18問', '82.1%', '約45%'],
       ['採用しなかった案（4段階の出し分け 3〜5問）', '約19問', '83.8%', '約49%'],
-      ['第2版（4段階の出し分け 3〜10問）', '約30問（実際の質問での模擬回答では約33問）', '88.1%', '約60%']
+      ['第2版（4段階の出し分け。試算は3〜10問の条件、実際は4〜10問）', '約30問（実際の質問での模擬回答では約33問）', '88.1%', '約60%']
     ];
 
     app.innerHTML = `<section class="band"><div class="narrow">
@@ -2485,7 +2485,7 @@ new MutationObserver(function(){
       <p class="lead">この診断は、日常の「場面の二択」に左右それぞれ「とても」「やや」の4段階（迷ったら「どちらとも言えない」）で答えていく出し分け式です。はっきりしている指標は早めに切り上げ、迷っている指標に質問を集めることで、平均約33問・約4〜5分で結果を出せます（はっきりした人は最短19問）。</p>
       <ul>
         <li><b>出し分け式：</b>1周目は5つの指標から2問ずつ出題し、以後はまだ定まっていない指標から優先して出題します。</li>
-        <li><b>見極め画面：</b>割合が50%前後（半々）になった指標は、その指標だけに絞った左右3組の文を見比べて、自分で選べます。</li>
+        <li><b>見極め画面：</b>4文字を決める4つの指標のうち、割合が50%前後（半々）になったものは、その指標だけに絞った左右3組の文を見比べて、自分で選べます（参考のA/Tは対象外です）。</li>
         <li><b>もっと詳しく（20特徴）：</b>4指標をさらに5つずつ（計20特徴）に分けて調べ、型どおりでない個性を拾います。5つのうち4つ以上が4文字と逆に出た指標は、結果画面で見直しをすすめます。</li>
       </ul>
 
