@@ -74,6 +74,16 @@
         arr[j] = arr[k];
         arr[k] = tmp;
       }
+      // 2問ごとに「左が第1極」と「左が第2極」を1問ずつにする（前後はくじ引き）。
+      // いつも同じ側を選ぶ癖だけで、指標が一方へ振り切れるのを防ぐ
+      var first = arr.filter(function (q) { return q.ap === 1; });
+      var second = arr.filter(function (q) { return q.ap !== 1; });
+      var out = [];
+      while (first.length && second.length) {
+        var flip = r() < 0.5;
+        out.push(flip ? second.shift() : first.shift(), flip ? first.shift() : second.shift());
+      }
+      buckets[d] = out.concat(first, second);
     }
     return buckets;
   }

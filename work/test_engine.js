@@ -341,6 +341,17 @@ test('10. 結果コードの入力ゆれ（全角・ダッシュ・URL）と、�
   }
 });
 
+test('12. いつも左右の同じ側を選ぶだけでは、4指標が一方へ振り切れない', () => {
+  for (const choice of ['a', 'b']) {
+    for (let s = 1; s <= 300; s++) {
+      const hist = [];
+      for (let q; (q = E.nextQ(hist, QDATA.main, s * 7919));) hist.push({ id: q.id, v: E.answerValue(q, choice, true) });
+      const p = E.pcts(hist, QDATA.main);
+      for (let d = 0; d < 4; d++) assert.ok(Math.abs(p[d] - 50) <= 10, `種 ${s} の指標 ${d} が ${p[d]}%`);
+    }
+  }
+});
+
 test('11. index.html が読み込むファイルと、共有用の絵がそろっている', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const refs = [...html.matchAll(/(?:src|href)="((?:js|data)\/[\w.-]+|[\w-]+\.png)/g)].map(m => m[1]);

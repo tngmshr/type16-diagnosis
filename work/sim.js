@@ -1,5 +1,5 @@
 // 16タイプ性格診断 第2版 模擬回答シミュレーション
-// 使い方: node work/sim.js [人数=600] [打ち切り=3.5]
+// 使い方: node work/sim.js [人数=600] [打ち切り=3.5] [乱数の種=12345]
 // 各人に指標ごとの「本当の傾き θ（標準正規）」を与え、
 // 回答 z = θ + 揺らぎ（標準偏差 SIGMA）で選ぶ。|z|<NEU は「どちらとも」、|z|>STRONG は「とても」。
 // 測るもの: 問題数の分布、指標ごとの誤判定率（θ の大きさ別）、見極め画面に回る割合。
@@ -21,8 +21,9 @@ const STOP = Number(process.argv[3]) || 3.5;
 const SIGMA = 1.0, NEU = 0.25, STRONG = 1.2;
 const NAMES = ['E/I', 'S/N', 'T/F', 'J/P', 'A/T'];
 
-let seed = 12345;
-function rand() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
+// 乱数は本体と同じ E.rng を使う（前の式は約1万回で一巡し、同じ人を何度も数えていた）
+const SEED = Number(process.argv[4]) || 12345;
+const rand = E.rng(SEED);
 function gauss() { let u = 0, v = 0; while (!u) u = rand(); v = rand(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
 function answer(q, theta) {
@@ -36,6 +37,7 @@ function answer(q, theta) {
 
 const counts = [];
 const err = NAMES.map(() => ({ small: [0, 0], mid: [0, 0], big: [0, 0] }));
+let match4 = 0, missNear = 0, missAll = 0; // 4文字とも一致した人／外れた指標のうち半々だったもの
 let borderPeople = 0, borderDims = 0;
 const used = {};
 
@@ -54,6 +56,10 @@ for (let i = 0; i < N; i++) {
   const bd = E.borderlineDims(p);
   if (bd.length) borderPeople++;
   borderDims += bd.length;
+  const miss = [0, 1, 2, 3].filter(d => (p[d] >= 50) !== (theta[d] > 0));
+  if (!miss.length) match4++;
+  missAll += miss.length;
+  missNear += miss.filter(d => Math.abs(p[d] - 50) <= 10).length;
   for (let d = 0; d < 5; d++) {
     const a = Math.abs(theta[d]);
     const bin = a < 0.5 ? 'small' : a < 1.0 ? 'mid' : 'big';
@@ -70,6 +76,7 @@ const pctl = q => counts[Math.floor((N - 1) * q)];
 console.log(`人数 ${N}、打ち切り |s|≥${STOP}`);
 console.log(`問題数: 最小${counts[0]} 25%=${pctl(.25)} 中央${pctl(.5)} 75%=${pctl(.75)} 最大${counts[N - 1]} 平均${avg.toFixed(1)}`);
 console.log(`見極めに回る人 ${(100 * borderPeople / N).toFixed(1)}%（1人あたり ${(borderDims / N).toFixed(2)} 指標）`);
+console.log(`4文字とも一致（見極めで選び直す前） ${(100 * match4 / N).toFixed(1)}%、外れた指標のうち半々（±10）だったもの ${(100 * missNear / Math.max(1, missAll)).toFixed(1)}%`);
 console.log('誤判定率（本当の傾きの大きさ別: |θ|<0.5 / 0.5〜1 / 1以上）');
 for (let d = 0; d < 5; d++) {
   const f = b => `${(100 * err[d][b][0] / Math.max(1, err[d][b][1])).toFixed(1)}%`;
