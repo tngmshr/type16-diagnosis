@@ -22,7 +22,7 @@ https://tngmshr.github.io/type16-diagnosis/
 | `js/engine.js` | 出し分け・集計・カード番号などの計算 |
 | `data/questions.js` | 本診断62問と「もっと詳しく」の40問・20特徴 |
 | `data/types.js`・`data/facets.js` | 16タイプの解説と特徴の説明文 |
-| `img/types/` | タイプのイラスト16枚（カード・一覧・詳細。読めないときは絵文字）。差し替えたら `data/types.js` の `T16_ART_BOX` も測り直す |
+| `img/types/` | タイプのイラスト16枚（カード・一覧・詳細。読めないときは絵文字）。差し替えたら `data/types.js` の `T16_ART_BOX` も測り直し、`python work/make_small.py` で一覧用の小さい絵（`img/types/s/`）も作り直す |
 | `img/ogp.png` | 共有したときに出る絵（1200×630）。元は `work/og.html`（作り直し方と、256色にして軽くする手順もその中）。 |
 | `og.png`・`apple-touch-icon.png` | 以前の共有用の絵（今は使っていない）と、ホーム画面に置いたときのアイコン |
 | `work/` | 点検用のスクリプト（`node work/test_engine.js`・`check_texts.js`・`sim.js`・`check_overlap.js`）。`js/` か `data/` を直したら `node work/stamp_assets.js` で読み込みの版番号を付け直す |
