@@ -172,7 +172,7 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 @keyframes bob{25%{transform:translateY(-8px) rotate(-8deg)}75%{transform:translateY(2px) rotate(6deg)}}
 .qcard .scene:focus{outline:none}
 /* 日本語を文節の切れ目で折り返す（対応していないブラウザでは行の長さだけそろえる） */
-h1,h2,h3,.scene,.opt-main,.tile span,.tagline,.pole-hint,.confirm-card .one{word-break:auto-phrase;text-wrap:balance}
+h1,h2,h3,.scene,.opt-main,.tile span,.tagline,.confirm-card .one,.pole-list li,.pair-more summary{word-break:auto-phrase;text-wrap:balance}
 .qcard .scene{font-size:18px;line-height:1.55;text-align:center;font-weight:800;margin:auto 0;padding:2px 0 12px;min-height:3.1em;display:flex;align-items:center;justify-content:center}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{
@@ -248,12 +248,18 @@ h1,h2,h3,.scene,.opt-main,.tile span,.tagline,.pole-hint,.confirm-card .one{word
 .confirm-card ul{margin:0;padding-left:1.2em;font-size:14px}
 .confirm-card li{margin:.35em 0}
 .confirm-card .pick-btn{margin-top:auto;width:100%}
+.confirm-card .small{margin:0;color:var(--sub)}
+.confirm-card .pole-list{font-size:15px;line-height:1.55}
+.pair-more{margin-top:16px;padding:4px 14px;border:1px solid var(--line);border-radius:12px}
+.pair-more summary{cursor:pointer;padding:10px 0;font-weight:700;min-height:44px;line-height:1.6;box-sizing:border-box}
+.pair-more h3{margin:14px 0 4px;font-size:1.05rem}
+.pair-more p{margin:0}
+.pair-more ul{margin:.4em 0 .8em;padding-left:1.2em;font-size:14px}
 @media(max-width:680px){.confirm-grid{grid-template-columns:minmax(0,1fr)}}
 
 /* 診断カード */
 .card-stage{perspective:1200px;max-width:440px;margin:0 auto}
 .confirm-now{font-size:1.05rem;margin:.2em 0 .6em}
-.pole-hint{margin:.5em 0 .3em;padding:8px 10px;border-left:4px solid var(--line);background:var(--soft);border-radius:6px;font-size:.92rem;line-height:1.6}
 .v1-note{max-width:440px;margin:0 auto 14px;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:.9rem;line-height:1.7}
 .v1-note a{font-weight:700;margin-left:.3em}
 .card-flip{transform-style:preserve-3d;position:relative}
@@ -404,7 +410,7 @@ new MutationObserver(function(){
   <a href="#about" data-r="about">この診断について</a>
   <button type="button" class="theme-btn" id="themeBtn">テーマ：自動</button>
 </div></nav>
-<main id="app"><div class="band"><div class="wrap"><h1>16タイプ性格診断</h1><p>読み込み中…</p></div></div></main>
+<main id="app"><div class="band"><div class="wrap"><h1>16タイプ性格診断</h1><p>読み込み中…</p><noscript><p><b>この診断は JavaScript を使います。</b>ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p></noscript></div></div></main>
 <footer class="band"><div class="wrap">
   <p>完全無料・登録不要。回答と結果はこの端末のブラウザの中だけで計算し、外へ送りません。</p>
   <p class="muted">この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもない、独自に作った質問と解説による性格診断です。MBTI および Myers-Briggs Type Indicator は The Myers-Briggs Company の商標です。</p>
@@ -984,6 +990,17 @@ new MutationObserver(function(){
 
   /* ---------- 見極め画面 ---------- */
   // 見極め画面で示す、各指標の両側の目安（短く・良し悪しを付けない）
+  // 見極め用：その指標だけに絞った対の文（左右の同じ番号どうしが対になる）
+  const POLE_PAIR = [
+    [['予定のない週末が続くと、人に会いたくなる', '黙って考えるより、話すうちに答えが出る', '初対面の場でも、わりとすぐ口数が増える'],
+     ['人と会う週末が続くと、ひとりになりたくなる', '話す前に、頭の中で一度まとめておきたい', '初対面の場では、慣れるまで聞き役が多い']],
+    [['説明は、実例や手順から聞きたい', '変える前に、今あるやり方をまず確かめる', '「細かいところによく気づく」と言われる'],
+     ['説明は、ねらいや全体像から聞きたい', '今あるやり方より、別の可能性が先に浮かぶ', '「発想が面白い」「話が飛ぶ」と言われる']],
+    [['相談されると、まず解決策が浮かぶ', '納得できる理由があれば、厳しい結論も受け入れられる', '「冷静だね」と言われることが多い'],
+     ['相談されると、まず相手の気持ちが気になる', '理屈は正しくても、誰かが傷つく結論は引っかかる', '「やさしいね」と言われることが多い']],
+    [['予定が決まっていないと、なんとなく落ち着かない', '面倒な用事は、先に終わらせてから休みたい', '急な変更は、できれば避けたい'],
+     ['予定がぎっしり決まっていると、窮屈に感じる', '面倒な用事は、必要になってから一気に片づける', '急な変更も、それはそれで楽しめる']]
+  ];
   const POLE_HINT = [
     ['人と話すと元気がたまる。考えは話しながらまとまる', 'ひとりの時間で元気が戻る。考えてから話す'],
     ['目の前の事実や、やってみた経験を頼りにする', 'つながりや、この先の可能性に目が向く'],
@@ -1025,25 +1042,27 @@ new MutationObserver(function(){
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
         <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
         <p class="confirm-now">いまの割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
-        <p>下の2タイプは、この指標だけが違います。しっくりくるほうを選んでください。迷ったら、気を張っていない素の自分に近いほうがおすすめです。</p>
+        <p>上から1行ずつ見比べて、当てはまる数が多いほうを選んでください。迷ったら、気を張っていない素の自分で考えるのがおすすめです。</p>
         <div class="confirm-grid">
           <div class="confirm-card">
             <span class="tag">${esc(dim.p[0])}：${esc(dim.pn[0])}寄り</span>
-            <p class="pole-hint">${esc(POLE_HINT[d][0])}</p>
-            <h3>${pair[0]}（${esc(t0.name)}）</h3>
-            <p class="one">${esc(t0.one)}</p>
-            <ul>${t0.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+            <p class="one">${esc(POLE_HINT[d][0])}</p>
+            <ul class="pole-list">${POLE_PAIR[d][0].map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+            <p class="small">選ぶと <b>${pair[0]}</b>（${esc(t0.name)}）</p>
             <button type="button" class="pick-btn" data-side="0">こっちが近い（${esc(dim.pn[0])}）</button>
           </div>
           <div class="confirm-card">
             <span class="tag">${esc(dim.p[1])}：${esc(dim.pn[1])}寄り</span>
-            <p class="pole-hint">${esc(POLE_HINT[d][1])}</p>
-            <h3>${pair[1]}（${esc(t1.name)}）</h3>
-            <p class="one">${esc(t1.one)}</p>
-            <ul>${t1.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+            <p class="one">${esc(POLE_HINT[d][1])}</p>
+            <ul class="pole-list">${POLE_PAIR[d][1].map(s => `<li>${esc(s)}</li>`).join('')}</ul>
+            <p class="small">選ぶと <b>${pair[1]}</b>（${esc(t1.name)}）</p>
             <button type="button" class="pick-btn" data-side="1">こっちが近い（${esc(dim.pn[1])}）</button>
           </div>
         </div>
+        <details class="pair-more">
+          <summary>それでも迷うときは：${pair[0]} と ${pair[1]} の様子を読み比べる</summary>
+          ${[[pair[0], t0], [pair[1], t1]].map(([c, t]) => `<h3>${c}（${esc(t.name)}）</h3><p>${esc(t.one)}</p><ul>${t.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`).join('')}
+        </details>
         <div class="row" style="justify-content:center;margin-top:18px">
           <button type="button" class="ghost" id="backConfirm">${idx > 0 ? '↩ 前の指標に戻る' : state.fromQuiz ? '↩ 最後の問題に戻る' : '選び直さずに結果へ戻る'}</button>
           <button type="button" class="ghost" id="skipConfirm" ${state.fromQuiz ? '' : 'hidden style="display:none"'}>決められない（そのまま進む）</button>
