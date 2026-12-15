@@ -88,10 +88,14 @@ input[type=text]{
 /* トップ */
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);gap:clamp(20px,4vw,52px);align-items:center}
 .lead{font-size:17px}
+.facts{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.facts li{margin:0;padding:10px 8px;border-radius:12px;background:var(--soft);font-size:12.5px;line-height:1.5;text-align:center;color:var(--sub);word-break:auto-phrase;text-wrap:balance}
+.facts b{display:block;font-size:15px;color:var(--ink);white-space:nowrap}
 .mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tile{display:block;text-decoration:none;color:#fff;padding:10px 8px;border-radius:10px;min-height:84px;transition:transform .15s}
 .tile:hover{transform:translateY(-2px)}
 .tile b{display:block;font-size:clamp(16px,2.2vw,24px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
+.tile:has(wbr) span{word-break:keep-all}
 .tile span{font-size:12px;line-height:1.3;display:block;opacity:.95}
 /* 白い文字を載せるので、グループ色を少し濃くして 4.5:1 以上を確保 */
 .g-NT{background:var(--nt)}.g-NF{background:#b8324f}.g-SJ{background:#0d6e78}.g-SP{background:#a85a00}
@@ -532,6 +536,22 @@ new MutationObserver(function(){
     { d: 'どっしり型はすぐ切り替え、こまやか型は振り返ります。こまやか型の反省を「気にしすぎ」、どっしり型の楽観を「無責任」と決めつけないこと。', a: '前向きで切り替えが早い反面、反省点を見落としがち。終わったら一つだけ振り返ると◎。', b: '丁寧に振り返る反面、二人で不安を増幅させがち。良かった点も一つ挙げ合うと◎。' }
   ];
 
+  // 二人の側が分かれた指標での役割分担（[先の側, 後の側]）と、二人で話してみる問い
+  const CMP_ROLE = [
+    ['人に声をかける・場を温める', '下調べをする・一人ずつ話を聞く'],
+    ['手順や数を確かめる', '先の見通しと別の案を出す'],
+    ['条件を比べて絞り込む', 'みんなの気持ちを確かめる'],
+    ['日程を決めて進み具合を見る', '急な変更に合わせて組み替える'],
+    ['迷ったときに背中を押す', '見落としや心配ごとを先に挙げる']
+  ];
+  const CMP_ASK = [
+    '疲れた日は、一緒に過ごしたい？ それとも一人の時間がほしい？',
+    '旅行の話をするとき、まず何から話したい？',
+    '落ち込んでいるとき、助言と聞き役のどちらがうれしい？',
+    '休みの予定は、いつまでに決まっていると楽？',
+    '失敗したあと、どのくらいそっとしておいてほしい？'
+  ];
+
   /* ---------- 演出部品（proto-choice.html より移植） ---------- */
   function centerOf(el) {
     const r = el.getBoundingClientRect();
@@ -591,10 +611,14 @@ new MutationObserver(function(){
   }
 
   /* ---------- 共通部品 ---------- */
+  // 4列の狭いタイルで、言葉の途中（推進／役 など）で折れないように切れ目を決めておく
+  const TILE_CUT = /(目標を|動かす(?=推進)|手を|場を|明るくする|ムード(?=メーカー))/g;
+  const tileName = n => esc(n).replace(TILE_CUT, '$1<wbr>');
+
   function mosaicHTML() {
     return `<div class="mosaic">${ORDER.map(c => {
       const g = E.groupOf(c);
-      return `<a class="tile g-${g}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${esc(TYPES[c].name)}</span></a>`;
+      return `<a class="tile g-${g}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${tileName(TYPES[c].name)}</span></a>`;
     }).join('')}</div>
     <div class="legend">${Object.values(GROUPS).map(g => `<span><i class="g-${g.id}"></i>${esc(g.n)}</span>`).join('')}</div>`;
   }
@@ -760,8 +784,8 @@ new MutationObserver(function(){
 
     app.innerHTML = `<section class="band"><div class="wrap hero"><div>
       <h1>16タイプ性格診断</h1>
-      <p class="lead">日常の「二択」を4段階で答える出し分け式（19〜43問、平均約33問・約4〜5分）。迷った指標は「見極め画面」で確かめられ、あなた専用の診断カードと14項目の詳しい解説まで完全無料で読めます。</p>
-      <p class="muted">登録不要・回答はこの端末の外に出しません。さらに深掘りしたい人向けに「20の細かい特徴」も用意しています。</p>
+      <p class="lead">日常の場面の二択に答えると、あなた専用の診断カードと14項目の解説が読めます。</p>
+      <ul class="facts"><li><b>約4〜5分</b>平均33問（19〜43問）</li><li><b>完全無料</b>登録もいりません</li><li><b>外に送らない</b>回答はこの端末の中だけ</li></ul>
       <div class="row" style="margin-top:14px">
         ${hasRun
           ? `<a class="btn" href="#quiz">${E.nextQ(run.hist, QDATA.main, run.seed) ? `続きから（${run.hist.length}問回答済み）` : '続きから（あとは見極めだけ）'}</a><button type="button" class="ghost" id="startFresh">最初から診断する</button>`
@@ -1504,7 +1528,7 @@ new MutationObserver(function(){
       : '';
 
     const guestNote = !sameLast && !v1Note
-      ? `<div class="v1-note" role="note">このブラウザで診断した結果ではありません（人から届いた結果など）。<a href="#quiz" class="start-own">${last ? '自分の診断をする' : '自分も診断する（無料・約33問）'}</a></div>`
+      ? `<div class="v1-note" role="note">このブラウザで診断した結果ではありません（人から届いた結果など）。<a href="#quiz" class="start-own">${last ? '自分の診断をする' : '自分も診断する（無料・約33問）'}</a>${last ? '<br><button type="button" class="sm" id="cmpMine" style="margin-top:8px">自分の結果と比べる</button>' : ''}</div>`
       : '';
 
     function resultBodyHTML(withFlip) {
@@ -1735,6 +1759,11 @@ new MutationObserver(function(){
           });
         };
       });
+
+      if ($('#cmpMine')) $('#cmpMine').onclick = () => {
+        LS.set(KEYS.cmp, [E.formatCode(last.p), codeStr]);
+        location.hash = 'compare';
+      };
 
       $('#againBtn').onclick = () => {
         LS.del(KEYS.run);
@@ -2034,6 +2063,8 @@ new MutationObserver(function(){
       </p>
       <p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n - same}つが違う側です。${a.only || b.only ? '<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>' : ''}</p>
       <p class="cmp-sum">${ca === cb ? '同じタイプです。わかり合いやすい反面、二人とも苦手なところが重なります。下の「同じです」の注意を先に読んでおくと安心です。' : same >= n - 1 ? '似た者どうしです。ペースが合いやすく、違う1点がちょうどよい刺激になります。' : same >= 2 ? '似ているところと違うところが半々です。違う指標では、相手のやり方を「そういう考え方もある」と借りると、二人の幅が広がります。' : '違うところが多い、補い合いの組み合わせです。すれ違いやすい反面、片方の苦手をもう片方が自然に埋められます。'}</p>
+      ${cmpPoints(a, b, n)}
+      <h3 style="margin-top:26px">指標ごとに見る</h3>
       ${Array.from({ length: n }, (_, i) => {
         const dim = DIMS[i];
         const sa = a.p[i] >= 50;
@@ -2050,6 +2081,35 @@ new MutationObserver(function(){
         <a class="btn ghost" href="#t-${ca.toLowerCase()}">${ca}の解説</a>
         <a class="btn ghost" href="#t-${cb.toLowerCase()}">${cb}の解説</a>
       </div>`;
+    }
+
+    // 二人の要点：いちばん違う点・近い点・役割分担・話してみる問い
+    function cmpPoints(a, b, n) {
+      const rough = a.only || b.only; // タイプ名だけの入力では割合の差を比べない
+      const rows = Array.from({ length: n }, (_, i) => ({
+        i, gap: Math.abs(a.p[i] - b.p[i]), diff: (a.p[i] >= 50) !== (b.p[i] >= 50)
+      })).sort((x, y) => y.gap - x.gap || x.i - y.i);
+      const side = (p, i) => DIMS[i].pn[p[i] >= 50 ? 0 : 1];
+      const far = rows[0], near = rows[rows.length - 1];
+      const items = [];
+      if (!rough && far.gap >= 10) {
+        items.push(`<li><b>いちばん違うのは「${esc(DIMS[far.i].t)}」</b>（${far.gap}ポイント差）。${far.diff
+          ? `Aさんは${side(a.p, far.i)}寄り、Bさんは${side(b.p, far.i)}寄りです。`
+          : `どちらも${side(a.p, far.i)}寄りですが、${(Math.abs(a.p[far.i] - 50) > Math.abs(b.p[far.i] - 50)) ? 'A' : 'B'}さんのほうがはっきりしています。`}</li>`);
+      }
+      if (!rough && far.gap < 10) {
+        items.push('<li><b>どの指標も近い位置です。</b>いちばん離れている指標でも10ポイント未満の差で、考え方の癖がよく似ています。</li>');
+      } else if (!rough && near.gap < 20) {
+        items.push(`<li><b>いちばん近いのは「${esc(DIMS[near.i].t)}」</b>（${near.gap}ポイント差）。${near.diff ? '側は分かれましたが、ほとんど同じ位置です。' : 'ここは説明しなくても通じやすいところです。'}</li>`);
+      }
+      const roles = rows.filter(x => x.diff && (rough || x.gap >= 10)).slice(0, 2);
+      if (roles.length) {
+        const part = p => roles.map(x => `「${CMP_ROLE[x.i][p[x.i] >= 50 ? 0 : 1]}」`).join('と');
+        items.push(`<li><b>分担するなら：</b>Aさんは${part(a.p)}、Bさんは${part(b.p)}。</li>`);
+      }
+      const ask = (roles[0] || (rough ? { i: 2 } : far)).i;
+      items.push(`<li><b>二人で話してみる：</b>${CMP_ASK[ask]}</li>`);
+      return `<div class="cmp-hint"><h3>二人の要点</h3><ul>${items.join('')}</ul></div>`;
     }
 
     // 片方の立場から見た、相手との付き合い方のヒント（タイプの解説から引く）
