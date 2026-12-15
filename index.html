@@ -248,6 +248,8 @@ h1,h2,h3,.scene,.opt-main,.tile span,.tagline,.confirm-card .one,.pole-list li,.
 .confirm-card ul{margin:0;padding-left:1.2em;font-size:14px}
 .confirm-card li{margin:.35em 0}
 .confirm-card .pick-btn{margin-top:auto;width:100%}
+.gap-list{margin:8px 0 0;padding-left:1.2em}
+.gap-list li{margin:.3em 0}
 .confirm-card .small{margin:0;color:var(--sub)}
 .confirm-card .pole-list{font-size:15px;line-height:1.55}
 .pair-more{margin-top:16px;padding:4px 14px;border:1px solid var(--line);border-radius:12px}
@@ -416,10 +418,10 @@ new MutationObserver(function(){
   <p class="muted">この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもない、独自に作った質問と解説による性格診断です。MBTI および Myers-Briggs Type Indicator は The Myers-Briggs Company の商標です。</p>
 </div></footer>
 
-<script src="data/questions.js"></script>
-<script src="data/types.js"></script>
-<script src="data/facets.js"></script>
-<script src="js/engine.js"></script>
+<script src="data/questions.js?v=65c20266"></script>
+<script src="data/types.js?v=04affe73"></script>
+<script src="data/facets.js?v=b5bc30ef"></script>
+<script src="js/engine.js?v=a4a56fab"></script>
 <script>
 (function(){
   'use strict';
@@ -1521,6 +1523,7 @@ new MutationObserver(function(){
     const facetRes = Object.keys(facetAns).length ? E.scoreFacets(facetAns, QDATA.facets, QDATA.facetQ, p) : [];
     const doneFacetDims = [0, 1, 2, 3].filter(d => facetRes.some(f => f.d === d && f.done)).length;
     const gapItems = facetRes.filter(f => f.done && f.gap);
+    const conflicts = E.facetConflicts(facetRes, p);
 
     function barsHTML() {
       return p.map((v, d) => {
@@ -1573,9 +1576,16 @@ new MutationObserver(function(){
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
 
+        ${conflicts.map(c => `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note conflict">
+          <b>「${esc(DIMS[c.d].n)}」は見直しの候補です</b>
+          <p class="small" style="margin:4px 0 10px">4文字では${esc(DIMS[c.d].pn[1 - c.side])}ですが、「もっと詳しく」では5つの特徴のうち${c.count}つが${esc(DIMS[c.d].pn[c.side])}寄りでした。</p>
+          <button type="button" class="sm rechoose-dim" data-d="${c.d}">2つを見比べて選び直す</button>
+        </div></div>`).join('')}
+
         ${gapItems.length ? `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note">
-          <b>「もっと詳しく」で見つかったあなたの個性：</b>
-          ${gapItems.map(g => `<div style="margin-top:6px"><span class="badge gap">型どおりでない</span> <b>${esc(g.name)}</b>：${esc(FACETS[g.id][g.gap])}</div>`).join('')}
+          <b>「もっと詳しく」でわかった個性</b>
+          <p class="small" style="margin:4px 0 0">4文字の型とは逆の向きに出た特徴です。詳しい説明は、下の「もっと詳しく」の結果にあります。</p>
+          <ul class="gap-list">${gapItems.map(g => `<li><b>${esc(g.name)}</b>：${esc(g.side === 'p0' ? g.p[0] : g.p[1])}</li>`).join('')}</ul>
         </div></div>` : ''}
 
         ${doneFacetDims ? `<details class="deep-wrap" style="margin-top:18px">
@@ -1865,6 +1875,7 @@ new MutationObserver(function(){
       const dimRes = allRes.filter(r => r.d === curDim);
       const nextUnansweredIdx = dimQs.findIndex(q => answers[q.id] == null);
       const isComplete = nextUnansweredIdx === -1;
+      const nextDim = [1, 2, 3].map(k => (curDim + k) % 4).find(d => allRes.some(r => r.d === d && !r.done));
 
       setQuizMode(!isComplete);
       if (!isComplete) document.documentElement.style.setProperty('--c', dim.c);
@@ -1909,11 +1920,17 @@ new MutationObserver(function(){
             </div>`;
           }).join('')}</div>
           <div class="row" style="margin-top:18px">
+            ${nextDim != null ? `<button type="button" id="nextFacetDim">次は「${esc(DIMS[nextDim].n)}」の10問へ</button>` : ''}
             <button type="button" class="ghost" id="redoFacetDim">この指標の10問をやり直す</button>
-            ${overallP ? `<a class="btn" href="#${E.hashOf(overallP)}">診断カードに反映して戻る</a>` : ''}
+            ${overallP ? `<a class="btn${nextDim != null ? ' ghost' : ''}" href="#${E.hashOf(overallP)}">診断カードに反映して戻る</a>` : ''}
           </div>
         </div></section>`;
 
+        if ($('#nextFacetDim')) $('#nextFacetDim').onclick = () => {
+          curDim = nextDim;
+          scrollTo(0, 0);
+          renderDimView();
+        };
         $('#redoFacetDim').onclick = () => {
           const cur = LS.get(KEYS.facets, {});
           dimQs.forEach(q => delete cur[q.id]);
@@ -2173,8 +2190,8 @@ new MutationObserver(function(){
       <p class="lead">この診断は、日常の「場面の二択」に左右それぞれ「とても」「やや」の4段階（迷ったら「どちらとも言えない」）で答えていく出し分け式です。はっきりしている指標は早めに切り上げ、迷っている指標に質問を集めることで、平均約33問・約4〜5分で結果を出せます（はっきりした人は最短19問）。</p>
       <ul>
         <li><b>出し分け式：</b>1周目は5つの指標から2問ずつ出題し、以後はまだ定まっていない指標から優先して出題します。</li>
-        <li><b>見極め画面：</b>割合が50%前後（半々）になった指標は、近い2タイプの説明を読み比べて自分の感覚で選べます。</li>
-        <li><b>もっと詳しく（20特徴）：</b>4指標をさらに5つずつ（計20特徴）に分けて調べ、型どおりでない個性を拾います。</li>
+        <li><b>見極め画面：</b>割合が50%前後（半々）になった指標は、その指標だけに絞った左右3組の文を見比べて、自分で選べます。</li>
+        <li><b>もっと詳しく（20特徴）：</b>4指標をさらに5つずつ（計20特徴）に分けて調べ、型どおりでない個性を拾います。5つのうち4つ以上が4文字と逆に出た指標は、結果画面で見直しをすすめます。</li>
       </ul>
 
       <h2 style="margin-top:32px">精度についての考え方</h2>
@@ -2240,7 +2257,10 @@ new MutationObserver(function(){
     if (h === 'quiz') {
       vQuiz(false);
     } else if (h === 'facets') {
-      vFacets(0);
+      // まだ答えていない指標から始める（全部済みなら最初の指標の結果）
+      const fr = E.scoreFacets(LS.get(KEYS.facets, {}), QDATA.facets, QDATA.facetQ, null);
+      const todo = [0, 1, 2, 3].findIndex(d => fr.some(x => x.d === d && !x.done));
+      vFacets(Math.max(0, todo));
     } else if (/^facets-[0-3]$/.test(h)) {
       vFacets(Number(h.slice(7)));
     } else if (h === 'types') {

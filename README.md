@@ -23,7 +23,7 @@ https://tngmshr.github.io/type16-diagnosis/
 | `data/questions.js` | 本診断62問と「もっと詳しく」の40問・20特徴 |
 | `data/types.js`・`data/facets.js` | 16タイプの解説と特徴の説明文 |
 | `img/types/` | カード用のイラスト（無い場合は絵文字で代わりに描く） |
-| `work/` | 点検用のスクリプト（`node work/test_engine.js`・`check_texts.js`・`sim.js`・`check_overlap.js`） |
+| `work/` | 点検用のスクリプト（`node work/test_engine.js`・`check_texts.js`・`sim.js`・`check_overlap.js`）。`js/` か `data/` を直したら `node work/stamp_assets.js` で読み込みの版番号を付け直す |
 
 `file://` で開いても動くよう、データは `<script>` で読み込んでいます。設計の経緯と数値は `DESIGN.md` にあります。
 

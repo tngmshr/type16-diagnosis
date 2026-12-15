@@ -265,6 +265,29 @@ test('6. 診断カード計算（番号・レア度・あなたらしさ）', ()
   assert.ok(lineGap.includes('内向') && lineGap.includes('話しかける'), `gap 反映: ${lineGap}`);
 });
 
+// 8. 20特徴と4文字の食い違い
+test('8. facetConflicts（5つ中4つ以上が逆寄りのときだけ返す）', () => {
+  const ids = QDATA.facets.filter(f => f.d === 0).map(f => f.id);
+  const make = nOpp => {
+    const a = {};
+    QDATA.facetQ.forEach(q => { const i = ids.indexOf(q.f); if (i >= 0) a[q.id] = i < nOpp ? -1 : 1; });
+    return a;
+  };
+  const run = (a, p) => E.facetConflicts(E.scoreFacets(a, QDATA.facets, QDATA.facetQ, p), p);
+  assert.deepStrictEqual(run(make(4), [60, 50, 50, 50, 50]), [{ d: 0, side: 1, count: 4 }]);
+  assert.deepStrictEqual(run(make(3), [60, 50, 50, 50, 50]), []);
+  assert.deepStrictEqual(run(make(0), [40, 50, 50, 50, 50]), [{ d: 0, side: 0, count: 5 }]);
+  const part = make(5); delete part[Object.keys(part)[0]];
+  assert.deepStrictEqual(run(part, [60, 50, 50, 50, 50]), []); // 答え終えていない指標は出さない
+});
+
+// 9. 古い js と新しい index.html が混ざらないための版番号
+test('9. js / data の版番号が中身と合っている（違うときは node work/stamp_assets.js）', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  assert.ok((html.match(/<script src="[^"]+\?v=\w{8}">/g) || []).length === 4, '4つの読み込みすべてに版番号が必要');
+  assert.ok(require('./stamp_assets.js').stamp(html) === html, '版番号が古い');
+});
+
 // 7. index.html 構文とルールチェック
 test('7. index.html 静的検証（JS構文・fetch不使用・t16v2-*・見出し禁止語）', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');

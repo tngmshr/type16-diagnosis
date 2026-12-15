@@ -298,6 +298,19 @@
     return null;
   }
 
+  // 20特徴が4文字と食い違う指標：5つのうち4つ以上が逆寄りなら、見直しの候補として返す
+  function facetConflicts(facetRes, p) {
+    var out = [];
+    for (var d = 0; d < 4; d++) {
+      var list = facetRes.filter(function (r) { return r.d === d; });
+      if (!list.length || !list.every(function (r) { return r.done; })) continue;
+      var opp = p[d] >= 50 ? 1 : 0;
+      var count = list.filter(function (r) { return r.side === (opp ? 'p1' : 'p0'); }).length;
+      if (count >= 4) out.push({ d: d, side: opp, count: count });
+    }
+    return out;
+  }
+
   function scoreFacets(facetAnswers, facetsDef, facetQ, overallP) {
     var ansMap = Object.create(null);
     if (Array.isArray(facetAnswers)) {
@@ -507,6 +520,7 @@
     hashOf: hashOf,
     formatCode: formatCode,
     parseCode: parseCode,
+    facetConflicts: facetConflicts,
     scoreFacets: scoreFacets,
     cardNumber: cardNumber,
     cardRarity: cardRarity,
