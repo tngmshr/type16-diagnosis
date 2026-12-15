@@ -1551,3 +1551,12 @@ Object.keys(window.T16_ROLE_SET.roles).forEach(function (c) {
   window.T16_TYPES[c].roleCut = window.T16_ROLE_SET.roles[c];
   window.T16_TYPES[c].role = window.T16_ROLE_SET.roles[c].replace('|', '');
 });
+
+// img/types/ の絵（900px 角）の中で、人物と持ち物が入っている範囲 [左, 上, 右, 下]。
+// 余白を切って大きく見せるのに使う。絵を差し替えたら測り直す（表に無いタイプは絵の全体を出す）
+window.T16_ART_BOX = {
+  INTJ: [275, 113, 615, 826], INTP: [250, 115, 628, 826], ENTJ: [297, 106, 816, 826], ENTP: [205, 108, 612, 826],
+  INFJ: [296, 126, 631, 826], INFP: [294, 109, 632, 826], ENFJ: [227, 121, 689, 826], ENFP: [204, 104, 724, 826],
+  ISTJ: [316, 124, 688, 826], ISFJ: [236, 107, 625, 826], ESTJ: [311, 121, 669, 826], ESFJ: [276, 120, 626, 825],
+  ISTP: [243, 110, 687, 826], ISFP: [252, 133, 603, 826], ESTP: [235, 110, 657, 826], ESFP: [215, 73, 669, 826]
+};

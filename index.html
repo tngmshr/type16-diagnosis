@@ -105,6 +105,11 @@ input[type=text]{
 .facts b{display:block;font-size:15px;color:var(--ink);white-space:nowrap}
 .mosaic{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tile{display:block;text-decoration:none;color:#fff;padding:10px 8px;border-radius:10px;min-height:84px;transition:transform .15s}
+.art{position:relative;overflow:hidden;background:#f1f1f7}
+.art img{position:absolute;max-width:none;height:auto}
+.art.noimg{display:flex;align-items:center;justify-content:center}
+.art.noimg i{font-style:normal;font-size:40px;line-height:1}
+.tile .art{margin:-10px -8px 6px;border-radius:8px 8px 0 0;border:2px solid transparent;background-clip:padding-box}
 .tile:hover{transform:translateY(-2px)}
 .tile b{display:block;font-size:clamp(16px,2.2vw,24px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
 .tile.own{outline:3px solid var(--ink);outline-offset:2px}
@@ -114,6 +119,7 @@ input[type=text]{
 .tile span{font-size:12px;line-height:1.3;display:block;opacity:.95}
 /* 白い文字を載せるので、グループ色を少し濃くして 4.5:1 以上を確保 */
 .g-NT{background:var(--nt)}.g-NF{background:#b8324f}.g-SJ{background:#0d6e78}.g-SP{background:#a85a00}
+@media(min-width:961px){.mosaic.wide{grid-template-columns:repeat(8,minmax(0,1fr))}.mosaic.wide .tile b{font-size:20px}.mosaic.wide .tile strong{font-size:17px}.hero{align-items:start!important}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--sub)}
 .code-poles{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none;font-size:14px}
 .code-poles li{margin:0;padding:3px 10px;border:1px solid rgba(255,255,255,.65);border-radius:999px}
@@ -362,6 +368,9 @@ details.item li{margin:.25em 0}
 /* タイプ詳細・一覧・比較・この診断について */
 .rhead{color:#fff}
 .rhead .code{font-size:clamp(44px,8vw,82px);font-family:"Zen Maru Gothic",sans-serif;line-height:1;letter-spacing:.04em}
+.rhead .art{float:right;width:clamp(124px,24vw,236px);margin:0 0 10px 12px;border-radius:16px}
+.rhead .art.noimg i{font-size:64px}
+.rhead .code-poles{clear:right}
 .rhead .nick{font-size:clamp(34px,6vw,56px);font-weight:700;line-height:1.25;margin:.15em 0 0;font-family:"Zen Maru Gothic",sans-serif}
 .rhead .nick-sub{font-size:clamp(17px,2.4vw,21px);font-weight:700;margin:0 0 .5em}
 .near-types small{font-size:.86em;font-weight:500}
@@ -400,6 +409,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-si
 @media(max-width:600px){
   .fn4,.tips4,.axdesc,.cmp{grid-template-columns:minmax(0,1fr)}
   .tile{padding:8px 6px;min-height:72px}
+  .tile .art{margin:-8px -6px 5px}
   .near-types{grid-template-columns:minmax(0,1fr)}
   .stage{height:465px}
   .qcard .scene{font-size:17px}
@@ -495,7 +505,7 @@ new MutationObserver(function(){
 </div></footer>
 
 <script src="data/questions.js?v=65c20266"></script>
-<script src="data/types.js?v=c2bff0d0"></script>
+<script src="data/types.js?v=5e2bf129"></script>
 <script src="data/facets.js?v=7044d344"></script>
 <script src="js/engine.js?v=cb2d6ded"></script>
 <script>
@@ -720,11 +730,35 @@ new MutationObserver(function(){
     return last && Array.isArray(last.p) ? E.typeOf(last.p) : '';
   }
 
-  function mosaicHTML() {
+  // 絵から切り取る範囲 [x, y, 幅, 高さ]。人物と持ち物が必ず入り、ratio（幅÷高さ）の枠を満たす
+  const ART_SIZE = 900;
+  function artCrop(c, ratio) {
+    const b = (window.T16_ART_BOX || {})[c] || [0, 0, ART_SIZE, ART_SIZE];
+    const m = 16;
+    const h = Math.min(ART_SIZE, ART_SIZE / ratio, Math.max(b[3] - b[1] + m * 2, (b[2] - b[0] + m * 2) / ratio));
+    const w = h * ratio;
+    const into = (v, size) => Math.max(0, Math.min(ART_SIZE - size, v));
+    return [into((b[0] + b[2] - w) / 2, w), into((b[1] + b[3] - h) / 2, h), w, h];
+  }
+
+  // タイプの絵。すぐ横に役どころ名がある場所で使うので、読み上げは空にする。読めないときは絵文字に替える
+  function artHTML(c, ratio, lazy) {
+    const [x, y, w, h] = artCrop(c, ratio);
+    const pct = n => +(n * 100).toFixed(2) + '%';
+    return `<div class="art" data-e="${E.TYPE_EMOJI[c] || '✨'}" style="aspect-ratio:${ratio}"><img src="img/types/${c.toLowerCase()}.webp" alt="" width="${ART_SIZE}" height="${ART_SIZE}"${lazy ? ' loading="lazy"' : ''} decoding="async" style="width:${pct(ART_SIZE / w)};left:${pct(-x / w)};top:${pct(-y / h)}"></div>`;
+  }
+  document.addEventListener('error', e => {
+    const box = e.target && e.target.parentNode;
+    if (e.target.tagName !== 'IMG' || !box.classList.contains('art')) return;
+    box.classList.add('noimg');
+    box.innerHTML = `<i aria-hidden="true">${box.dataset.e}</i>`;
+  }, true);
+
+  function mosaicHTML(wide) {
     const own = ownType();
-    return `<div class="mosaic">${ORDER.map(c => {
+    return `<div class="mosaic${wide ? ' wide' : ''}">${ORDER.map(c => {
       const g = E.groupOf(c);
-      return `<a class="tile g-${g}${c === own ? ' own' : ''}" href="#t-${c.toLowerCase()}"><b>${c}</b><strong>${esc(TYPES[c].roleCut).replace('|', '<wbr>')}</strong><span>${tileName(TYPES[c].name)}</span>${c === own ? '<em>あなた</em>' : ''}</a>`;
+      return `<a class="tile g-${g}${c === own ? ' own' : ''}" href="#t-${c.toLowerCase()}">${artHTML(c, 1, true)}<b>${c}</b><strong>${esc(TYPES[c].roleCut).replace('|', '<wbr>')}</strong><span>${tileName(TYPES[c].name)}</span>${c === own ? '<em>あなた</em>' : ''}</a>`;
     }).join('')}</div>
     <div class="legend">${Object.values(GROUPS).map(g => `<span><i class="g-${g.id}"></i>${esc(g.n)}<small>（${esc(g.sub.replace('グループ', ''))}）</small></span>`).join('')}</div>`;
   }
@@ -1350,7 +1384,7 @@ new MutationObserver(function(){
     roundRectPath(ctx, pad + 18, pad + 18, W - (pad + 18) * 2, H - (pad + 18) * 2, 26);
     ctx.stroke();
 
-    // 3. ヘッダー帯（グループ・レア度・カード番号）
+    // 3. ヘッダー（左にグループ、右にレア度とカード番号を2段）
     const gt = g.t || g.c; // 文字用の濃い色（明るい面でも読める濃さ）
     ctx.fillStyle = gt;
     ctx.font = '700 28px "Zen Kaku Gothic New", sans-serif';
@@ -1360,47 +1394,46 @@ new MutationObserver(function(){
     ctx.textAlign = 'right';
     ctx.fillStyle = '#5b5f6b';
     ctx.font = '700 26px "Zen Kaku Gothic New", sans-serif';
-    ctx.fillText(`${rarity.label}  |  ${cardNo}`, W - 74, 96);
+    ctx.fillText(rarity.label, W - 74, 96);
+    ctx.fillText(cardNo, W - 74, 132);
 
-    // 4. 正方形イラスト枠。下の文字をスマホでも読める大きさにするため 440px に抑える
-    const boxSize = 440;
-    const boxX = (W - boxSize) / 2;
-    const boxY = 126;
+    // 4. イラスト枠。左右の見出しの間まで上に伸ばし、絵は余白を切って人物を大きく見せる
+    const boxW = 520, boxH = 506;
+    const boxX = (W - boxW) / 2;
+    const boxY = 62;
 
     ctx.save();
-    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 36);
+    roundRectPath(ctx, boxX, boxY, boxW, boxH, 36);
     ctx.clip();
-    const illuGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxSize, boxY + boxSize);
+    const illuGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
     illuGrad.addColorStop(0, g.c);
     illuGrad.addColorStop(1, '#1b1d24');
     ctx.fillStyle = illuGrad;
-    ctx.fillRect(boxX, boxY, boxSize, boxSize);
+    ctx.fillRect(boxX, boxY, boxW, boxH);
 
     if (opts.img) {
-      const iw = opts.img.naturalWidth || boxSize;
-      const ih = opts.img.naturalHeight || boxSize;
-      const side = Math.min(iw, ih);
-      const sx = (iw - side) / 2;
-      const sy = (ih - side) / 2;
-      ctx.drawImage(opts.img, sx, sy, side, side, boxX, boxY, boxSize, boxSize);
+      const k = (opts.img.naturalWidth || ART_SIZE) / ART_SIZE;
+      const [sx, sy, sw, sh] = artCrop(type, boxW / boxH).map(v => v * k);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(opts.img, sx, sy, sw, sh, boxX, boxY, boxW, boxH);
     } else {
       // 明るい円＋絵文字（INTJ の駒のような暗い絵文字も見えるように地を明るくする）
       ctx.fillStyle = 'rgba(255,255,255,0.9)';
       ctx.beginPath();
-      ctx.arc(W / 2, boxY + boxSize / 2, 160, 0, Math.PI * 2);
+      ctx.arc(W / 2, boxY + boxH / 2, 180, 0, Math.PI * 2);
       ctx.fill();
       ctx.fillStyle = '#ffffff';
       ctx.font = '190px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-      ctx.fillText(E.TYPE_EMOJI[type] || '✨', W / 2, boxY + boxSize / 2 + 10);
+      ctx.fillText(E.TYPE_EMOJI[type] || '✨', W / 2, boxY + boxH / 2 + 10);
       ctx.textBaseline = 'alphabetic';
     }
     ctx.restore();
 
     ctx.strokeStyle = g.c;
     ctx.lineWidth = 6;
-    roundRectPath(ctx, boxX, boxY, boxSize, boxSize, 36);
+    roundRectPath(ctx, boxX, boxY, boxW, boxH, 36);
     ctx.stroke();
 
     // 5. タイプコード・呼び名・ひとこと
@@ -1783,7 +1816,7 @@ new MutationObserver(function(){
           <p class="small">${esc(td.name)}｜${esc(g.n)}</p>
         </div>`}<div class="card-stage">
           <div class="card-flip ${withFlip ? 'hidden-start' : ''}" id="cardFlip">
-            <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" aria-label="${fullCode} ${esc(fullName(td))} の診断カード"></canvas>
+            <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" role="img" aria-label="${fullCode} ${esc(fullName(td))} の診断カード"></canvas>
           </div>
         </div>
         <div class="card-actions">
@@ -2277,7 +2310,7 @@ new MutationObserver(function(){
     app.innerHTML = `<section class="band"><div class="wrap">
       <h2>16タイプすべて</h2>
       <p>どのタイプの解説も無料で読めます。気になるタイプを選んでください。</p>
-      ${mosaicHTML()}
+      ${mosaicHTML(true)}
       <h2 style="margin-top:40px">4つの指標（＋参考の1つ）</h2>
       <div class="axdesc">${DIMS.map(dim => `<div>
         <h3>${esc(dim.t)}</h3>
@@ -2301,6 +2334,7 @@ new MutationObserver(function(){
     const poleOf = (c, d) => DIMS[d].pn[DIMS[d].p[0] === c[d] ? 0 : 1];
     app.innerHTML = `<section class="band rhead g-${g.id}"><div class="narrow">
       <div class="small">${esc(g.n)}｜${esc(g.d)}</div>
+      ${artHTML(code, 0.8)}
       <div class="code">${code}</div>
       <div class="nick">${esc(t.role)}</div>
       <div class="nick-sub">${esc(t.name)}</div>
