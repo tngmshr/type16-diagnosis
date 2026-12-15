@@ -411,6 +411,12 @@ details.item li{margin:.25em 0}
 .res-name h2{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.3}
 .res-name h2 span{font-size:.72em}
 .res-name p{margin:2px 0 0;font-weight:700}
+.half-line{max-width:520px;margin:0 auto 14px;text-align:center;font-size:15px;line-height:1.6;text-wrap:balance;word-break:auto-phrase}
+.linkish{display:block;margin:0 auto;min-height:0;padding:4px 0;border:0;background:none;box-shadow:none;color:var(--ink);font:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.linkish:hover,.linkish:active{background:none;transform:none}
+.near-pick>div{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line);font-size:15px}
+.near-pick{margin-top:10px}
+#nearTitle:focus{outline:none}
 .axdesc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .axdesc div{background:var(--soft);border-radius:12px;padding:14px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
@@ -770,13 +776,13 @@ new MutationObserver(function(){
     return [into((b[0] + b[2] - w) / 2, w), into((b[1] + b[3] - h) / 2, h), w, h];
   }
 
+  // list は一覧のとき 'now'（すぐ描く）か 'lazy'（近づいてから読む）。小さい枠なので 320px 角の絵を使い、展開を軽くする
   // タイプの絵。すぐ横に役どころ名がある場所で使うので、読み上げは空にする。読めないときは絵文字に替える
   function artHTML(c, ratio, list) {
     const [x, y, w, h] = artCrop(c, ratio);
     const pct = n => +(n * 100).toFixed(2) + '%';
     return `<div class="art g-${E.groupOf(c)}" data-e="${E.TYPE_EMOJI[c] || '✨'}" style="aspect-ratio:${ratio}"><img src="img/types/${list ? 's/' : ''}${c.toLowerCase()}.webp" alt="" width="${ART_SIZE}" height="${ART_SIZE}"${list === 'lazy' ? ' loading="lazy"' : ''}${list === 'now' ? '' : ' decoding="async"'} style="width:${pct(ART_SIZE / w)};left:${pct(-x / w)};top:${pct(-y / h)}"></div>`;
   }
-  // list は一覧のとき 'now'（すぐ描く）か 'lazy'（近づいてから読む）。小さい枠なので 320px 角の絵を使い、展開を軽くする
   document.addEventListener('error', e => {
     const box = e.target && e.target.parentNode;
     if (e.target.tagName !== 'IMG' || !box.classList.contains('art')) return;
@@ -1860,7 +1866,7 @@ new MutationObserver(function(){
       return `${v1Note}${guestNote}${withFlip ? '' : `<div class="res-name">
           <h2><span>${fullCode}</span> ${esc(td.role)}</h2>
           <p class="small">${esc(td.name)}｜${esc(g.n)}</p>
-        </div>`}<div class="card-stage">
+        </div>`}${undecided.length ? `<p class="half-line"><b>${undecided.length === 1 ? `「${esc(DIMS[undecided[0]].n)}」は半々` : `${undecided.length}つの指標が半々`}</b>なので、ほかのタイプにも近い結果です。<button type="button" class="linkish" id="toNear">近いタイプを見る・選び直す</button></p>` : ''}<div class="card-stage">
           <div class="card-flip ${withFlip ? 'hidden-start' : ''}" id="cardFlip">
             <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" role="img" aria-label="${fullCode} ${esc(fullName(td))} の診断カード"></canvas>
           </div>
@@ -1884,10 +1890,13 @@ new MutationObserver(function(){
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
 
-        ${undecided.length ? `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note">
-          <b>${undecided.length === 1 ? `「${esc(DIMS[undecided[0]].n)}」は半々に近い割合です` : `${undecided.length}つの指標が半々に近い割合です`}</b>
-          <p class="small" style="margin:4px 0 0">${undecided.length > 1 ? `「${undecided.map(d => esc(DIMS[d].n)).join('」「')}」は、` : ''}どちらの文字になってもおかしくない割合でした。${type}だけでなく、1文字違いの ${undecided.map(d => { const c = E.flipType(type, d); return `<a href="#t-${c.toLowerCase()}">${c}（${esc(TYPES[c].name)}）</a>`; }).join('、')} も読んで、近いと感じるほうを参考にしてください。</p>
-          <div class="row" style="margin-top:10px">${undecided.map(d => `<button type="button" class="sm ghost rechoose-dim" data-d="${d}">${esc(DIMS[d].n)}を見比べて選ぶ</button>`).join('')}</div>
+        ${undecided.length ? `<div class="narrow" id="nearBox" style="margin-top:20px;max-width:640px"><div class="note">
+          <b id="nearTitle" tabindex="-1">${undecided.length === 1 ? `「${esc(DIMS[undecided[0]].n)}」は半々に近い割合です` : `${undecided.length}つの指標が半々に近い割合です`}</b>
+          <p class="small" style="margin:4px 0 0">${undecided.length >= 3 ? `${type} は、今回の回答でいちばん近かったタイプです。決まった答えではなく、目安として読んでください。` : 'どちらの文字になってもおかしくない割合でした。'}1文字違いのタイプも読み比べて、しっくりくるほうを選べます。</p>
+          <div class="near-pick">${undecided.map(d => {
+            const c = E.flipType(type, d);
+            return `<div><a href="#t-${c.toLowerCase()}"><b>${c}・${esc(TYPES[c].role)}</b>（${esc(TYPES[c].name)}）</a><button type="button" class="sm ghost rechoose-dim" data-d="${d}">${esc(DIMS[d].n)}を見比べて選ぶ</button></div>`;
+          }).join('')}</div>
         </div></div>` : ''}
 
         ${conflicts.map(c => `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note conflict">
@@ -2070,6 +2079,10 @@ new MutationObserver(function(){
       $('#copyCodeBtn').onclick = () => copyText(codeStr, 'コードをコピーしました');
       $('#copyUrlBtn').onclick = () => copyText(urlStr, '結果URLをコピーしました');
 
+      if ($('#toNear')) $('#toNear').onclick = () => {
+        $('#nearBox').scrollIntoView({ behavior: RM ? 'auto' : 'smooth', block: 'center' });
+        $('#nearTitle').focus({ preventScroll: true });
+      };
       if ($('#rechooseToggle')) $('#rechooseToggle').onclick = () => {
         $('#rechoosePanel').classList.toggle('open');
       };
@@ -2121,7 +2134,7 @@ new MutationObserver(function(){
             ${letters.map((l, i) => `<div class="letter" style="--lc:${DIMS[i].c}">${l}</div>`).join('')}
             <div class="letter small" style="--lc:${DIMS[4].c}">-${at}</div>
           </div>
-          <div class="tagline" id="revTag">あなたは <span style="display:inline-block;white-space:nowrap;color:color-mix(in srgb,${GROUPS[E.groupOf(type)].c} 65%,var(--ink))">${fullCode} ${esc(td.role)}</span>（${rev.qCount}問で判定）</div>
+          <div class="tagline" id="revTag">${undecided.length >= 3 ? 'いちばん近いのは' : 'あなたは'} <span style="display:inline-block;white-space:nowrap;color:color-mix(in srgb,${GROUPS[E.groupOf(type)].c} 65%,var(--ink))">${fullCode} ${esc(td.role)}</span>（${rev.qCount}問で判定）</div>
         </div>
         <div id="resultMount">${RM ? '' : `<div class="debut" id="debut" style="--gc:${GROUPS[E.groupOf(type)].c}" aria-hidden="true">
           <div class="rays"></div><div class="medal">${artHTML(type, 1)}<div class="q">？</div></div>
