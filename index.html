@@ -52,7 +52,7 @@ h1{font-size:clamp(30px,5vw,48px)}
 .vh{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
 .vh:focus,h1:focus{outline:none}
 h2{font-size:clamp(22px,3.2vw,30px)}
-h3{font-size:18px}
+h3,h2.h3{font-size:18px}
 a{color:inherit}
 p{margin:0 0 .8em}
 .band{padding-block:clamp(22px,4vw,52px);padding-inline:max(4.5vw,14px)}
@@ -472,7 +472,7 @@ new MutationObserver(function(){
 <script src="data/questions.js?v=65c20266"></script>
 <script src="data/types.js?v=cbef6cf4"></script>
 <script src="data/facets.js?v=7044d344"></script>
-<script src="js/engine.js?v=80a79a75"></script>
+<script src="js/engine.js?v=93d91489"></script>
 <script>
 (function(){
   'use strict';
@@ -696,8 +696,20 @@ new MutationObserver(function(){
       date: todayStr(),
       qCount: qCount || null
     };
+    // 「ふたりで比べる」に前の自分のコードが残っていたら、新しい結果に差し替える
+    const prev = LS.get(KEYS.last, null), cmp = LS.get(KEYS.cmp, null);
+    if (prev && Array.isArray(prev.p) && Array.isArray(cmp)) {
+      const old = E.formatCode(prev.p);
+      if (cmp.includes(old)) LS.set(KEYS.cmp, cmp.map(c => c === old ? E.formatCode(data.p) : c));
+    }
     LS.set(KEYS.last, data);
     return data;
+  }
+
+  // 診断や選び直しの画面は履歴に残さず結果へ置き換える
+  // （残すと「戻る」で新しい診断が始まったり、選び直す前の結果が他人の結果として開いたりする）
+  function openResult(target) {
+    if (location.hash === target) route(); else location.replace(target);
   }
 
   function clearKeyHandler() {
@@ -859,9 +871,9 @@ new MutationObserver(function(){
       ${v1Hash ? '<p class="small muted" style="margin-top:8px">第1版で診断した結果が残っています。第2版は質問の形が新しくなったので、改めて診断すると違いを比べられます。</p>' : ''}
     </div><div>${mosaicHTML()}</div></div></section>
     <section class="band" style="background:var(--soft)"><div class="wrap points">
-      <div><h3>二択×4段階の出し分け</h3><p>迷わない人は短く、迷う指標だけじっくり質問を出します。選択肢のタップで「やや」、中の「とても！」ボタンか大きめのスワイプで「とても」と答えられます。</p></div>
-      <div><h3>半々は「見極め画面」で</h3><p>割合が50%前後に並んだ指標は、暮らしの場面を書いた左右の文を見比べて、しっくりくる側を自分で選べます。</p></div>
-      <div><h3>診断カードと20特徴</h3><p>結果の最初はあなた専用のカード1枚。下に14項目の解説と、型どおりでない個性を見つける「もっと詳しく」が続きます。</p></div>
+      <div><h2 class="h3">二択×4段階の出し分け</h2><p>迷わない人は短く、迷う指標だけじっくり質問を出します。選択肢のタップで「やや」、中の「とても！」ボタンか大きめのスワイプで「とても」と答えられます。</p></div>
+      <div><h2 class="h3">半々は「見極め画面」で</h2><p>割合が50%前後に並んだ指標は、暮らしの場面を書いた左右の文を見比べて、しっくりくる側を自分で選べます。</p></div>
+      <div><h2 class="h3">診断カードと20特徴</h2><p>結果の最初はあなた専用のカード1枚。下に14項目の解説と、型どおりでない個性を見つける「もっと詳しく」が続きます。</p></div>
     </div></section>`;
 
     const fresh = $('#startFresh');
@@ -963,8 +975,7 @@ new MutationObserver(function(){
         const saved = saveLastResult(rawP, {}, hist.length);
         pendingReveal = { p: saved.p, qCount: hist.length };
         const target = '#' + E.hashOf(saved.p);
-        if (location.hash === target) route();
-        else location.hash = target;
+        openResult(target);
       }
     }
 
@@ -1082,8 +1093,7 @@ new MutationObserver(function(){
           pendingReveal = { p: saved.p, qCount: state.qCount };
         }
         const target = '#' + E.hashOf(saved.p);
-        if (location.hash === target) route();
-        else location.hash = target;
+        openResult(target);
         return;
       }
 
@@ -1674,7 +1684,7 @@ new MutationObserver(function(){
         </details>
 
         <div class="share-box">
-          <h3 style="margin-bottom:6px">結果コード・見直し・次のステップ</h3>
+          <h2 class="h3" style="margin-bottom:6px">結果コード・見直し・次のステップ</h2>
           <p class="small muted">このコードを送ると「ふたりで比べる」で比較できます。</p>
           <div class="share-code">
             <code id="rcText">${esc(codeStr)}</code>
@@ -2111,7 +2121,7 @@ new MutationObserver(function(){
     </div></section>
     <section class="band"><div class="narrow">
       ${render14Items(code, { defaultOpen: [1, 2, 3, 7] })}
-      <h3 style="margin-top:32px">1文字だけ違うタイプ</h3>
+      <h2 class="h3" style="margin-top:32px">1文字だけ違うタイプ</h2>
       <div class="near-types">${[0, 1, 2, 3].map(d => {
         const alt = E.flipType(code, d);
         return `<a href="#t-${alt.toLowerCase()}"><b>${alt}・${esc(TYPES[alt].name)}</b><span>${esc(poleOf(code, d))}ではなく${esc(poleOf(alt, d))}。${esc(TYPES[alt].one)}</span></a>`;
@@ -2142,10 +2152,10 @@ new MutationObserver(function(){
 
     app.innerHTML = `<section class="band"><div class="narrow">
       <h2>ふたりで比べる</h2>
-      <p>二人の結果コード（例：<code>INTJ-A v2-62-30-71-55-48</code>）を入れてください。第1版の <code>r-</code> コードや、タイプ名4文字（例：<code>ISFJ</code>）だけでも比べられます。</p>
+      <p>二人の結果コード（例：<code>INTJ-A v2-38-30-71-55-58</code>）を入れてください。第1版の <code>r-</code> コードや、タイプ名4文字（例：<code>ISFJ</code>）だけでも比べられます。</p>
       <div class="cmp">
-        <label>Aさん<input type="text" id="ca" value="${esc(saved[0] || lastV2Code)}" autocomplete="off" placeholder="例：INTJ-A v2-62-30-71-55-48"></label>
-        <label>Bさん<input type="text" id="cb" value="${esc(saved[1] || '')}" autocomplete="off" placeholder="例：ENFP-T v2-35-25-30-40-60"></label>
+        <label>Aさん<input type="text" id="ca" value="${esc(saved[0] || lastV2Code)}" autocomplete="off" placeholder="例：INTJ-A v2-38-30-71-55-58"></label>
+        <label>Bさん<input type="text" id="cb" value="${esc(saved[1] || '')}" autocomplete="off" placeholder="例：ENFP-T v2-65-25-30-40-42"></label>
         <button type="button" id="cmpGo">比べる</button>
       </div>
       ${lastV1 ? `<div class="row" style="margin-top:10px"><button type="button" class="sm ghost" id="useV1Btn">第1版の自分の結果（${esc(lastV1)}）をA欄に入れる</button></div>` : ''}
@@ -2164,7 +2174,10 @@ new MutationObserver(function(){
       const b = E.parseCode(vb);
       const out = $('#cmpOut');
       if (!a || !b) {
-        out.innerHTML = '<p class="note">二人ぶんのコードを入れてください。読み取れない場合は、タイプ名（4文字）だけでも大丈夫です。</p>';
+        // どちらの欄が空か・読み取れないかを具体的に知らせる
+        const why = [['A', va, a], ['B', vb, b]].filter(x => !x[2])
+          .map(x => x[1].trim() ? `${x[0]}さんのコードを読み取れませんでした。` : `${x[0]}さんのコードがまだ入っていません。`).join('');
+        out.innerHTML = `<p class="note" role="alert">${why}結果コードをそのまま貼り付けるか、タイプ名4文字（例：ISFJ）を入れてください。</p>`;
         return;
       }
       const n = Math.min(a.p.length, b.p.length);

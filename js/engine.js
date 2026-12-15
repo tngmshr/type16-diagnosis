@@ -264,7 +264,8 @@
   }
 
   function parseCode(text) {
-    var s = String(text || '').trim();
+    // 日本語入力のまま打った全角の英数字や、長音・ダッシュに変わったハイフンも受け付ける
+    var s = String(text || '').normalize('NFKC').replace(/[\u2010-\u2015\u2212\u30fc]/g, '-').trim();
     if (!s) return null;
 
     var m = s.match(/v2-(\d{2})-(\d{2})-(\d{2})-(\d{2})(?:-(\d{2}))?/i);
