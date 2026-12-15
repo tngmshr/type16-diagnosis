@@ -1917,25 +1917,6 @@ new MutationObserver(function(){
         } catch (e) {}
       }
 
-      async function copyText(str, okLabel) {
-        const msg = $('#copyMsg');
-        try {
-          await navigator.clipboard.writeText(str);
-          if (msg) msg.textContent = okLabel;
-        } catch (e) {
-          // 安全でない接続（http・file://）では clipboard が使えないので、渡された文字そのものを一時欄で写す
-          const ta = document.createElement('textarea');
-          ta.value = str;
-          ta.setAttribute('readonly', '');
-          ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
-          document.body.appendChild(ta);
-          ta.select();
-          let ok = false;
-          try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
-          ta.remove();
-          if (msg) msg.textContent = ok ? okLabel : `コピーできませんでした。次を長押し（または選択）してコピーしてください：${str}`;
-        }
-      }
       $('#copyCodeBtn').onclick = () => copyText(codeStr, 'コードをコピーしました');
       $('#copyUrlBtn').onclick = () => copyText(urlStr, '結果URLをコピーしました');
 
@@ -2271,17 +2252,52 @@ new MutationObserver(function(){
   }
 
   /* ---------- ふたりで比べる ---------- */
-  function vCompare() {
+  // 文字をコピーして、結果を画面の #copyMsg に出す
+  async function copyText(str, okLabel) {
+    const msg = $('#copyMsg');
+    try {
+      await navigator.clipboard.writeText(str);
+      if (msg) msg.textContent = okLabel;
+    } catch (e) {
+      // 安全でない接続（http・file://）では clipboard が使えないので、渡された文字そのものを一時欄で写す
+      const ta = document.createElement('textarea');
+      ta.value = str;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+      ta.remove();
+      if (msg) msg.textContent = ok ? okLabel : `コピーできませんでした。次を長押し（または選択）してコピーしてください：${str}`;
+    }
+  }
+
+  // 二人の比較を1本のリンクにする（#pair-38-30-71-55-58_65-25-30-40-42。タイプ名だけのときは INTJ）
+  const pairPart = x => x.only ? x.type + (x.at ? '-' + x.at : '') : E.hashOf(x.p).slice(3);
+  function parsePair(h) {
+    const m = /^pair-([0-9a-z-]+)_([0-9a-z-]+)$/i.exec(h);
+    if (!m) return null;
+    const one = t => /^\d{2}(-\d{2}){3,4}$/.test(t) ? E.parseCode('v2-' + t) : /^[EI][SN][TF][JP](-[AT])?$/i.test(t) ? E.parseCode(t) : null;
+    const a = one(m[1]), b = one(m[2]);
+    return a && b ? [a, b] : null;
+  }
+
+  function vCompare(pair) {
     setQuizMode(false);
     clearKeyHandler();
     const lastV2 = getLast();
     const lastV2Code = lastV2 && Array.isArray(lastV2.p) ? E.formatCode(lastV2.p) : '';
     const lastV1 = LS.get('t16-last', null);
-    const saved = LS.get(KEYS.cmp, ['', '']);
+    // 送られてきた比較を開いたときは、自分が入れていたコードを上書きしない
+    const asText = x => x.only ? pairPart(x) : E.formatCode(x.p);
+    const saved = pair ? pair.map(asText) : LS.get(KEYS.cmp, ['', '']);
 
     app.innerHTML = `<section class="band"><div class="narrow">
       <h2>ふたりで比べる</h2>
-      <p>二人の結果コード（例：<code>INTJ-A v2-38-30-71-55-58</code>）を入れてください。第1版の <code>r-</code> コードや、タイプ名4文字（例：<code>ISFJ</code>）だけでも比べられます。</p>
+      ${pair ? `<div class="note" id="pairNote"><b>リンクから開いた、二人の比較です</b><p class="small" style="margin:4px 0 10px">あなたの記録は変わりません。下の欄を書き換えると、別の組み合わせも比べられます。</p>
+        <a class="btn sm ghost" href="${lastV2 ? '#compare' : '#quiz'}">${lastV2 ? '自分の比べる画面を開く' : '自分も診断する'}</a></div>` : ''}
+      ${pair ? '' : `<p>二人の結果コード（例：<code>INTJ-A v2-38-30-71-55-58</code>）を入れてください。第1版の <code>r-</code> コードや、タイプ名4文字（例：<code>ISFJ</code>）だけでも比べられます。</p>`}
       <div class="cmp">
         <label>Aさん<input type="text" id="ca" value="${esc(saved[0] || lastV2Code)}" autocomplete="off" placeholder="例：INTJ-A v2-38-30-71-55-58"></label>
         <label>Bさん<input type="text" id="cb" value="${esc(saved[1] || '')}" autocomplete="off" placeholder="例：ENFP-T v2-65-25-30-40-42"></label>
@@ -2295,10 +2311,17 @@ new MutationObserver(function(){
       $('#useV1Btn').onclick = () => { $('#ca').value = lastV1; run(); };
     }
 
-    function run() {
+    function run(keep) {
       const va = $('#ca').value;
       const vb = $('#cb').value;
-      LS.set(KEYS.cmp, [va, vb]);
+      if (keep !== true) {
+        LS.set(KEYS.cmp, [va, vb]);
+        // リンクの二人とは別の組み合わせになるので、読み込み直しても元へ戻らないよう住所を直す
+        if (/^#pair-/i.test(location.hash)) {
+          history.replaceState(null, '', '#compare');
+          if ($('#pairNote')) $('#pairNote').remove();
+        }
+      }
       const a = E.parseCode(va);
       const b = E.parseCode(vb);
       const out = $('#cmpOut');
@@ -2312,17 +2335,21 @@ new MutationObserver(function(){
       const n = Math.min(a.p.length, b.p.length);
       const ca = E.typeOf(a.p);
       const cb = E.typeOf(b.p);
-      let same = 0;
+      const rough = a.only || b.only;
+      let same = 0, close = 0; // close: 側は分かれたが、ほとんど同じ位置
+      const isClose = i => !rough && (a.p[i] >= 50) !== (b.p[i] >= 50) && Math.abs(a.p[i] - b.p[i]) < 10;
       for (let i = 0; i < n; i++) {
         if ((a.p[i] >= 50) === (b.p[i] >= 50)) same++;
+        else if (isClose(i)) close++;
       }
+      const alike = same + close;
 
       out.innerHTML = `<p style="font-size:19px">
         <b><span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}（${esc(TYPES[ca].name)}）</b> と
         <b><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px">B</span>${cb}（${esc(TYPES[cb].name)}）</b>
       </p>
-      <p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n - same}つが違う側です。${a.only || b.only ? '<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>' : ''}</p>
-      <p class="cmp-sum">${ca === cb ? '同じタイプです。わかり合いやすい反面、二人とも苦手なところが重なります。下の「同じです」の注意を先に読んでおくと安心です。' : same >= n - 1 ? '似た者どうしです。ペースが合いやすく、違う1点がちょうどよい刺激になります。' : same >= 2 ? '似ているところと違うところが半々です。違う指標では、相手のやり方を「そういう考え方もある」と借りると、二人の幅が広がります。' : '違うところが多い、補い合いの組み合わせです。すれ違いやすい反面、片方の苦手をもう片方が自然に埋められます。'}</p>
+      <p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n - same}つが違う側です${!close ? '' : close === n - same ? `（${close > 1 ? 'どれも' : 'ただし'}ほとんど同じ位置）` : `（うち${close}つは、ほとんど同じ位置）`}。${a.only || b.only ? '<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>' : ''}</p>
+      <p class="cmp-sum">${ca === cb ? '同じタイプです。わかり合いやすい反面、二人とも苦手なところが重なります。下の「同じです」の注意を先に読んでおくと安心です。' : alike === n ? '4文字は違いますが、違う側になった指標もほとんど同じ位置です。タイプ名の違いほどには離れていない二人です。' : alike >= n - 1 ? '似た者どうしです。ペースが合いやすく、違う1点がちょうどよい刺激になります。' : alike >= 2 ? '似ているところと違うところが半々です。違う指標では、相手のやり方を「そういう考え方もある」と借りると、二人の幅が広がります。' : '違うところが多い、補い合いの組み合わせです。すれ違いやすい反面、片方の苦手をもう片方が自然に埋められます。'}</p>
       ${cmpPoints(a, b, n)}
       <h3 style="margin-top:26px">指標ごとに見る</h3>
       ${Array.from({ length: n }, (_, i) => {
@@ -2332,7 +2359,7 @@ new MutationObserver(function(){
         return `<div class="cmprow">
           <div class="row" style="justify-content:space-between"><b>${esc(dim.t)}</b><span class="small muted">${dim.p[0]} ${esc(dim.pn[0])} ← → ${esc(dim.pn[1])} ${dim.p[1]}</span></div>
           <div class="cbar"><span class="dot dA" style="left:${100 - a.p[i]}%">A</span><span class="dot dB" style="left:${100 - b.p[i]}%">B</span></div>
-          <p class="small">${(() => { const gap = Math.abs(a.p[i] - b.p[i]); return a.only || b.only ? '' : `<span class="gap-tag">${gap >= 40 ? '差が大きい' : gap >= 20 ? '差は中くらい' : '差は小さい'}</span>`; })()}${sa !== sb ? `${dim.pn[0]}と${dim.pn[1]}で違います。${CMP_TIP[i].d}` : `${sa ? dim.pn[0] : dim.pn[1]}で同じです。${sa ? CMP_TIP[i].a : CMP_TIP[i].b}`}</p>
+          <p class="small">${(() => { const gap = Math.abs(a.p[i] - b.p[i]); return a.only || b.only ? '' : `<span class="gap-tag">${gap >= 40 ? '差が大きい' : gap >= 20 ? '差は中くらい' : '差は小さい'}</span>`; })()}${isClose(i) ? `${dim.pn[0]}と${dim.pn[1]}に分かれましたが、ほとんど同じ位置です。日によって入れ替わるくらいの差なので、違いとして気にしなくて大丈夫です。` : sa !== sb ? `${dim.pn[0]}と${dim.pn[1]}で違います。${CMP_TIP[i].d}` : `${sa ? dim.pn[0] : dim.pn[1]}で同じです。${sa ? CMP_TIP[i].a : CMP_TIP[i].b}`}</p>
         </div>`;
       }).join('')}
       ${cmpHints('A', ca, 'B', cb)}
@@ -2340,7 +2367,11 @@ new MutationObserver(function(){
       <div class="row" style="margin-top:20px">
         <a class="btn ghost" href="#t-${ca.toLowerCase()}">${ca}の解説</a>
         <a class="btn ghost" href="#t-${cb.toLowerCase()}">${cb}の解説</a>
-      </div>`;
+        <button type="button" class="ghost" id="pairCopy">この比較のリンクをコピー</button>
+      </div>
+      <p class="small muted" style="margin:8px 0 0">リンクには二人の割合だけが入ります。相手の結果も見えるので、送る前に本人に確かめてください。</p>
+      <p class="small" id="copyMsg" role="status" style="margin:6px 0 0;overflow-wrap:anywhere"></p>`;
+      $('#pairCopy').onclick = () => copyText(`${location.href.split('#')[0]}#pair-${pairPart(a)}_${pairPart(b)}`, '比較のリンクをコピーしました');
     }
 
     // 二人の要点：いちばん違う点・近い点・役割分担・話してみる問い
@@ -2387,9 +2418,9 @@ new MutationObserver(function(){
       </div>`;
     }
 
-    $('#cmpGo').onclick = run;
+    $('#cmpGo').onclick = () => run();
     ['#ca', '#cb'].forEach(sel => $(sel).addEventListener('keydown', e => { if (e.key === 'Enter') run(); }));
-    if ($('#ca').value && $('#cb').value) run();
+    if ($('#ca').value && $('#cb').value) run(!!pair);
   }
 
   /* ---------- この診断について ---------- */
@@ -2500,6 +2531,7 @@ new MutationObserver(function(){
     const h = /^t-[A-Za-z]{4}$/.test(h0) ? h0.toLowerCase() : h0;
     let navKey = h;
     const parsed = /^(v2|r)-/i.test(h) ? E.parseCode(h) : null;
+    const pair = parsePair(h);
 
     if (h === 'quiz') {
       vQuiz(false);
@@ -2514,6 +2546,9 @@ new MutationObserver(function(){
       vTypes();
     } else if (h === 'compare') {
       vCompare();
+    } else if (pair) {
+      vCompare(pair);
+      navKey = 'compare';
     } else if (h === 'about') {
       vAbout();
     } else if (/^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()]) {
@@ -2524,7 +2559,7 @@ new MutationObserver(function(){
       navKey = '';
     } else {
       // 共有リンクが途中で切れていたときは、黙ってトップを出さずに理由を知らせる
-      vHome(/^(v2|r|t)-/i.test(h));
+      vHome(/^(v2|r|t|pair)-/i.test(h));
       navKey = '';
     }
 
@@ -2537,7 +2572,7 @@ new MutationObserver(function(){
     // 履歴やブックマークで見分けられるよう、画面ごとにタブの題名を変える
     const BASE = '16タイプ性格診断';
     const tt = h === 'quiz' ? '診断中' : /^facets(-[0-3])?$/.test(h) ? 'もっと詳しく' : h === 'types' ? '16タイプすべて'
-      : h === 'compare' ? 'ふたりで比べる' : h === 'about' ? 'この診断について'
+      : pair ? `${pair[0].type}と${pair[1].type}の比較` : h === 'compare' ? 'ふたりで比べる' : h === 'about' ? 'この診断について'
       : /^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()] ? `${h.slice(2).toUpperCase()}（${TYPES[h.slice(2).toUpperCase()].name}）`
       : parsed && TYPES[parsed.type] ? `結果：${parsed.type}${parsed.at ? '-' + parsed.at : ''}（${TYPES[parsed.type].name}）` : '';
     document.title = tt ? `${tt}｜${BASE}` : BASE;
