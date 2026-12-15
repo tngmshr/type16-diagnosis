@@ -1535,3 +1535,19 @@ window.T16_AT = {
     grow: '向上心があるからこそ自分への合格点を厳しくしがちなので、「今日できたこと」を一つ言葉にして認める習慣を作ると伸びやかに力を出せる。'
   }
 };
+
+// 役どころ名（案A「旅の一行」）とグループ名。世界観を変えるときは、この表だけを差し替える。
+// 「|」は、狭いタイルで折ってよい位置。画面には出ない
+window.T16_ROLE_SET = {
+  groups: { NT: '知恵の塔', NF: '灯火の一団', SJ: '城壁の守り', SP: '風の旅団' },
+  roles: {
+    INTJ: '軍師', INTP: '錬金術師', ENTJ: '将軍', ENTP: 'からくり|技師',
+    INFJ: '星読み', INFP: '吟遊詩人', ENFJ: '神官', ENFP: '精霊使い',
+    ISTJ: '書記官', ISFJ: '治癒師', ESTJ: '衛兵隊長', ESFJ: '宿屋の|主人',
+    ISTP: '鍛冶師', ISFP: '森の絵師', ESTP: '流しの|剣士', ESFP: '旅芸人'
+  }
+};
+Object.keys(window.T16_ROLE_SET.roles).forEach(function (c) {
+  window.T16_TYPES[c].roleCut = window.T16_ROLE_SET.roles[c];
+  window.T16_TYPES[c].role = window.T16_ROLE_SET.roles[c].replace('|', '');
+});

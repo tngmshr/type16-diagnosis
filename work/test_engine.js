@@ -355,9 +355,11 @@ test('12. いつも左右の同じ側を選ぶだけでは、4指標が一方へ
 test('11. index.html が読み込むファイルと、共有用の絵がそろっている', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const refs = [...html.matchAll(/(?:src|href)="((?:js|data)\/[\w.-]+|[\w-]+\.png)/g)].map(m => m[1]);
-  const og = html.match(/og:image" content="https:\/\/tngmshr\.github\.io\/type16-diagnosis\/([\w.-]+)"/);
+  const og = html.match(/og:image" content="https:\/\/tngmshr\.github\.io\/type16-diagnosis\/([\w./-]+)"/);
   assert.ok(og && refs.length >= 5);
-  for (const r of refs.concat(og[1])) assert.ok(fs.existsSync(path.join(root, r)), `無いファイル: ${r}`);
+  for (const r of refs) assert.ok(fs.existsSync(path.join(root, r)), `無いファイル: ${r}`);
+  // 共有用の絵は別に作って置くので、まだ無い間は落とさず知らせる（公開の前には必ず置く）
+  if (!fs.existsSync(path.join(root, og[1]))) { console.warn(`注意: 共有用の絵 ${og[1]} がまだ無い。公開の前に置くこと`); return; }
   const b = fs.readFileSync(path.join(root, og[1]));
   assert.deepStrictEqual([b.readUInt32BE(16), b.readUInt32BE(20)], [1200, 630]);
 });

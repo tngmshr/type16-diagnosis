@@ -46,6 +46,7 @@ if (T) {
     if (!t) { errs.push(k + ' が無い'); continue; }
     const w = (x) => `${k}.${x}`;
     range(t.name, 4, 16, w('name'));
+    range(t.role, 2, 8, w('role'));
     range(t.one, 15, 40, w('one'));
     list(t.keys, 3, 2, 8, w('keys'));
     range(t.overview, 150, 300, w('overview'));

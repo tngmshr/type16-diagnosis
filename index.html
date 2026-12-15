@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://tngmshr.github.io/type16-diagnosis/">
 <meta property="og:site_name" content="16タイプ性格診断">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:image" content="https://tngmshr.github.io/type16-diagnosis/og.png">
+<meta property="og:image" content="https://tngmshr.github.io/type16-diagnosis/img/ogp.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="16タイプ性格診断。場面の二択に答えるだけ。無料・登録不要。">
@@ -109,7 +109,8 @@ input[type=text]{
 .tile b{display:block;font-size:clamp(16px,2.2vw,24px);letter-spacing:.04em;font-family:"Zen Maru Gothic",sans-serif}
 .tile.own{outline:3px solid var(--ink);outline-offset:2px}
 .tile em{display:inline-block;margin-top:4px;padding:1px 7px;border-radius:99px;background:#fff;color:#1b1d24;font-style:normal;font-size:12px;font-weight:700;line-height:1.5}
-.tile:has(wbr) span{word-break:keep-all}
+.tile span:has(wbr){word-break:keep-all}
+.tile strong{display:block;font-size:clamp(15px,1.8vw,19px);line-height:1.3;margin:1px 0 3px;word-break:keep-all}
 .tile span{font-size:12px;line-height:1.3;display:block;opacity:.95}
 /* 白い文字を載せるので、グループ色を少し濃くして 4.5:1 以上を確保 */
 .g-NT{background:var(--nt)}.g-NF{background:#b8324f}.g-SJ{background:#0d6e78}.g-SP{background:#a85a00}
@@ -361,7 +362,17 @@ details.item li{margin:.25em 0}
 /* タイプ詳細・一覧・比較・この診断について */
 .rhead{color:#fff}
 .rhead .code{font-size:clamp(44px,8vw,82px);font-family:"Zen Maru Gothic",sans-serif;line-height:1;letter-spacing:.04em}
-.rhead .nick{font-size:clamp(20px,3vw,28px);font-weight:700;margin:.3em 0}
+.rhead .nick{font-size:clamp(34px,6vw,56px);font-weight:700;line-height:1.25;margin:.15em 0 0;font-family:"Zen Maru Gothic",sans-serif}
+.rhead .nick-sub{font-size:clamp(17px,2.4vw,21px);font-weight:700;margin:0 0 .5em}
+.near-types small{font-size:.86em;font-weight:500}
+.cmp-who{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.cmp-who>div{background:var(--soft);border-radius:12px;padding:12px}
+.cmp-who b{display:block;font-size:clamp(21px,5vw,30px);line-height:1.3;font-family:"Zen Maru Gothic",sans-serif;word-break:keep-all;margin-top:4px}
+.cmp-who span.small{display:block}
+.res-name{text-align:center;margin:0 0 14px}
+.res-name h2{margin:0;font-size:clamp(28px,7vw,44px);line-height:1.3}
+.res-name h2 span{font-size:.72em}
+.res-name p{margin:2px 0 0;font-weight:700}
 .axdesc{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .axdesc div{background:var(--soft);border-radius:12px;padding:14px}
 .cmp{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
@@ -484,7 +495,7 @@ new MutationObserver(function(){
 </div></footer>
 
 <script src="data/questions.js?v=65c20266"></script>
-<script src="data/types.js?v=c608a95f"></script>
+<script src="data/types.js?v=c2bff0d0"></script>
 <script src="data/facets.js?v=7044d344"></script>
 <script src="js/engine.js?v=cb2d6ded"></script>
 <script>
@@ -506,6 +517,8 @@ new MutationObserver(function(){
 
   const DIMS = E.DIMS;
   const GROUPS = E.GROUPS;
+  // グループの呼び名は役どころ名と同じ表（data/types.js）から取る。元の説明的な名前は sub に残す
+  Object.keys(GROUPS).forEach(k => { GROUPS[k].sub = GROUPS[k].n; GROUPS[k].n = window.T16_ROLE_SET.groups[k]; });
   const ORDER = E.ORDER;
   const RM = matchMedia('(prefers-reduced-motion:reduce)').matches;
   // 性能の低い端末（コア数・メモリが少ない）では演出を軽くする
@@ -690,6 +703,7 @@ new MutationObserver(function(){
   // 4列の狭いタイルで、言葉の途中（推進／役 など）で折れないように切れ目を決めておく
   const TILE_CUT = /(目標を|動かす(?=推進)|手を|場を|明るくする|ムード(?=メーカー))/g;
   const tileName = n => esc(n).replace(TILE_CUT, '$1<wbr>');
+  const fullName = t => `${t.role}・${t.name}`; // 役どころ名と説明の名前を1行で書くとき
 
   // この端末に残っている自分の結果。割合が壊れている記録は、誤ったタイプを見せないよう無いものとして扱う
   function getLast() {
@@ -710,9 +724,9 @@ new MutationObserver(function(){
     const own = ownType();
     return `<div class="mosaic">${ORDER.map(c => {
       const g = E.groupOf(c);
-      return `<a class="tile g-${g}${c === own ? ' own' : ''}" href="#t-${c.toLowerCase()}"><b>${c}</b><span>${tileName(TYPES[c].name)}</span>${c === own ? '<em>あなた</em>' : ''}</a>`;
+      return `<a class="tile g-${g}${c === own ? ' own' : ''}" href="#t-${c.toLowerCase()}"><b>${c}</b><strong>${esc(TYPES[c].roleCut).replace('|', '<wbr>')}</strong><span>${tileName(TYPES[c].name)}</span>${c === own ? '<em>あなた</em>' : ''}</a>`;
     }).join('')}</div>
-    <div class="legend">${Object.values(GROUPS).map(g => `<span><i class="g-${g.id}"></i>${esc(g.n)}</span>`).join('')}</div>`;
+    <div class="legend">${Object.values(GROUPS).map(g => `<span><i class="g-${g.id}"></i>${esc(g.n)}<small>（${esc(g.sub.replace('グループ', ''))}）</small></span>`).join('')}</div>`;
   }
 
   function todayStr() {
@@ -1194,20 +1208,20 @@ new MutationObserver(function(){
             <span class="tag">${esc(dim.p[0])}：${esc(dim.pn[0])}寄り</span>
             <p class="one">${esc(POLE_HINT[d][0])}</p>
             <ul class="pole-list">${POLE_PAIR[d][0].map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-            <p class="small">選ぶと <b>${pair[0]}</b>（${esc(t0.name)}）</p>
+            <p class="small">選ぶと <b>${pair[0]}</b>（${esc(fullName(t0))}）</p>
             <button type="button" class="pick-btn" data-side="0">こっちが近い（${esc(dim.pn[0])}）</button>
           </div>
           <div class="confirm-card">
             <span class="tag">${esc(dim.p[1])}：${esc(dim.pn[1])}寄り</span>
             <p class="one">${esc(POLE_HINT[d][1])}</p>
             <ul class="pole-list">${POLE_PAIR[d][1].map(s => `<li>${esc(s)}</li>`).join('')}</ul>
-            <p class="small">選ぶと <b>${pair[1]}</b>（${esc(t1.name)}）</p>
+            <p class="small">選ぶと <b>${pair[1]}</b>（${esc(fullName(t1))}）</p>
             <button type="button" class="pick-btn" data-side="1">こっちが近い（${esc(dim.pn[1])}）</button>
           </div>
         </div>
         <details class="pair-more">
           <summary>それでも迷うときは：${pair[0]} と ${pair[1]} の様子を読み比べる</summary>
-          ${[[pair[0], t0], [pair[1], t1]].map(([c, t]) => `<h3>${c}（${esc(t.name)}）</h3><p>${esc(t.one)}</p><ul>${t.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`).join('')}
+          ${[[pair[0], t0], [pair[1], t1]].map(([c, t]) => `<h3>${c}（${esc(fullName(t))}）</h3><p>${esc(t.one)}</p><ul>${t.scenes.map(s => `<li>${esc(s)}</li>`).join('')}</ul>`).join('')}
         </details>
         <div class="row" style="justify-content:center;margin-top:18px">
           <button type="button" class="ghost" id="backConfirm">${idx > 0 ? '↩ 前の指標に戻る' : state.fromQuiz ? '↩ 最後の問題に戻る' : '選び直さずに結果へ戻る'}</button>
@@ -1390,13 +1404,33 @@ new MutationObserver(function(){
     ctx.stroke();
 
     // 5. タイプコード・呼び名・ひとこと
-    ctx.textAlign = 'center';
+    // 4文字と役どころ名を1行に並べ、役どころ名を主役にする（長い名前は全体を同じ割合で縮める）
+    const codeFont = k => `700 ${Math.round(58 * k)}px "Zen Maru Gothic", sans-serif`;
+    const roleFont = k => `700 ${Math.round(76 * k)}px "Zen Maru Gothic", sans-serif`;
+    const headW = k => {
+      ctx.font = codeFont(k);
+      const cw = ctx.measureText(fullCode).width;
+      ctx.font = roleFont(k);
+      return [cw, ctx.measureText(td.role).width];
+    };
+    const headGap = 26;
+    let hk = 1;
+    let [codeW, roleW] = headW(hk);
+    if (codeW + headGap + roleW > 920) {
+      hk = (920 - headGap) / (codeW + roleW);
+      [codeW, roleW] = headW(hk);
+    }
+    const headX = (W - codeW - headGap - roleW) / 2;
+    ctx.textAlign = 'left';
     ctx.fillStyle = gt;
-    ctx.font = '700 72px "Zen Maru Gothic", sans-serif';
-    ctx.fillText(fullCode, W / 2, 644);
-
+    ctx.font = codeFont(hk);
+    ctx.fillText(fullCode, headX, 646);
     ctx.fillStyle = '#1b1d24';
-    ctx.font = '700 44px "Zen Maru Gothic", sans-serif';
+    ctx.font = roleFont(hk);
+    ctx.fillText(td.role, headX + codeW + headGap, 646);
+
+    ctx.textAlign = 'center';
+    ctx.font = '700 36px "Zen Maru Gothic", sans-serif';
     ctx.fillText(td.name, W / 2, 702);
 
     ctx.fillStyle = '#4a4e5a';
@@ -1547,7 +1581,7 @@ new MutationObserver(function(){
     const neighborNotes = nearDims.map(d => {
       const alt = E.flipType(type, d);
       const altT = TYPES[alt];
-      return `<div class="neighbor"><b>隣のタイプ（<a href="#t-${alt.toLowerCase()}">${alt}・${esc(altT.name)}</a>）の場合：</b>${esc(altT.one)}</div>`;
+      return `<div class="neighbor"><b>隣のタイプ（<a href="#t-${alt.toLowerCase()}">${alt}・${esc(altT.role)}</a>）の場合：</b>${esc(altT.one)}</div>`;
     }).join('');
 
     const items = [
@@ -1636,7 +1670,7 @@ new MutationObserver(function(){
         title: '14. 相性の目安（合わせ方のコツ）',
         html: `<p>${esc(t.match.body)}</p>
           <div class="tips4">${['NT', 'NF', 'SJ', 'SP'].map(g => `<div>
-            <b>${GROUPS[g].n}（${g}）と</b><br>${esc(t.match.tips[g])}
+            <b>${esc(GROUPS[g].n)}（${esc(GROUPS[g].sub)}・${g}）と</b><br>${esc(t.match.tips[g])}
           </div>`).join('')}</div>`
       }
     ];
@@ -1743,9 +1777,13 @@ new MutationObserver(function(){
       : '';
 
     function resultBodyHTML(withFlip) {
-      return `${v1Note}${guestNote}<div class="card-stage">
+      const g = GROUPS[E.groupOf(type)];
+      return `${v1Note}${guestNote}${withFlip ? '' : `<div class="res-name">
+          <h2><span>${fullCode}</span> ${esc(td.role)}</h2>
+          <p class="small">${esc(td.name)}｜${esc(g.n)}</p>
+        </div>`}<div class="card-stage">
           <div class="card-flip ${withFlip ? 'hidden-start' : ''}" id="cardFlip">
-            <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" aria-label="${fullCode} ${esc(td.name)} の診断カード"></canvas>
+            <canvas class="card-canvas" id="cardCanvas" width="1080" height="1350" aria-label="${fullCode} ${esc(fullName(td))} の診断カード"></canvas>
           </div>
         </div>
         <div class="card-actions">
@@ -1762,7 +1800,7 @@ new MutationObserver(function(){
 
         <div class="res-bars">
           ${barsHTML()}
-          ${friend ? `<div class="note" style="margin:0 0 14px"><b>さっき見た ${friend.type}（${esc(TYPES[friend.type].name)}）の結果と比べられます</b><p style="margin:8px 0 0"><a class="btn sm" href="#compare">ふたりで比べる</a></p></div>` : ''}
+          ${friend ? `<div class="note" style="margin:0 0 14px"><b>さっき見た ${friend.type}（${esc(TYPES[friend.type].role)}）の結果と比べられます</b><p style="margin:8px 0 0"><a class="btn sm" href="#compare">ふたりで比べる</a></p></div>` : ''}
           ${beforeHTML()}
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
@@ -1860,7 +1898,7 @@ new MutationObserver(function(){
       redrawCard();
       // Web フォントが届く前に描くと代わりの字体のまま残るので、届いたら描き直す
       if (document.fonts && document.fonts.load) {
-        const sample = type + (TYPES[type] ? TYPES[type].name + TYPES[type].one : '') + 'あなたらしさ0123456789%';
+        const sample = type + (TYPES[type] ? TYPES[type].role + TYPES[type].name + GROUPS[E.groupOf(type)].n + TYPES[type].one : '') + 'あなたらしさ0123456789%';
         Promise.all([
           document.fonts.load('700 72px "Zen Maru Gothic"', sample),
           document.fonts.load('700 28px "Zen Kaku Gothic New"', sample),
@@ -1896,7 +1934,7 @@ new MutationObserver(function(){
           paintDiagnosisCard(c, Object.assign(cardOpts(), { img: null }));
           url = c.toDataURL('image/png');
         }
-        saveView.innerHTML = `<img src="${url}" alt="${fullCode} ${esc(td.name)} の診断カード（保存用の画像）">`;
+        saveView.innerHTML = `<img src="${url}" alt="${fullCode} ${esc(fullName(td))} の診断カード（保存用の画像）">`;
         saveView.hidden = false;
         saveMsg.textContent = '下の画像を長押し（パソコンは右クリック）して保存してください。';
       }
@@ -1938,7 +1976,7 @@ new MutationObserver(function(){
                 const blob = cardBlob || await exportCardPngBlob(canvas, cardOpts());
                 const file = new File([blob], `type16-${type.toLowerCase()}.png`, { type: 'image/png' });
                 if (navigator.canShare({ files: [file] })) {
-                  await navigator.share({ files: [file], title: `16タイプ性格診断：${fullCode}（${td.name}）` });
+                  await navigator.share({ files: [file], title: `16タイプ性格診断：${fullCode} ${td.role}（${td.name}）` });
                 } else saveFailed();
               } catch (e) {
                 // 共有先を選ばずに閉じたときは何も出さない
@@ -2003,7 +2041,7 @@ new MutationObserver(function(){
             ${letters.map((l, i) => `<div class="letter" style="--lc:${DIMS[i].c}">${l}</div>`).join('')}
             <div class="letter small" style="--lc:${DIMS[4].c}">-${at}</div>
           </div>
-          <div class="tagline" id="revTag">あなたは <span style="color:color-mix(in srgb,${GROUPS[E.groupOf(type)].c} 65%,var(--ink))">${fullCode}（${esc(td.name)}）</span>（${rev.qCount}問で判定）</div>
+          <div class="tagline" id="revTag">あなたは <span style="color:color-mix(in srgb,${GROUPS[E.groupOf(type)].c} 65%,var(--ink))">${fullCode} ${esc(td.role)}</span>（${rev.qCount}問で判定）</div>
         </div>
         <div id="resultMount"></div>
       </div></section>`;
@@ -2262,9 +2300,10 @@ new MutationObserver(function(){
     const isOwn = hasLast && E.typeOf(last.p) === code;
     const poleOf = (c, d) => DIMS[d].pn[DIMS[d].p[0] === c[d] ? 0 : 1];
     app.innerHTML = `<section class="band rhead g-${g.id}"><div class="narrow">
-      <div class="small">${esc(g.n)}（${esc(g.d)}）</div>
+      <div class="small">${esc(g.n)}｜${esc(g.d)}</div>
       <div class="code">${code}</div>
-      <div class="nick">${esc(t.name)}</div>
+      <div class="nick">${esc(t.role)}</div>
+      <div class="nick-sub">${esc(t.name)}</div>
       <p>${esc(t.one)}</p>
       ${isOwn ? `<p><a href="#${E.hashOf(last.p)}">あなたの診断結果のタイプです。結果を見る</a></p>` : ''}
       <ul class="code-poles" aria-label="4文字の意味">${[0, 1, 2, 3].map(d => `<li><b>${code[d]}</b> ${esc(poleOf(code, d))}</li>`).join('')}</ul>
@@ -2274,7 +2313,7 @@ new MutationObserver(function(){
       <h2 class="h3" style="margin-top:32px">1文字だけ違うタイプ</h2>
       <div class="near-types">${[0, 1, 2, 3].map(d => {
         const alt = E.flipType(code, d);
-        return `<a href="#t-${alt.toLowerCase()}"><b>${alt}・${esc(TYPES[alt].name)}</b><span>${esc(poleOf(code, d))}ではなく${esc(poleOf(alt, d))}。${esc(TYPES[alt].one)}</span></a>`;
+        return `<a href="#t-${alt.toLowerCase()}"><b>${alt}・${esc(TYPES[alt].role)}<small>（${esc(TYPES[alt].name)}）</small></b><span>${esc(poleOf(code, d))}ではなく${esc(poleOf(alt, d))}。${esc(TYPES[alt].one)}</span></a>`;
       }).join('')}</div>
       <div class="row" style="margin-top:24px">
         ${isOwn ? `<a class="btn" href="#${E.hashOf(last.p)}">自分の結果に戻る</a>` : hasLast ? '<button type="button" id="cmpType">自分の結果と比べる</button>' : '<a class="btn" href="#quiz">自分も診断する</a>'}
@@ -2384,10 +2423,10 @@ new MutationObserver(function(){
       }
       const alike = same + close;
 
-      out.innerHTML = `<p style="font-size:19px">
-        <b><span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}（${esc(TYPES[ca].name)}）</b> と
-        <b><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px">B</span>${cb}（${esc(TYPES[cb].name)}）</b>
-      </p>
+      out.innerHTML = `<div class="cmp-who">
+        <div><span class="dot dA" style="position:static;display:inline-grid;margin:0 6px 0 0">A</span>${ca}<b>${esc(TYPES[ca].roleCut).replace('|', '<wbr>')}</b><span class="small">${esc(TYPES[ca].name)}</span></div>
+        <div><span class="dot dB" style="position:static;display:inline-grid;margin:0 6px 0 0">B</span>${cb}<b>${esc(TYPES[cb].roleCut).replace('|', '<wbr>')}</b><span class="small">${esc(TYPES[cb].name)}</span></div>
+      </div>
       <p>${n}つの指標のうち <b>${same}つが同じ側</b>、${n - same}つが違う側です${!close ? '' : close === n - same ? `（${close > 1 ? 'どれも' : 'ただし'}ほとんど同じ位置）` : `（うち${close}つは、ほとんど同じ位置）`}。${a.only || b.only ? '<span class="muted small">（タイプ名だけの入力があるため、割合は目安です）</span>' : ''}</p>
       <p class="cmp-sum">${ca === cb ? '同じタイプです。わかり合いやすい反面、二人とも苦手なところが重なります。下の「同じです」の注意を先に読んでおくと安心です。' : alike === n ? '4文字は違いますが、違う側になった指標もほとんど同じ位置です。タイプ名の違いほどには離れていない二人です。' : alike >= n - 1 ? '似た者どうしです。ペースが合いやすく、違う1点がちょうどよい刺激になります。' : alike >= 2 ? '似ているところと違うところが半々です。違う指標では、相手のやり方を「そういう考え方もある」と借りると、二人の幅が広がります。' : '違うところが多い、補い合いの組み合わせです。すれ違いやすい反面、片方の苦手をもう片方が自然に埋められます。'}</p>
       ${cmpPoints(a, b, n)}
@@ -2613,8 +2652,8 @@ new MutationObserver(function(){
     const BASE = '16タイプ性格診断';
     const tt = h === 'quiz' ? '診断中' : /^facets(-[0-3])?$/.test(h) ? 'もっと詳しく' : h === 'types' ? '16タイプすべて'
       : pair ? `${pair[0].type}と${pair[1].type}の比較` : h === 'compare' ? 'ふたりで比べる' : h === 'about' ? 'この診断について'
-      : /^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()] ? `${h.slice(2).toUpperCase()}（${TYPES[h.slice(2).toUpperCase()].name}）`
-      : parsed && TYPES[parsed.type] ? `結果：${parsed.type}${parsed.at ? '-' + parsed.at : ''}（${TYPES[parsed.type].name}）` : '';
+      : /^t-[a-z]{4}$/.test(h) && TYPES[h.slice(2).toUpperCase()] ? `${h.slice(2).toUpperCase()}（${TYPES[h.slice(2).toUpperCase()].role}）`
+      : parsed && TYPES[parsed.type] ? `結果：${parsed.type}${parsed.at ? '-' + parsed.at : ''}（${TYPES[parsed.type].role}）` : '';
     document.title = tt ? `${tt}｜${BASE}` : BASE;
     announcePage(tt);
     // 1問ごとの描き直しはここを通らないので、画面を移ったときは必ず上から見せる
