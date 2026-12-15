@@ -454,6 +454,7 @@ footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-si
   .card-stage,.res-bars,.note,.facet-card,.rbar-row,li{break-inside:avoid}
   h1,h2,h3,h4,summary{break-after:avoid}
 }
+.slot .face.half{font-size:13px;letter-spacing:0}
 </style>
 <script>
 new MutationObserver(function(){
@@ -720,15 +721,16 @@ new MutationObserver(function(){
   }
 
   function saveLastResult(pArr, picks, qCount, rawP, rechoose) {
+    const prev = getLast();
     const data = {
       p: pArr.slice(0, 5),
       raw: (rawP || pArr).slice(0, 5), // 見極めで選ぶ前の割合。選び直しを元に戻したとき、はじめの割合に戻すために残す
       picks: picks || {},
-      date: todayStr(),
+      date: rechoose && prev ? prev.date : todayStr(), // 選び直しは同じ回の続きなので、診断した日は変えない
       qCount: qCount || null
     };
     // 「ふたりで比べる」に前の自分のコードが残っていたら、新しい結果に差し替える
-    const prev = getLast(), cmp = LS.get(KEYS.cmp, null);
+    const cmp = LS.get(KEYS.cmp, null);
     if (prev && Array.isArray(prev.p) && Array.isArray(cmp)) {
       const old = E.formatCode(prev.p);
       if (cmp.includes(old)) LS.set(KEYS.cmp, cmp.map(c => c === old ? E.formatCode(data.p) : c));
@@ -967,13 +969,15 @@ new MutationObserver(function(){
     const qzWrap = $('#qzWrap');
     const qzBody = $('#qzBody');
 
+    // 半々に近い指標は、文字が決まったように見せない（あとの見極め画面と食い違うため）
+    const isHalf = v => E.certainty(v) === '半々';
+    const slotText = (d, v) => isHalf(v) ? DIMS[d].p.join('/') : (d === 4 ? '-' : '') + E.letter(d, v);
     function drawSlots() {
       const pArr = E.pcts(hist, QDATA.main);
       $('#slots').innerHTML = DIMS.map((x, d) => {
         const on = shown.has(d);
-        const ch = E.letter(d, pArr[d]);
         return `<div class="slot ${d === 4 ? 'sm' : ''} ${on ? 'on' : ''}" id="sl${d}" style="--sc:${x.c}">
-          <div class="face">${on ? (d === 4 ? '-' : '') + ch : '?'}</div>${x.n.split('/')[0]}
+          <div class="face${on && isHalf(pArr[d]) ? ' half' : ''}">${on ? slotText(d, pArr[d]) : '?'}</div>${x.n.split('/')[0]}
         </div>`;
       }).join('');
     }
@@ -1003,7 +1007,12 @@ new MutationObserver(function(){
         if (!el.isConnected) return; // 見極め画面などへ移った後に、粒を画面の隅へ散らさない
         el.classList.remove('spin');
         el.classList.add('on', 'land');
-        f.textContent = (d === 4 ? '-' : '') + ch;
+        f.textContent = slotText(d, pVal);
+        f.classList.toggle('half', isHalf(pVal));
+        if (isHalf(pVal)) {
+          showToast(qzWrap, d < 4 ? `「${DIMS[d].n}」は半々くらい。あとで見比べます` : `「${DIMS[d].n}」は半々くらい`);
+          return;
+        }
         const [x, y] = centerOf(f);
         burst(x, y, 22, 90, [DIMS[d].c, '#fff', DIMS[d].c]);
         const poleIdx = ch === DIMS[d].p[0] ? 0 : 1;
@@ -1148,6 +1157,16 @@ new MutationObserver(function(){
       if (idx >= dims.length) {
         if (state.fromQuiz) LS.del(KEYS.run); // 見極めの途中で再読み込みしても、回答を失わないようここで消す
         const finalP = E.applyConfirm(workingP, picks);
+        // 選び直している間に、別のタブで診断し直したり記録を消したりしていたら、新しいほうを上書きしない
+        const now = getLast();
+        if (state.base && (!now || E.hashOf(now.p) !== state.base)) {
+          app.innerHTML = `<section class="band"><div class="narrow"><h2>選び直しは保存しませんでした</h2>
+            <p>${now ? '選び直している間に、別のタブで新しい結果が出ています。そちらを残しました。' : '選び直している間に、この端末の記録が消されています。'}</p>
+            <div class="row"><a class="btn" id="toNewest" href="#${now ? E.hashOf(now.p) : 'top'}">${now ? '新しい結果を見る' : 'トップへ'}</a></div></div></section>`;
+          scrollTo(0, 0);
+          $('#toNewest').focus({ preventScroll: true });
+          return;
+        }
         const saved = saveLastResult(finalP, picks, state.qCount, state.rawP, !state.fromQuiz);
         if (state.fromQuiz) {
           pendingReveal = { p: saved.p, qCount: state.qCount };
@@ -1641,9 +1660,11 @@ new MutationObserver(function(){
     const cmpWait = sameLast ? LS.get(KEYS.cmp, null) : null;
     const friend = Array.isArray(cmpWait) && !cmpWait[0] && typeof cmpWait[1] === 'string' ? E.parseCode(cmpWait[1]) : null;
     // 届いた結果はいつの診断かわからないので、今日の日付を入れない
-    const dateStr = sameLast ? (last.date || todayStr()) : '';
+    const dateStr = sameLast ? (last.date || '') : '';
     // 人から届いた結果URLでは、自分の「もっと詳しく」の回答を混ぜず、選び直しで自分の結果を上書きしない
-    const own = sameLast || !last;
+    const own = sameLast;
+    // 診断し直す前の自分の結果（「戻る」や控えたURLで開いたとき）
+    const isBefore = !sameLast && !!last && !!last.before && okP(last.before.p) && E.hashOf(last.before.p) === E.hashOf(p);
     const nearDims = E.borderlineDims(p);
     // 見極めで選ばなかった半々の指標。自分の結果のときだけ数える（届いた結果では選んだかどうかがわからない）
     const undecided = sameLast ? nearDims.filter(d => picks[d] !== 0 && picks[d] !== 1) : [];
@@ -1657,7 +1678,8 @@ new MutationObserver(function(){
     const urlStr = location.href.split('#')[0] + '#' + E.hashOf(p);
     const facetAns = own ? LS.get(KEYS.facets, {}) : {};
     const facetRes = Object.keys(facetAns).length ? E.scoreFacets(facetAns, QDATA.facets, QDATA.facetQ, p) : [];
-    const doneFacetDims = [0, 1, 2, 3].filter(d => facetRes.some(f => f.d === d && f.done)).length;
+    const doneFacetDims = [0, 1, 2, 3].filter(d => facetRes.some(f => f.d === d) && facetRes.every(f => f.d !== d || f.done)).length;
+    const anyFacet = facetRes.some(f => f.done);
     const gapItems = facetRes.filter(f => f.done && f.gap);
     const conflicts = E.facetConflicts(facetRes, p);
 
@@ -1668,12 +1690,15 @@ new MutationObserver(function(){
       const at = (arr, d) => `${DIMS[d].pn[arr[d] >= 50 ? 0 : 1]} ${Math.round(arr[d] >= 50 ? arr[d] : 100 - arr[d])}%`;
       const all = p.map((v, d) => d);
       const moved = all.filter(d => (p[d] >= 50) !== (b.p[d] >= 50));
+      // 回答では前回と同じ側だったのに、見極めで自分が選んで変わった指標
+      const chose = d => (picks[d] === 0 || picks[d] === 1) && (rawP[d] >= 50) === (b.p[d] >= 50);
+      const drift = moved.filter(d => !chose(d));
       const top = all.slice().sort((x, y) => Math.abs(p[y] - b.p[y]) - Math.abs(p[x] - b.p[x]))[0];
       const code = E.typeOf(b.p) + (E.atOf(b.p) ? '-' + E.atOf(b.p) : '');
       const when = typeof b.date === 'string' && /^\d{4}\/\d{2}\/\d{2}$/.test(b.date) ? `${b.date}・` : '';
       const body = moved.length
-        ? `<ul style="margin:4px 0 6px">${moved.map(d => `<li>${esc(DIMS[d].n)}：${esc(at(b.p, d))} → <b>${esc(at(p, d))}</b></li>`).join('')}</ul>
-          <p class="small" style="margin:0">${moved.every(d => Math.abs(p[d] - 50) <= 10 && Math.abs(b.p[d] - 50) <= 10)
+        ? `<ul style="margin:4px 0 6px">${moved.map(d => `<li>${esc(DIMS[d].n)}：${esc(at(b.p, d))} → <b>${esc(at(p, d))}</b>${chose(d) ? '（自分で選んだ）' : ''}</li>`).join('')}</ul>
+          <p class="small" style="margin:0">${!drift.length ? '回答の向きは前回と同じで、見比べて自分で選んだ側に変わりました。' : drift.every(d => Math.abs(p[d] - 50) <= 10 && Math.abs(b.p[d] - 50) <= 10)
             ? '前回も今回も半々に近い割合なので、文字が入れ替わるのは自然なことです。'
             : '思い浮かべた場面（仕事のとき・家にいるときなど）や、そのときの気分が違ったのかもしれません。近いと感じるほうを参考にしてください。'}</p>`
         : `<p class="small" style="margin:4px 0 0">文字は前回と同じです。${Math.abs(p[top] - b.p[top]) >= 8
@@ -1706,8 +1731,10 @@ new MutationObserver(function(){
       ? `<div class="v1-note" role="note"><b>第1版（56問・7段階）の結果です。</b>割合はそのまま第2版の画面で表示しています。第2版は質問の形が変わり、迷った指標を「見極め画面」で確かめられます。<a href="#quiz">第2版で診断し直す</a></div>`
       : '';
 
-    const guestNote = !sameLast && !v1Note
-      ? `<div class="v1-note" role="note">このブラウザで診断した結果ではありません（人から届いた結果など）。<a href="#quiz" class="start-own">${last ? '自分の診断をする' : '自分も診断する（無料・約33問）'}</a>${last ? '<br><button type="button" class="sm" id="cmpMine" style="margin-top:8px">自分の結果と比べる</button>' : ''}</div>`
+    const guestNote = isBefore && !v1Note
+      ? `<div class="v1-note" role="note"><b>前回${typeof last.before.date === 'string' && last.before.date ? `（${esc(last.before.date)}）` : ''}の自分の結果です。</b><a href="#${E.hashOf(last.p)}">いちばん新しい結果を見る</a><br><button type="button" class="sm" id="cmpMine" style="margin-top:8px">新しい結果と比べる</button></div>`
+      : !sameLast && !v1Note
+      ? `<div class="v1-note" role="note">このブラウザで診断した結果ではありません（人から届いた結果など）。<a href="#quiz" class="start-own">${last ? '自分の診断をする' : '自分も診断する（無料・約33問）'}</a>${last ? '<br><button type="button" class="sm" id="cmpMine" style="margin-top:8px">自分の結果と比べる</button>' : '<br><button type="button" class="sm ghost" id="itsMine" style="margin-top:8px">これは自分の結果です（この端末に残す）</button>'}</div>`
       : '';
 
     function resultBodyHTML(withFlip) {
@@ -1752,8 +1779,8 @@ new MutationObserver(function(){
           <ul class="gap-list">${gapItems.map(g => `<li><b>${esc(g.name)}</b>：${esc(g.side === 'p0' ? g.p[0] : g.p[1])}</li>`).join('')}</ul>
         </div></div>` : ''}
 
-        ${doneFacetDims ? `<details class="deep-wrap" style="margin-top:18px">
-          <summary>「もっと詳しく」の結果（4つの指標のうち${doneFacetDims}つ済み）</summary>
+        ${anyFacet ? `<details class="deep-wrap" style="margin-top:18px">
+          <summary>「もっと詳しく」の結果（${doneFacetDims ? `4つの指標のうち${doneFacetDims}つ済み` : '途中まで'}）</summary>
           <div class="facet-list" style="margin-top:8px">${facetRes.filter(r => r.done).map(r => {
             const fc = FACETS[r.id];
             const desc = r.side === 'p0' ? fc.p0 : r.side === 'p1' ? fc.p1 : fc.mid;
@@ -1787,9 +1814,9 @@ new MutationObserver(function(){
 
           <div class="row" style="margin-top:16px">
             ${own ? '<button type="button" class="ghost sm" id="rechooseToggle">しっくりこない？（指標を選び直す）</button>' : ''}
-            <a class="btn" href="#facets">もっと詳しく${doneFacetDims ? `（${doneFacetDims}/4 済み）` : '（20特徴）'}</a>
+            <a class="btn" href="#facets">もっと詳しく${doneFacetDims ? `（${doneFacetDims}/4 済み）` : anyFacet ? '（途中から続ける）' : '（20特徴）'}</a>
             <a class="btn ghost" href="#compare">ふたりで比べる</a>
-            <button type="button" class="ghost" id="againBtn">${sameLast ? 'もう一度診断する' : '自分も診断する'}</button>
+            <button type="button" class="ghost" id="againBtn">${sameLast || isBefore ? 'もう一度診断する' : '自分も診断する'}</button>
           </div>
           ${sameLast ? `<details class="pair-more other-user"><summary>ほかの人がこの端末で診断するときは</summary>
             <p class="small">先に記録を消してください。カードの名前や「もっと詳しく」の回答が、次の人の結果に混ざらなくなります。自分の結果を残したいときは、結果URLを控えておけばあとで開けます。</p>${clearRecordsHTML()}</details>` : ''}
@@ -1927,6 +1954,7 @@ new MutationObserver(function(){
         btn.onclick = () => {
           const d = Number(btn.dataset.d);
           vConfirm({
+            base: E.hashOf(p),
             rawP,
             dims: [d],
             picks,
@@ -1943,7 +1971,12 @@ new MutationObserver(function(){
 
       wireClearRecords();
       // 届いた結果から自分の診断へ進むときは相手のコードを覚えておき、終わったらすぐ比べられるようにする
-      const keepFriend = () => { if (!sameLast) LS.set(KEYS.cmp, ['', codeStr]); };
+      if ($('#itsMine')) $('#itsMine').onclick = () => {
+        // 控えておいたURLから自分の結果を戻す。いつの診断かはわからないので日付は空にする
+        LS.set(KEYS.last, { p: p.slice(0, 5), raw: p.slice(0, 5), picks: {}, date: '', qCount: null });
+        route();
+      };
+      const keepFriend = () => { if (!sameLast && !isBefore) LS.set(KEYS.cmp, ['', codeStr]); };
       app.querySelectorAll('.start-own').forEach(a => { a.onclick = keepFriend; });
       $('#againBtn').onclick = () => {
         keepFriend();
@@ -2391,7 +2424,7 @@ new MutationObserver(function(){
       if (!rough && far.gap < 10) {
         items.push('<li><b>どの指標も近い位置です。</b>いちばん離れている指標でも10ポイント未満の差で、考え方の癖がよく似ています。</li>');
       } else if (!rough && near.gap < 20) {
-        items.push(`<li><b>いちばん近いのは「${esc(DIMS[near.i].t)}」</b>（${near.gap}ポイント差）。${near.diff ? '側は分かれましたが、ほとんど同じ位置です。' : 'ここは説明しなくても通じやすいところです。'}</li>`);
+        items.push(`<li><b>いちばん近いのは「${esc(DIMS[near.i].t)}」</b>（${near.gap}ポイント差）。${near.diff ? (near.gap < 10 ? '側は分かれましたが、ほとんど同じ位置です。' : '側は分かれましたが、差は小さめです。') : 'ここは説明しなくても通じやすいところです。'}</li>`);
       }
       const roles = rows.filter(x => x.diff && (rough || x.gap >= 10)).slice(0, 2);
       if (roles.length) {
