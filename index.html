@@ -161,6 +161,7 @@ html.lite nav{backdrop-filter:none;background:var(--bg)}
   background:linear-gradient(100deg,transparent 30%,rgb(255 255 255 / .5) 50%,transparent 70%);
   transform:translateX(-100%);animation:shine 2.6s infinite
 }
+.slot .nm{white-space:nowrap}
 .slot.sm{width:46px}.slot.sm .face{font-size:20px}
 .slot.on .face{border:2px solid var(--sc);color:var(--sc);background:color-mix(in srgb,var(--sc) 12%,var(--card))}
 .slot.on .face::after{display:none}
@@ -264,6 +265,28 @@ h1,h2,h3,.scene,.opt-main,.tile span,.tagline,.confirm-card .one,.pole-list li,.
 .tagline{font-size:19px;font-weight:900;opacity:0;margin:8px 0 18px}
 .tagline.go{animation:fadeup .6s forwards}
 @keyframes fadeup{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+/* 結果発表でキャラクターが登場する舞台。あとで診断カードが同じ場所に入るので、高さをカードに合わせて下をずらさない */
+.reveal-band{overflow-x:clip} /* 光や文字が飛び出しても、画面を横に動かさない */
+.debut{position:relative;max-width:440px;margin:0 auto;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.debut .rays{
+  position:absolute;width:118%;aspect-ratio:1;border-radius:50%;opacity:0;
+  background:repeating-conic-gradient(color-mix(in srgb,var(--gc) 42%,transparent) 0 12deg,transparent 12deg 24deg);
+  -webkit-mask:radial-gradient(circle,#000 30%,transparent 70%);mask:radial-gradient(circle,#000 30%,transparent 70%)
+}
+.debut .medal{position:relative;width:68%;aspect-ratio:1;border-radius:50%;overflow:hidden;border:6px solid var(--card);background:#2b2f45;box-shadow:0 14px 40px rgba(0,0,0,.28);animation:wobble .5s infinite}
+.debut .medal .art{width:100%;opacity:0}
+.debut .medal .art.noimg i{font-size:120px}
+.debut .q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:110px;font-weight:900;color:#fff}
+.debut .skip{position:absolute;bottom:2%;margin:0}
+.debut.on .medal{animation:debut .7s cubic-bezier(.2,1.7,.4,1)}
+.debut.on .medal .art{opacity:1}
+.debut.on .q{display:none}
+.debut.on .rays{animation:raysin .4s forwards,raysturn 14s linear infinite}
+@keyframes wobble{25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}}
+@keyframes debut{0%{transform:scale(.3) rotate(-25deg)}100%{transform:none}}
+@keyframes raysin{to{opacity:1}}
+@keyframes raysturn{to{transform:rotate(360deg)}}
 
 /* 見極め画面 */
 .confirm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
@@ -754,6 +777,14 @@ new MutationObserver(function(){
     box.innerHTML = `<i aria-hidden="true">${box.dataset.e}</i>`;
   }, true);
 
+  // 結果発表で絵が遅れて出ないよう、なりそうなタイプの絵を先に読んでおく
+  const warmed = new Set();
+  function warmArt(code) {
+    if (warmed.has(code)) return;
+    warmed.add(code);
+    new Image().src = `img/types/${code.toLowerCase()}.webp`;
+  }
+
   function mosaicHTML(wide) {
     const own = ownType();
     return `<div class="mosaic${wide ? ' wide' : ''}">${ORDER.map(c => {
@@ -1020,12 +1051,14 @@ new MutationObserver(function(){
     // 半々に近い指標は、文字が決まったように見せない（あとの見極め画面と食い違うため）
     const isHalf = v => E.certainty(v) === '半々';
     const slotText = (d, v) => isHalf(v) ? DIMS[d].p.join('/') : (d === 4 ? '-' : '') + E.letter(d, v);
+    // 枠の下の名前。決まったら、出ている文字の側の名前にする（I の下に「外向」と出さない）
+    const slotName = (d, v) => v == null ? (d === 4 ? 'A/T' : DIMS[d].n) : isHalf(v) ? '半々' : DIMS[d].pn[v >= 50 ? 0 : 1];
     function drawSlots() {
       const pArr = E.pcts(hist, QDATA.main);
       $('#slots').innerHTML = DIMS.map((x, d) => {
         const on = shown.has(d);
         return `<div class="slot ${d === 4 ? 'sm' : ''} ${on ? 'on' : ''}" id="sl${d}" style="--sc:${x.c}">
-          <div class="face${on && isHalf(pArr[d]) ? ' half' : ''}">${on ? slotText(d, pArr[d]) : '?'}</div>${x.n.split('/')[0]}
+          <div class="face${on && isHalf(pArr[d]) ? ' half' : ''}">${on ? slotText(d, pArr[d]) : '?'}</div><span class="nm">${esc(slotName(d, on ? pArr[d] : null))}</span>
         </div>`;
       }).join('');
     }
@@ -1056,6 +1089,7 @@ new MutationObserver(function(){
         el.classList.remove('spin');
         el.classList.add('on', 'land');
         f.textContent = slotText(d, pVal);
+        el.querySelector('.nm').textContent = slotName(d, pVal);
         f.classList.toggle('half', isHalf(pVal));
         if (isHalf(pVal)) {
           showToast(qzWrap, E.confirmDims(E.pcts(hist, QDATA.main)).includes(d) ? `「${DIMS[d].n}」はほぼ同点。あとで見比べます` : `「${DIMS[d].n}」は半々くらい`);
@@ -1078,6 +1112,8 @@ new MutationObserver(function(){
       clearKeyHandler();
       const rawP = E.pcts(hist, QDATA.main);
       const border = E.confirmDims(rawP);
+      warmArt(E.typeOf(rawP));
+      border.forEach(d => warmArt(E.flipType(E.typeOf(rawP), d)));
       if (border.length) {
         vConfirm({
           rawP,
@@ -1100,6 +1136,7 @@ new MutationObserver(function(){
       const q = E.nextQ(hist, QDATA.main, seed);
       if (!q) return finishQuiz();
       if (!hist.length) scrollTo(0, 0);
+      if (hist.length >= 15) warmArt(E.typeOf(E.pcts(hist, QDATA.main))); // ここまで来ると、もう大きくは変わらない
       const dim = DIMS[q.d];
       document.documentElement.style.setProperty('--c', dim.c);
 
@@ -1233,7 +1270,7 @@ new MutationObserver(function(){
 
       app.innerHTML = `<section class="band"><div class="narrow">
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
-        <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」は、ほぼ同点でした` : `「${esc(dim.n)}」を選び直す`}</h2>
+        <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」はほぼ同点` : `「${esc(dim.n)}」を選び直す`}</h2>
         ${state.fromQuiz && idx === 0 && dims.length >= 3 ? `<p class="v1-note">${dims.length}つの指標がほぼ同点でした。場面によって変わる人や、「どちらとも言えない」が多かった人によくあります。1つずつ見比べて決めていきましょう。決められないものは、そのまま進んでかまいません。</p>` : ''}
         <p class="confirm-now">回答から出た割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
         <p>上から1行ずつ見比べて、当てはまる数が多いほうを選んでください。迷ったら、気を張っていない素の自分で考えるのがおすすめです。</p>
@@ -2068,21 +2105,24 @@ new MutationObserver(function(){
     if (rev) {
       document.documentElement.style.setProperty('--c', '#ff4fa0');
       const letters = [p[0], p[1], p[2], p[3]].map((v, d) => E.letter(d, v));
-      app.innerHTML = `<section class="band"><div class="wrap">
+      app.innerHTML = `<section class="band reveal-band"><div class="wrap">
         <div class="reveal" id="revealBox">
           <div class="drum" id="drum">🥁 判定中…</div>
           <div class="letters">
             ${letters.map((l, i) => `<div class="letter" style="--lc:${DIMS[i].c}">${l}</div>`).join('')}
             <div class="letter small" style="--lc:${DIMS[4].c}">-${at}</div>
           </div>
-          <div class="tagline" id="revTag">あなたは <span style="color:color-mix(in srgb,${GROUPS[E.groupOf(type)].c} 65%,var(--ink))">${fullCode} ${esc(td.role)}</span>（${rev.qCount}問で判定）</div>
+          <div class="tagline" id="revTag">あなたは <span style="display:inline-block;white-space:nowrap;color:color-mix(in srgb,${GROUPS[E.groupOf(type)].c} 65%,var(--ink))">${fullCode} ${esc(td.role)}</span>（${rev.qCount}問で判定）</div>
         </div>
-        <div id="resultMount"></div>
+        <div id="resultMount">${RM ? '' : `<div class="debut" id="debut" style="--gc:${GROUPS[E.groupOf(type)].c}" aria-hidden="true">
+          <div class="rays"></div><div class="medal">${artHTML(type, 1)}<div class="q">？</div></div>
+          <p class="small muted skip">タップで飛ばす</p>
+        </div>`}</div>
       </div></section>`;
 
       const els = [...app.querySelectorAll('.letter')];
-      const t0 = RM ? 0 : 950;
-      const gap = RM ? 0 : 340;
+      const t0 = RM ? 0 : 800;
+      const gap = RM ? 0 : 320;
       els.forEach((el, i) => {
         setTimeout(() => {
           el.classList.add('go');
@@ -2095,16 +2135,35 @@ new MutationObserver(function(){
         }, t0 + i * gap);
       });
 
-      setTimeout(() => {
-        // 判定中にほかの画面へ移っていたら、演出を新しい画面に持ち込まない
-        const mount = $('#resultMount');
-        if (!mount) return;
+      const stage = $('#debut');
+      const lettersEnd = t0 + els.length * gap + 220;
+      const showName = () => {
         const drum = $('#drum');
-        if (drum) { drum.textContent = '🎉 あなたの診断カードができました！'; drum.style.animation = 'none'; }
+        if (drum) { drum.textContent = '🎉 結果が出ました！'; drum.style.animation = 'none'; }
         const tag = $('#revTag');
         if (tag) tag.classList.add('go');
+      };
+      // 文字がそろったら、伏せてあったキャラクターが登場する
+      const debutTimer = stage && setTimeout(() => {
+        if (!stage.isConnected) return;
+        showName();
+        stage.classList.add('on');
+        const [x, y] = centerOf(stage);
+        burst(x, y, 36, 200, [GROUPS[E.groupOf(type)].c, '#ffd75e', '#fff']);
         confetti(120);
         shake(document.body, 5);
+      }, lettersEnd);
+
+      // 続いて同じ場所に診断カードが入る
+      let shown = false;
+      const showCard = () => {
+        // 判定中にほかの画面へ移っていたら、演出を新しい画面に持ち込まない
+        const mount = $('#resultMount');
+        if (shown || !mount || !app.contains(els[0])) return;
+        shown = true;
+        clearTimeout(debutTimer);
+        showName();
+        els.forEach(el => el.classList.add('go'));
         mount.innerHTML = resultBodyHTML(true);
         wireResultEvents();
         setTimeout(() => {
@@ -2114,8 +2173,10 @@ new MutationObserver(function(){
             cf.classList.add('flipping');
           }
           setTimeout(() => { if ($('#resultMount')) setQuizMode(false); }, 900);
-        }, RM ? 40 : 250);
-      }, t0 + els.length * gap + 220);
+        }, RM ? 40 : 60);
+      };
+      setTimeout(showCard, lettersEnd + (stage ? 1500 : 0));
+      if (stage) stage.onclick = showCard;
     } else {
       app.innerHTML = `<section class="band"><div class="wrap">${resultBodyHTML(false)}</div></section>`;
       wireResultEvents();
