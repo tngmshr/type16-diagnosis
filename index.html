@@ -528,7 +528,7 @@ new MutationObserver(function(){
 <main id="app"><div class="band"><div class="wrap"><h1>16タイプ性格診断</h1><p>読み込み中…</p><noscript><p><b>この診断は JavaScript を使います。</b>ブラウザの設定で JavaScript を有効にしてから、もう一度開いてください。</p></noscript></div></div></main>
 <footer class="band"><div class="wrap">
   <p>完全無料・登録不要。回答と結果はこの端末のブラウザの中だけで計算し、外へ送りません。</p>
-  <p class="muted">この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもない、独自に作った質問と解説による性格診断です。MBTI および Myers-Briggs Type Indicator は The Myers-Briggs Company の商標です。</p>
+  <p class="muted">この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもない、独自に作った質問と解説による性格診断です。MBTI および Myers-Briggs Type Indicator は Myers &amp; Briggs Foundation の商標です。</p>
 </div></footer>
 
 <script src="data/questions.js?v=65c20266"></script>
@@ -2610,10 +2610,10 @@ new MutationObserver(function(){
     setQuizMode(false);
     clearKeyHandler();
     const diffRows = [
-      ['作った人・権利', 'キャサリン・ブリッグズとイザベル・マイヤーズ（米国）が開発。現在は The Myers-Briggs Company が権利を持つ', 'NERIS Analytics（英国）', '個人の手作り。質問・タイプ名・解説文はすべて独自に作成'],
-      ['理論の土台', 'ユングのタイプ論（心理機能）', 'ビッグファイブ（性格研究の5因子モデル）をベースに独自再構成', '4つの指標の考え方に、参考として5つ目の指標（A/T）を足した構成'],
-      ['受け方・費用', '日本では認定者の講習やフィードバックとセットで受ける。質問は非公開で有料', 'Webで無料。詳しいレポートは有料', '完全無料・登録不要。回答はこの端末の外に送られない'],
-      ['質問の形式', '固定数の質問', '固定数の質問（5段階〜7段階）', '場面の二択×4段階の出し分け式（平均約33問）＋見極め画面＋もっと詳しく20特徴']
+      ['作った人・権利', 'キャサリン・ブリッグズとイザベル・マイヤーズ（米国）が開発。「MBTI」の商標は Myers & Briggs Foundation のもの', 'NERIS Analytics（英国）', '個人の手作り。質問・タイプ名・解説文はすべて独自に作成'],
+      ['理論の土台', 'ユングのタイプ論（心理機能）', 'ビッグファイブ（性格研究の5因子モデル）の指標を独自に組み直したもの。ユングの心理機能は使わないと説明', '4つの指標の考え方に、参考として5つ目の指標（A/T）を足した構成'],
+      ['受け方・費用', '日本では有資格者を通して受け、対面で結果の説明を受ける。有料で、質問は公開されていない', 'Webで無料。詳しいレポートは有料', '完全無料・登録不要。回答はこの端末の外に送られない'],
+      ['質問の形式', '正式なものは、ネットで気軽に答えられる形では公開されていない', '文にどのくらい当てはまるかを7段階で答える。所要は約10分', '場面の二択×4段階の出し分け式（平均約33問）＋見極め画面＋もっと詳しく20特徴']
     ];
     const accRows = [
       ['第1版（7段階×56問）', '56問', '88.5%', '約61%'],
@@ -2662,6 +2662,7 @@ new MutationObserver(function(){
       <ul class="small">
         <li><a href="https://www.16personalities.com/articles/mbti-vs-16personalities-whats-the-difference">16Personalities「MBTI vs. 16Personalities」</a>（16Personalities 自身による MBTI との違いの説明）</li>
         <li><a href="https://www.16personalities.com/articles/our-theory">16Personalities「Our Framework」</a>（5つの指標と A/T の説明）</li>
+        <li><a href="https://www.mbti.or.jp/attention/">日本MBTI協会「16Personalities性格診断テストを「MBTI®」だと思って受けられた方へ」</a>（無料の診断との違いの説明）</li>
         <li><a href="https://www.j-cast.com/2023/07/03464452.html?p=all">J-CAST ニュース（2023年7月）</a>：日本MBTI協会が「16Personalities とは別物」と注意喚起</li>
         <li><a href="https://www.j-cast.com/2024/08/26491634.html?p=2">J-CAST ニュース（2024年8月）</a>：「MBTIハラスメント」への協会の呼びかけ</li>
         <li><a href="https://bunshun.jp/articles/-/83917">文春オンライン</a>：小塩真司教授（早稲田大学）による無料診断と本来の MBTI の違いの解説</li>

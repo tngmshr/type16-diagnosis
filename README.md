@@ -33,7 +33,7 @@ https://tngmshr.github.io/type16-diagnosis/
 
 この診断は MBTI®（Myers-Briggs Type Indicator®）でも 16Personalities でもありません。MBTI の4つの指標の考え方に、16Personalities の5つ目の指標（-A／-T）を参考として加えた独自の簡易版です。質問・タイプ名・解説文はすべて独自に作成しています。違いの詳しい説明はアプリ内の「MBTIとの違い」ページにあります。
 
-MBTI および Myers-Briggs Type Indicator は The Myers-Briggs Company の商標です。
+MBTI および Myers-Briggs Type Indicator は Myers & Briggs Foundation の商標です。
 
 ## 使うときのお願い
 
