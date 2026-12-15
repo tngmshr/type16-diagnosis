@@ -385,6 +385,31 @@ footer{margin-top:auto;border-top:1px solid var(--line);color:var(--sub);font-si
   .stack td::before,.stack tbody th::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;font-weight:700}
   .stack tbody th{padding-inline-start:0;font-size:15px}.stack tbody th::before{display:none}
 }
+/* 縦の短い画面：問題と選択肢がスクロールなしで1画面に入るように詰める */
+@media(max-height:700px){
+  .qz-wrap{padding-top:6px}
+  .qz-head{margin-bottom:2px}
+  .slot .face{height:34px;font-size:20px;border-radius:10px}.slot.sm .face{font-size:16px}
+  .qz-top{margin:2px 4px}
+  .stage{height:396px}
+  .qcard{padding:12px 14px 12px}
+  .qcard .emoji{font-size:48px}
+  .qcard .scene{padding-bottom:8px}
+  .opt{min-height:140px}
+}
+@media(max-height:480px) and (min-width:560px){
+  .qz-mode nav{position:static}
+  .qz-wrap{max-width:780px}
+  .slot,.slot.sm{width:auto;display:flex;align-items:center;gap:4px}
+  .slot .face{height:26px;width:30px;font-size:15px;margin:0;border-radius:8px}.slot.sm .face{font-size:13px}
+  .stage{height:224px}
+  .qcard{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);grid-template-rows:auto auto 1fr;column-gap:14px}
+  .qcard>*{grid-column:1}
+  .qcard .opts{grid-column:2;grid-row:1/4}
+  .qcard .emoji{margin:0}
+  .opt{min-height:0}
+  .qz-sub{margin-top:10px}
+}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.15s!important;scroll-behavior:auto!important}
   #bg{display:none!important}
@@ -428,8 +453,8 @@ new MutationObserver(function(){
 </div></footer>
 
 <script src="data/questions.js?v=65c20266"></script>
-<script src="data/types.js?v=04affe73"></script>
-<script src="data/facets.js?v=b5bc30ef"></script>
+<script src="data/types.js?v=313bd8b6"></script>
+<script src="data/facets.js?v=f3ba4c61"></script>
 <script src="js/engine.js?v=a4a56fab"></script>
 <script>
 (function(){
