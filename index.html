@@ -358,7 +358,7 @@ details.item li{margin:.25em 0}
 .cbar{position:relative;height:28px;background:var(--soft);border-radius:8px;margin:6px 0}
 .cbar::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:2px;background:var(--line)}
 .dot{position:absolute;top:2px;width:24px;height:24px;margin-left:-12px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center}
-.dA{background:var(--nt)}.dB{background:var(--nf)}
+.dA{background:var(--nt)}.dB{background:color-mix(in srgb,var(--nf) 92%,#000)}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;vertical-align:top;padding:10px;border-bottom:1px solid var(--line)}
 thead th{background:var(--soft)}
@@ -463,7 +463,7 @@ new MutationObserver(function(){
 <script src="data/questions.js?v=65c20266"></script>
 <script src="data/types.js?v=313bd8b6"></script>
 <script src="data/facets.js?v=f3ba4c61"></script>
-<script src="js/engine.js?v=a4a56fab"></script>
+<script src="js/engine.js?v=80a79a75"></script>
 <script>
 (function(){
   'use strict';
@@ -1086,6 +1086,7 @@ new MutationObserver(function(){
       app.innerHTML = `<section class="band"><div class="narrow">
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
         <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
+        ${state.fromQuiz && idx === 0 && dims.length >= 3 ? `<p class="v1-note">${dims.length}つの指標が半々に近く出ました。場面によって変わる人や、「どちらとも言えない」が多かった人によくあります。1つずつ見比べて決めていきましょう。決められないものは、そのまま進んでかまいません。</p>` : ''}
         <p class="confirm-now">いまの割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
         <p>上から1行ずつ見比べて、当てはまる数が多いほうを選んでください。迷ったら、気を張っていない素の自分で考えるのがおすすめです。</p>
         <div class="confirm-grid">
@@ -1554,6 +1555,8 @@ new MutationObserver(function(){
     // 人から届いた結果URLでは、自分の「もっと詳しく」の回答を混ぜず、選び直しで自分の結果を上書きしない
     const own = sameLast || !last;
     const nearDims = E.borderlineDims(p);
+    // 見極めで選ばなかった半々の指標。自分の結果のときだけ数える（届いた結果では選んだかどうかがわからない）
+    const undecided = sameLast ? nearDims.filter(d => picks[d] !== 0 && picks[d] !== 1) : [];
     const savedName = sameLast ? LS.get(KEYS.name, '') : ''; // 届いた結果のカードに自分の名前を入れない
 
     const rev = pendingReveal && E.hashOf(pendingReveal.p) === E.hashOf(p) ? pendingReveal : null;
@@ -1618,6 +1621,11 @@ new MutationObserver(function(){
           ${barsHTML()}
           <p class="small muted" style="margin:4px 0 0">※ <b>4文字は目安で、割合のほうが本体</b>です。半々に近い指標は日によって揺れることがあります。</p>
         </div>
+
+        ${undecided.length >= 2 ? `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note">
+          <b>${undecided.length}つの指標が半々のままです</b>
+          <p class="small" style="margin:4px 0 0">「${undecided.map(d => esc(DIMS[d].n)).join('」「')}」は、どちらの文字になってもおかしくない割合でした。${type}だけでなく、1文字違いの ${undecided.map(d => { const c = E.flipType(type, d); return `<a href="#t-${c.toLowerCase()}">${c}（${esc(TYPES[c].name)}）</a>`; }).join('、')} も読んで、近いと感じるほうを参考にしてください。</p>
+        </div></div>` : ''}
 
         ${conflicts.map(c => `<div class="narrow" style="margin-top:20px;max-width:640px"><div class="note conflict">
           <b>「${esc(DIMS[c.d].n)}」は見直しの候補です</b>
@@ -2084,7 +2092,7 @@ new MutationObserver(function(){
     const hasLast = !!(last && Array.isArray(last.p));
     const poleOf = (c, d) => DIMS[d].pn[DIMS[d].p[0] === c[d] ? 0 : 1];
     app.innerHTML = `<section class="band rhead g-${g.id}"><div class="narrow">
-      <div class="small" style="opacity:.9">${esc(g.n)}（${esc(g.d)}）</div>
+      <div class="small">${esc(g.n)}（${esc(g.d)}）</div>
       <div class="code">${code}</div>
       <div class="nick">${esc(t.name)}</div>
       <p>${esc(t.one)}</p>

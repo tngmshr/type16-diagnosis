@@ -448,6 +448,10 @@
         var ovSide = (pArr[bestGap.d] != null ? pArr[bestGap.d] : 50) >= 50 ? 0 : 1;
         var overallPn = DIMS[bestGap.d].pn[ovSide];
         var featPole = bestGap.gap === 'gap0' ? bestGap.p[0] : bestGap.p[1];
+        // 半々の人に「〜寄り」と言い切らない
+        if (certainty(pArr[bestGap.d] != null ? pArr[bestGap.d] : 50) === '半々') {
+          return DIMS[bestGap.d].pn[0] + 'と' + DIMS[bestGap.d].pn[1] + 'が半々で「' + featPole + '」一面あり';
+        }
         return overallPn + '寄りだが「' + featPole + '」一面あり';
       }
     }

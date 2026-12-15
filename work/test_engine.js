@@ -263,6 +263,9 @@ test('6. 診断カード計算（番号・レア度・あなたらしさ）', ()
   const fRes = E.scoreFacets({ 'ei-1a': 1, 'ei-1b': 1 }, QDATA.facets, QDATA.facetQ, overall);
   const lineGap = E.personalLine(overall, fRes);
   assert.ok(lineGap.includes('内向') && lineGap.includes('話しかける'), `gap 反映: ${lineGap}`);
+  // 割合が半々なら「〜寄り」と言い切らない
+  const lineGapMid = E.personalLine([50, 30, 70, 35, 60], [{ d: 0, done: true, gap: 'gap1', s: -3, p: ['ア', 'イ'] }]);
+  assert.ok(lineGapMid.includes('半々') && !lineGapMid.includes('寄り'), `半々の gap: ${lineGapMid}`);
 });
 
 // 8. 20特徴と4文字の食い違い
