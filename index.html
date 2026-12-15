@@ -119,6 +119,8 @@ input[type=text]{
 .tile span{font-size:12px;line-height:1.3;display:block;opacity:.95}
 /* 白い文字を載せるので、グループ色を少し濃くして 4.5:1 以上を確保 */
 .g-NT{background:var(--nt)}.g-NF{background:#b8324f}.g-SJ{background:#0d6e78}.g-SP{background:#a85a00}
+/* 絵が届くまでの枠は、絵の地と同じ色にしておく */
+.art.g-NT{background:#e3e7fa}.art.g-NF{background:#fce7e9}.art.g-SJ{background:#ddeff0}.art.g-SP{background:#fbebce}
 @media(min-width:961px){.mosaic.wide{grid-template-columns:repeat(8,minmax(0,1fr))}.mosaic.wide .tile b{font-size:20px}.mosaic.wide .tile strong{font-size:17px}.hero{align-items:start!important}}
 .legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:13px;color:var(--sub)}
 .code-poles{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 0;padding:0;list-style:none;font-size:14px}
@@ -772,7 +774,7 @@ new MutationObserver(function(){
   function artHTML(c, ratio, lazy) {
     const [x, y, w, h] = artCrop(c, ratio);
     const pct = n => +(n * 100).toFixed(2) + '%';
-    return `<div class="art" data-e="${E.TYPE_EMOJI[c] || '✨'}" style="aspect-ratio:${ratio}"><img src="img/types/${c.toLowerCase()}.webp" alt="" width="${ART_SIZE}" height="${ART_SIZE}"${lazy ? ' loading="lazy"' : ''} decoding="async" style="width:${pct(ART_SIZE / w)};left:${pct(-x / w)};top:${pct(-y / h)}"></div>`;
+    return `<div class="art g-${E.groupOf(c)}" data-e="${E.TYPE_EMOJI[c] || '✨'}" style="aspect-ratio:${ratio}"><img src="img/types/${c.toLowerCase()}.webp" alt="" width="${ART_SIZE}" height="${ART_SIZE}"${lazy ? ' loading="lazy"' : ''} decoding="async" style="width:${pct(ART_SIZE / w)};left:${pct(-x / w)};top:${pct(-y / h)}"></div>`;
   }
   document.addEventListener('error', e => {
     const box = e.target && e.target.parentNode;
@@ -791,9 +793,11 @@ new MutationObserver(function(){
 
   function mosaicHTML(wide) {
     const own = ownType();
-    return `<div class="mosaic${wide ? ' wide' : ''}">${ORDER.map(c => {
+    // 開いてすぐ見える列は待たせずに読む（狭い画面は上の2段、広い画面は全部が見える範囲に入る）
+    const eager = matchMedia('(min-width:961px)').matches ? 16 : 8;
+    return `<div class="mosaic${wide ? ' wide' : ''}">${ORDER.map((c, i) => {
       const g = E.groupOf(c);
-      return `<a class="tile g-${g}${c === own ? ' own' : ''}" href="#t-${c.toLowerCase()}">${artHTML(c, 1, true)}<b>${c}</b><strong>${esc(TYPES[c].roleCut).replace('|', '<wbr>')}</strong><span>${tileName(TYPES[c].name)}</span>${c === own ? '<em>あなた</em>' : ''}</a>`;
+      return `<a class="tile g-${g}${c === own ? ' own' : ''}" href="#t-${c.toLowerCase()}">${artHTML(c, 1, i >= eager)}<b>${c}</b><strong>${esc(TYPES[c].roleCut).replace('|', '<wbr>')}</strong><span>${tileName(TYPES[c].name)}</span>${c === own ? '<em>あなた</em>' : ''}</a>`;
     }).join('')}</div>
     <div class="legend">${Object.values(GROUPS).map(g => `<span><i class="g-${g.id}"></i>${esc(g.n)}<small>（${esc(g.sub.replace('グループ', ''))}）</small></span>`).join('')}</div>`;
   }
