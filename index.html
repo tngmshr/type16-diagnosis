@@ -76,7 +76,7 @@ button,.btn{
 button.ghost,.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
 button.sm,.btn.sm{padding:8px 14px;font-size:14px;min-height:44px}
 button:disabled{opacity:.35;cursor:not-allowed}
-button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,.opt:focus-visible,[tabindex]:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
+button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:3px solid #6b8cff;outline-offset:2px}
 input[type=text]{
   font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid var(--line);
   background:var(--bg);color:var(--ink);width:100%;min-height:44px
@@ -163,17 +163,26 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 .qcard.fly{transition:transform .5s cubic-bezier(.5,-.3,.7,0),opacity .5s}
 .qcard.drop{transition:transform .45s cubic-bezier(.6,-.4,.8,.2),opacity .45s;transform:translateY(120px) rotate(8deg) scale(.7)!important;opacity:0}
 .qcard .kind{font-size:12px;color:color-mix(in srgb,var(--c) 55%,var(--ink));font-weight:800;letter-spacing:.08em}
-.qcard .emoji{font-size:58px;text-align:center;margin:4px 0 2px;animation:bob 1.8s ease-in-out infinite;line-height:1.1}
+.qcard .emoji{font-size:64px;text-align:center;margin:auto 0 0;animation:bob 1.8s ease-in-out infinite;line-height:1.1}
 @keyframes bob{25%{transform:translateY(-8px) rotate(-8deg)}75%{transform:translateY(2px) rotate(6deg)}}
 .qcard .scene:focus{outline:none}
-.qcard .scene{font-size:18px;line-height:1.55;text-align:center;font-weight:800;margin:2px 0 12px;min-height:3.1em;display:flex;align-items:center;justify-content:center}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:auto}
+/* 日本語を文節の切れ目で折り返す（対応していないブラウザでは行の長さだけそろえる） */
+h1,h2,h3,.scene,.opt-main,.tile span,.tagline,.pole-hint,.confirm-card .one{word-break:auto-phrase;text-wrap:balance}
+.qcard .scene{font-size:18px;line-height:1.55;text-align:center;font-weight:800;margin:auto 0;padding:2px 0 12px;min-height:3.1em;display:flex;align-items:center;justify-content:center}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .opt{
   border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:18px;
   padding:10px 8px 8px;font:inherit;font-size:14px;line-height:1.42;cursor:pointer;min-height:146px;
   display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:space-between;text-align:center;
   transition:transform .15s,border-color .15s,background .15s,box-shadow .15s
 }
+.opt{position:relative}
+.opt-main{background:none;color:inherit;border-radius:0;padding:0;min-height:0;font:inherit;font-weight:400;line-height:inherit;display:block;user-select:none}
+/* 選択肢の枠のどこを押しても「やや」になるよう、押せる範囲を枠いっぱいに広げる */
+.opt-main::after{content:"";position:absolute;inset:-2px;border-radius:18px}
+.opt-main:focus-visible{outline:none}
+.opt-main:focus-visible::after{outline:3px solid #6b8cff;outline-offset:2px}
+.opt .pill{position:relative;z-index:1}
 .opt .k{font-size:12px;color:var(--sub);font-weight:700}
 .opt:hover{border-color:var(--c);transform:translateY(-3px)}
 .opt.hot{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,var(--card));transform:scale(1.04)}
@@ -197,7 +206,9 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 .link-btn{background:none;border:none;color:var(--sub);font:inherit;font-size:14px;cursor:pointer;padding:8px 10px;border-radius:10px;min-height:44px}
 .link-btn:hover{color:var(--ink);background:color-mix(in srgb,var(--ink) 6%,transparent)}
 .link-btn:disabled{opacity:.3;cursor:default}
-.hint{text-align:center;font-size:12px;color:var(--sub);margin-top:6px}
+.hint{text-align:center;font-size:12px;color:var(--sub);margin-top:6px;line-height:1.7}
+.hint span{display:block}
+@media(hover:none){.hint .hint-key{display:none}}
 
 /* 粒・紙吹雪 */
 .pt{position:fixed;z-index:60;pointer-events:none;border-radius:50%;left:0;top:0}
@@ -250,6 +261,11 @@ div.ghost.g2{transform:translateY(24px) scale(.92) rotate(-2deg);opacity:.45}
 }
 .card-canvas{width:100%;height:auto;display:block;border-radius:20px;box-shadow:0 16px 40px rgba(0,0,0,.18);aspect-ratio:4/5;background:var(--soft)}
 .card-actions{max-width:440px;margin:14px auto 0;display:grid;gap:10px}
+.save-msg{margin:0;text-align:center;line-height:1.6}
+.save-msg:empty{display:none}
+.save-msg button{background:none;color:inherit;font-weight:700;text-decoration:underline;padding:0 4px;min-height:32px;font-size:inherit;border-radius:6px}
+.save-view{text-align:center}
+.save-view img{width:100%;height:auto;border-radius:14px;border:1px solid var(--line);-webkit-touch-callout:default}
 .card-btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 
 /* 結果バー・詳しく見る */
@@ -606,10 +622,19 @@ new MutationObserver(function(){
     document.body.classList.toggle('qz-mode', !!on);
   }
 
+  /* ---------- 二択の選択肢（「やや」と「とても！」は並んだ別々のボタン。入れ子にすると読み上げで選べない） ---------- */
+  function optsHTML(q) {
+    return [['a', '← A', q.a], ['b', 'B →', q.b]].map(([k, mark, text]) => `<div class="opt" data-k="${k}">
+                <span class="k" aria-hidden="true">${mark}</span>
+                <button type="button" class="opt-main" data-k="${k}" aria-label="${k.toUpperCase()} ${esc(text)}（ややこちら）">${esc(text)}</button>
+                <button type="button" class="pill" data-k="${k}" aria-label="${k.toUpperCase()} ${esc(text)}（とてもこちら）">とても！</button>
+              </div>`).join('');
+  }
+
   /* ---------- 二択カードの操作バインド（本診断・もっと詳しく共通） ---------- */
   function bindCardInteraction(opts) {
     const card = opts.card;
-    let busy = false;
+    let busy = false, moved = false;
     const choose = (k, strong, fromDrag) => {
       if (busy) return;
       busy = true;
@@ -632,7 +657,7 @@ new MutationObserver(function(){
         card.classList.add('fly');
         card.style.transform = `translateX(${dir * 160}%) translateY(-40px) rotate(${dir * (strong ? 55 : 30)}deg) scale(.85)`;
         card.style.opacity = '0';
-        setTimeout(() => opts.onChoose(k, strong), RM ? 80 : 420);
+        setTimeout(() => { if (card.isConnected) opts.onChoose(k, strong); }, RM ? 80 : 420);
       }, RM ? 0 : (strong ? 380 : fromDrag ? 60 : 200));
     };
 
@@ -640,17 +665,13 @@ new MutationObserver(function(){
       if (busy) return;
       busy = true;
       card.classList.add('drop');
-      setTimeout(() => opts.onNeutral(), RM ? 80 : 420);
+      setTimeout(() => { if (card.isConnected) opts.onNeutral(); }, RM ? 80 : 420); // 画面を移っていたら進めない
     };
 
-    card.querySelectorAll('.opt').forEach(b => {
-      b.onclick = e => { e.stopPropagation(); choose(b.dataset.k, false, false); };
-      b.onkeydown = e => {
-        if (e.target !== b) return; // 中の「とても！」ボタンのキー操作はそちらに任せる
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          choose(b.dataset.k, e.shiftKey, false);
-        }
+    card.querySelectorAll('.opt-main').forEach(b => {
+      b.onclick = e => {
+        if (moved) { moved = false; return; } // 途中まで動かして離しただけのときは回答にしない
+        choose(b.dataset.k, e.shiftKey, false);
       };
     });
     card.querySelectorAll('.pill').forEach(b => {
@@ -667,12 +688,14 @@ new MutationObserver(function(){
       if (busy || e.button || e.target.closest('.pill')) return;
       x0 = e.clientX;
       dx = 0;
+      moved = false;
       card.style.transition = 'none';
     });
     card.addEventListener('pointermove', e => {
       if (x0 === null || busy) return;
       dx = e.clientX - x0;
-      if (Math.abs(dx) > 6 && card.setPointerCapture) {
+      if (Math.abs(dx) > 6) moved = true;
+      if (moved && card.setPointerCapture) {
         try { card.setPointerCapture(e.pointerId); } catch (_) {}
       }
       const r = Math.abs(dx) / (card.offsetWidth || 320);
@@ -740,7 +763,7 @@ new MutationObserver(function(){
       <p class="muted">登録不要・回答はこの端末の外に出しません。さらに深掘りしたい人向けに「20の細かい特徴」も用意しています。</p>
       <div class="row" style="margin-top:14px">
         ${hasRun
-          ? `<a class="btn" href="#quiz">続きから（${run.hist.length}問回答済み）</a><button type="button" class="ghost" id="startFresh">最初から診断する</button>`
+          ? `<a class="btn" href="#quiz">${E.nextQ(run.hist, QDATA.main, run.seed) ? `続きから（${run.hist.length}問回答済み）` : '続きから（あとは見極めだけ）'}</a><button type="button" class="ghost" id="startFresh">最初から診断する</button>`
           : `<a class="btn" href="#quiz">診断をはじめる</a>`
         }
         ${lastHash ? `<a class="btn ghost" href="#${lastHash}">前回の結果を見る（${lastType}）</a>` : ''}
@@ -818,6 +841,7 @@ new MutationObserver(function(){
       setTimeout(() => {
         clearInterval(t);
         shown.add(d);
+        if (!el.isConnected) return; // 見極め画面などへ移った後に、粒を画面の隅へ散らさない
         el.classList.remove('spin');
         el.classList.add('on', 'land');
         f.textContent = (d === 4 ? '-' : '') + ch;
@@ -828,9 +852,14 @@ new MutationObserver(function(){
       }, 650);
     }
 
+    function undoLast() {
+      hist.pop();
+      LS.set(KEYS.run, { seed, hist });
+      vQuiz();
+    }
+
     function finishQuiz() {
       clearKeyHandler();
-      LS.del(KEYS.run);
       const rawP = E.pcts(hist, QDATA.main);
       const border = E.borderlineDims(rawP);
       if (border.length) {
@@ -839,9 +868,11 @@ new MutationObserver(function(){
           dims: border,
           picks: {},
           qCount: hist.length,
-          fromQuiz: true
+          fromQuiz: true,
+          onBack: undoLast
         });
       } else {
+        LS.del(KEYS.run);
         const saved = saveLastResult(rawP, {}, hist.length);
         pendingReveal = { p: saved.p, qCount: hist.length };
         const target = '#' + E.hashOf(saved.p);
@@ -868,16 +899,7 @@ new MutationObserver(function(){
             <div class="emoji">${esc(q.e)}</div>
             <div class="scene" role="heading" aria-level="2" tabindex="-1">${esc(q.s)}</div>
             <div class="opts">
-              <div class="opt" data-k="a" role="button" tabindex="0" aria-label="A ${esc(q.a)}（ややこちら）">
-                <span class="k" aria-hidden="true">← A</span>
-                <span>${esc(q.a)}</span>
-                <button type="button" class="pill" data-k="a" aria-label="A ${esc(q.a)}（とてもこちら）">とても！</button>
-              </div>
-              <div class="opt" data-k="b" role="button" tabindex="0" aria-label="B ${esc(q.b)}（ややこちら）">
-                <span class="k" aria-hidden="true">B →</span>
-                <span>${esc(q.b)}</span>
-                <button type="button" class="pill" data-k="b" aria-label="B ${esc(q.b)}（とてもこちら）">とても！</button>
-              </div>
+              ${optsHTML(q)}
             </div>
             <div class="stamp" id="stamp"></div>
           </div>
@@ -886,7 +908,7 @@ new MutationObserver(function(){
           <button type="button" class="link-btn" id="undo" ${hist.length ? '' : 'disabled'}>↩ ひとつ戻る</button>
           <button type="button" class="link-btn" id="neu">どちらとも言えない</button>
         </div>
-        <div class="hint">タップ＝ややそっち ／「とても！」か大きくスワイプ＝強くそっち（← → キー、Shift で「とても」）</div>`;
+        <div class="hint"><span>タップ＝ややそっち</span> <span>「とても！」か大きくスワイプ＝強くそっち</span> <span class="hint-key">キーボード：← → で選ぶ／Shift も押すと「とても！」</span></div>`;
 
       if (mode === 'enter' && !RM) {
         setTimeout(() => { const c = $('#cnt'); if (c) c.classList.add('bump'); }, 50);
@@ -953,7 +975,9 @@ new MutationObserver(function(){
     let workingP = state.rawP.slice();
 
     function drawStep() {
+      workingP = E.applyConfirm(state.rawP, picks);
       if (idx >= dims.length) {
+        if (state.fromQuiz) LS.del(KEYS.run); // 見極めの途中で再読み込みしても、回答を失わないようここで消す
         const finalP = E.applyConfirm(workingP, picks);
         const saved = saveLastResult(finalP, picks, state.qCount);
         if (state.fromQuiz) {
@@ -976,7 +1000,7 @@ new MutationObserver(function(){
         <p class="small muted">見極め（${idx + 1} / ${dims.length}）</p>
         <h2 id="confirmTitle" tabindex="-1">${Math.abs(state.rawP[d] - 50) <= 10 ? `「${esc(dim.n)}」が半々に近いようです` : `「${esc(dim.n)}」を選び直す`}</h2>
         <p class="confirm-now">いまの割合：<b>${esc(dim.pn[0])} ${Math.round(state.rawP[d])}%</b> ／ <b>${esc(dim.pn[1])} ${100 - Math.round(state.rawP[d])}%</b></p>
-        <p>どちらの面も持っているのは自然なことです。下の2タイプは、この指標だけが違います。読み比べて、しっくりくるほうを選んでください。迷ったら「疲れているときや、気を張っていない素の自分」に近いほうがおすすめです。ここでの選択は結果に反映されます。</p>
+        <p>下の2タイプは、この指標だけが違います。しっくりくるほうを選んでください。迷ったら、気を張っていない素の自分に近いほうがおすすめです。</p>
         <div class="confirm-grid">
           <div class="confirm-card">
             <span class="tag">${esc(dim.p[0])}：${esc(dim.pn[0])}寄り</span>
@@ -996,7 +1020,8 @@ new MutationObserver(function(){
           </div>
         </div>
         <div class="row" style="justify-content:center;margin-top:18px">
-          <button type="button" class="ghost" id="skipConfirm">決められない（そのまま進む）</button>
+          <button type="button" class="ghost" id="backConfirm">${idx > 0 ? '↩ 前の指標に戻る' : state.fromQuiz ? '↩ 最後の問題に戻る' : '選び直さずに結果へ戻る'}</button>
+          <button type="button" class="ghost" id="skipConfirm" ${state.fromQuiz ? '' : 'hidden style="display:none"'}>決められない（そのまま進む）</button>
         </div>
       </div></section>`;
 
@@ -1004,7 +1029,6 @@ new MutationObserver(function(){
         btn.onclick = () => {
           const side = Number(btn.dataset.side);
           picks[d] = side;
-          workingP = E.applyConfirm(workingP, { [d]: side });
           idx++;
           scrollTo(0, 0);
           drawStep();
@@ -1012,7 +1036,20 @@ new MutationObserver(function(){
       });
       // キーボードで操作している人には、次の見極めの見出しへ移って読み上げを始める
       if (KB_USER) { const h = $('#confirmTitle'); if (h) h.focus(); }
+      $('#backConfirm').onclick = () => {
+        scrollTo(0, 0);
+        if (idx > 0) {
+          idx--;
+          delete picks[dims[idx]];
+          drawStep();
+        } else if (state.fromQuiz) {
+          state.onBack();
+        } else {
+          route();
+        }
+      };
       $('#skipConfirm').onclick = () => {
+        delete picks[d];
         idx++;
         scrollTo(0, 0);
         drawStep();
@@ -1470,6 +1507,8 @@ new MutationObserver(function(){
             <a class="btn" id="saveCardBtn" download="type16-${type.toLowerCase()}.png" href="#save">画像を保存（PNG）</a>
             <button type="button" class="ghost" id="shareCardBtn" style="display:none">共有する</button>
           </div>
+          <p id="saveMsg" class="small save-msg" role="status"></p>
+          <div id="saveView" class="save-view" hidden></div>
           <label class="small muted">カードに入れる名前（任意・端末の中だけに保存）
             <input type="text" id="cardNameInput" value="${esc(savedName)}" maxlength="20" placeholder="例：たろう">
           </label>
@@ -1576,18 +1615,41 @@ new MutationObserver(function(){
       if (nameInput) {
         nameInput.oninput = () => {
           LS.set(KEYS.name, nameInput.value);
+          $('#saveView').hidden = true;
+          $('#saveMsg').textContent = '';
           redrawCard();
         };
+      }
+
+      const cardOpts = () => ({ p, img: loadedImg, name: nameInput ? nameInput.value : '', date: dateStr });
+      const saveMsg = $('#saveMsg'), saveView = $('#saveView');
+      // LINE・Instagram などのアプリ内ブラウザはダウンロードが動かないことがあるので、画像を直接見せて長押しで保存してもらう
+      const IN_APP = /\bLine\/|Instagram|FBAN|FBAV|Twitter|MicroMessenger/i.test(navigator.userAgent);
+      function showCardImage() {
+        let url = '';
+        try { url = canvas.toDataURL('image/png'); }
+        catch (e) {
+          const c = document.createElement('canvas');
+          paintDiagnosisCard(c, Object.assign(cardOpts(), { img: null }));
+          url = c.toDataURL('image/png');
+        }
+        saveView.innerHTML = `<img src="${url}" alt="${fullCode} ${esc(td.name)} の診断カード（保存用の画像）">`;
+        saveView.hidden = false;
+        saveMsg.textContent = '下の画像を長押し（パソコンは右クリック）して保存してください。';
+      }
+      function saveFailed() {
+        try { showCardImage(); saveMsg.textContent = '自動で保存できませんでした。下の画像を長押し（パソコンは右クリック）して保存してください。'; }
+        catch (e) { saveMsg.textContent = '保存できませんでした。お手数ですが、画面のスクリーンショットで残してください。'; }
       }
 
       const saveBtn = $('#saveCardBtn');
       if (saveBtn) {
         saveBtn.onclick = async e => {
           e.preventDefault();
-          const nameVal = nameInput ? nameInput.value : '';
-          const opts = { p, img: loadedImg, name: nameVal, date: dateStr };
+          saveView.hidden = true;
+          if (IN_APP) { try { showCardImage(); } catch (err) { saveFailed(); } return; }
           try {
-            const blob = cardBlob || await exportCardPngBlob(canvas, opts);
+            const blob = cardBlob || await exportCardPngBlob(canvas, cardOpts());
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
@@ -1596,11 +1658,9 @@ new MutationObserver(function(){
             a.click();
             a.remove();
             setTimeout(() => URL.revokeObjectURL(url), 4000);
-          } catch (e) {
-            const msg = $('#copyMsg');
-            if (msg) msg.textContent = '保存できませんでした。お手数ですが、画面のスクリーンショットで残してください';
-          }
-          return false;
+            saveMsg.innerHTML = '画像の保存を始めました。見つからないときは<button type="button" id="saveShow">画像を表示</button>';
+            $('#saveShow').onclick = showCardImage;
+          } catch (err) { saveFailed(); }
         };
       }
 
@@ -1611,14 +1671,16 @@ new MutationObserver(function(){
           if (navigator.canShare({ files: [probe] })) {
             shareBtn.style.display = 'inline-flex';
             shareBtn.onclick = async () => {
-              const nameVal = nameInput ? nameInput.value : '';
               try {
-                const blob = cardBlob || await exportCardPngBlob(canvas, { p, img: loadedImg, name: nameVal, date: dateStr });
+                const blob = cardBlob || await exportCardPngBlob(canvas, cardOpts());
                 const file = new File([blob], `type16-${type.toLowerCase()}.png`, { type: 'image/png' });
                 if (navigator.canShare({ files: [file] })) {
                   await navigator.share({ files: [file], title: `16タイプ性格診断：${fullCode}（${td.name}）` });
-                }
-              } catch (e) {}
+                } else saveFailed();
+              } catch (e) {
+                // 共有先を選ばずに閉じたときは何も出さない
+                if (!e || e.name !== 'AbortError') saveMsg.textContent = '共有できませんでした。もう一度押すか、「画像を保存」を使ってください。';
+              }
             };
           }
         } catch (e) {}
@@ -1761,7 +1823,7 @@ new MutationObserver(function(){
             <h2 style="margin:0">もっと詳しく：20の細かい特徴</h2>
             ${overallP ? `<a class="btn sm ghost" href="#${E.hashOf(overallP)}">診断結果に戻る</a>` : ''}
           </div>
-          <p class="small muted">4つの指標をそれぞれ5つの細かい特徴に分けて調べます（各10問・どれからでもOK）。${overallType ? `現在の結果 <b>${overallType}</b> と逆の傾向が出た特徴を目立たせます。` : ''}</p>
+          <p class="small muted" style="margin-top:12px">4つの指標をそれぞれ5つの細かい特徴に分けて調べます（各10問・どれからでもOK）。${overallType ? `現在の結果 <b>${overallType}</b> と逆の傾向が出た特徴を目立たせます。` : ''}</p>
           ${tabsHTML}
           <h3>${esc(dim.n)} の5つの特徴</h3>
           <div class="facet-list">${dimRes.map(r => {
@@ -1820,16 +1882,7 @@ new MutationObserver(function(){
               <div class="emoji">${esc(q.e)}</div>
               <div class="scene" role="heading" aria-level="2" tabindex="-1">${esc(q.s)}</div>
               <div class="opts">
-                <div class="opt" data-k="a" role="button" tabindex="0" aria-label="A ${esc(q.a)}（ややこちら）">
-                  <span class="k" aria-hidden="true">← A</span>
-                  <span>${esc(q.a)}</span>
-                  <button type="button" class="pill" data-k="a" aria-label="A ${esc(q.a)}（とてもこちら）">とても！</button>
-                </div>
-                <div class="opt" data-k="b" role="button" tabindex="0" aria-label="B ${esc(q.b)}（ややこちら）">
-                  <span class="k" aria-hidden="true">B →</span>
-                  <span>${esc(q.b)}</span>
-                  <button type="button" class="pill" data-k="b" aria-label="B ${esc(q.b)}（とてもこちら）">とても！</button>
-                </div>
+                ${optsHTML(q)}
               </div>
               <div class="stamp"></div>
             </div>
@@ -1838,7 +1891,7 @@ new MutationObserver(function(){
             <button type="button" class="link-btn" id="fundo" ${answeredInDim.length ? '' : 'disabled'}>↩ ひとつ戻る</button>
             <button type="button" class="link-btn" id="fneu">どちらとも言えない</button>
           </div>
-          <div class="hint">タップ＝ややそっち ／「とても！」か大きくスワイプ＝強くそっち</div>
+          <div class="hint"><span>タップ＝ややそっち</span> <span>「とても！」か大きくスワイプ＝強くそっち</span></div>
         </div>`;
 
         bindCardInteraction({
